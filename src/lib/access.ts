@@ -76,9 +76,11 @@ export async function requireOrganizationJudge(judgeId: string) {
             id: true,
             username: true,
             displayName: true,
+            email: true,
             role: true,
             organizationId: true,
             isActive: true,
+            organization: { select: { name: true } },
         },
     });
     if (!judge || judge.role !== 'JUDGE' || judge.organizationId !== user.organizationId) {

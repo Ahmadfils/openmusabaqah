@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Copy, KeyRound, Loader2, Plus, Power, ShieldCheck, ShieldOff, UserPlus, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function JudgesTab({
     competition,
@@ -123,19 +124,17 @@ export default function JudgesTab({
         try {
             const payload = resetValue ? { password: resetValue } : { resetPassword: true };
             const result = await put(`/api/admin/judges/${resetTarget.id}`, payload);
-            if (result.generatedPassword) {
-                setCredentials({
-                    title: 'Password reset',
-                    username: result.judge.username,
-                    password: result.generatedPassword,
-                });
-            } else {
-                setCredentials({
-                    title: 'Password updated',
-                    username: result.judge.username,
-                    password: resetValue,
-                });
-            }
+            const note = result.emailSent
+                ? `Password email sent to ${resetTarget.email}.`
+                : resetTarget.email
+                  ? 'The password was reset, but the email could not be sent. Share it manually.'
+                  : 'The judge has no email address. Share the new password manually.';
+            setCredentials({
+                title: result.generatedPassword ? 'Password reset' : 'Password updated',
+                username: result.judge.username,
+                password: result.generatedPassword || resetValue,
+                note,
+            });
             setResetTarget(null);
             setResetValue('');
             await fetchJudges();
@@ -169,7 +168,14 @@ export default function JudgesTab({
                     </div>
                     <div>
                         <label className="admin-label">Password (optional)</label>
-                        <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="admin-input" placeholder="Auto-generated" />
+                        <PasswordInput
+                            minLength={6}
+                            value={form.password}
+                            onChange={(event) => setForm({ ...form, password: event.target.value })}
+                            className="admin-input"
+                            placeholder="Auto-generated"
+                            autoComplete="new-password"
+                        />
                     </div>
                     <div>
                         <label className="admin-label">Email</label>
@@ -274,7 +280,14 @@ export default function JudgesTab({
                             <button onClick={() => setResetTarget(null)} className="text-turquoise-400 hover:text-white"><X size={19} /></button>
                         </div>
                         <p className="text-sm text-turquoise-400 mb-4">For <strong className="text-white">{resetTarget.displayName || resetTarget.username}</strong>. Leave blank to generate a secure password.</p>
-                        <input value={resetValue} onChange={(event) => setResetValue(event.target.value)} className="admin-input" placeholder="New password (optional)" />
+                        <PasswordInput
+                            minLength={6}
+                            value={resetValue}
+                            onChange={(event) => setResetValue(event.target.value)}
+                            className="admin-input"
+                            placeholder="New password (optional)"
+                            autoComplete="new-password"
+                        />
                         <div className="flex gap-3 mt-5">
                             <button onClick={resetPassword} disabled={busy} className="btn-gold flex-1 py-2.5 text-sm flex items-center justify-center gap-2">
                                 {busy ? <Loader2 className="animate-spin" size={16} /> : <KeyRound size={16} />} Reset & revoke sessions

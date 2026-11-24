@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LockKeyhole, XCircle } from 'lucide-react';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function ResetPasswordClient() {
     const router = useRouter();
@@ -90,35 +91,29 @@ export default function ResetPasswordClient() {
                             <form onSubmit={submit} className="space-y-5">
                                 <div>
                                     <label className="admin-label">New password</label>
-                                    <div className="relative">
-                                        <LockKeyhole size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input
-                                            required
-                                            type="password"
-                                            minLength={6}
-                                            value={password}
-                                            onChange={(event) => setPassword(event.target.value)}
-                                            autoComplete="new-password"
-                                            className="admin-input w-full pl-11"
-                                            placeholder="At least 6 characters"
-                                        />
-                                    </div>
+                                    <PasswordInput
+                                        required
+                                        minLength={6}
+                                        value={password}
+                                        onChange={(event) => setPassword(event.target.value)}
+                                        autoComplete="new-password"
+                                        leftIcon={<LockKeyhole size={16} />}
+                                        className="admin-input w-full"
+                                        placeholder="At least 6 characters"
+                                    />
                                 </div>
                                 <div>
                                     <label className="admin-label">Confirm password</label>
-                                    <div className="relative">
-                                        <LockKeyhole size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input
-                                            required
-                                            type="password"
-                                            minLength={6}
-                                            value={confirmPassword}
-                                            onChange={(event) => setConfirmPassword(event.target.value)}
-                                            autoComplete="new-password"
-                                            className="admin-input w-full pl-11"
-                                            placeholder="Repeat password"
-                                        />
-                                    </div>
+                                    <PasswordInput
+                                        required
+                                        minLength={6}
+                                        value={confirmPassword}
+                                        onChange={(event) => setConfirmPassword(event.target.value)}
+                                        autoComplete="new-password"
+                                        leftIcon={<LockKeyhole size={16} />}
+                                        className="admin-input w-full"
+                                        placeholder="Repeat password"
+                                    />
                                 </div>
 
                                 {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}

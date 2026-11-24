@@ -10,11 +10,12 @@ import {
 } from '@/lib/http';
 import { requireOrganizationJudge } from '@/lib/access';
 import { generatePassword, hashPassword } from '@/lib/auth';
+import { sendJudgePasswordResetEmail } from '@/lib/email';
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
     return handleRoute(async () => {
         const { id } = await context.params;
-        await requireOrganizationJudge(id);
+        const { user: admin, judge: existingJudge } = await requireOrganizationJudge(id);
         const body = await readJson(request);
 
         const data: Record<string, unknown> = {};
@@ -34,11 +35,14 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
         }
 
         let generatedPassword: string | null = null;
+        let plaintextPassword: string | null = null;
         if (body.resetPassword === true) {
             generatedPassword = generatePassword();
+            plaintextPassword = generatedPassword;
             data.passwordHash = hashPassword(generatedPassword);
         } else if (body.password !== undefined && body.password !== null && body.password !== '') {
             const password = validatePassword(body.password);
+            plaintextPassword = password;
             data.passwordHash = hashPassword(password);
         }
 
@@ -73,6 +77,23 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
             },
         });
 
-        return NextResponse.json({ judge, generatedPassword });
+        let emailSent = false;
+        if (plaintextPassword && existingJudge.email) {
+            try {
+                const emailResult = await sendJudgePasswordResetEmail({
+                    to: existingJudge.email,
+                    judgeName: existingJudge.displayName || existingJudge.username,
+                    username: existingJudge.username,
+                    password: plaintextPassword,
+                    organizationName: existingJudge.organization?.name ?? 'OpenMusabaqa',
+                    createdById: admin.id,
+                });
+                emailSent = emailResult.ok && !emailResult.skipped;
+            } catch (error) {
+                console.error('Unable to send judge password reset email:', error);
+            }
+        }
+
+        return NextResponse.json({ judge, generatedPassword, emailSent });
     });
 }

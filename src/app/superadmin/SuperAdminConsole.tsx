@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Building2, KeyRound, LayoutTemplate, Loader2, LogOut, Plus, Power, ShieldCheck, X } from 'lucide-react';
 import { errorMessage, post, put } from '@/lib/client-api';
+import PasswordInput from '@/components/PasswordInput';
 import CmsEditor from './CmsEditor';
 
 const emptyForm = {
@@ -226,15 +227,24 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                         ].map(([field, label, required]) => (
                             <div key={field as string}>
                                 <label className="admin-label">{label as string}</label>
-                                <input
-                                    required={required as boolean}
-                                    type={field === 'password' ? 'password' : 'text'}
-                                    value={(form as any)[field as string]}
-                                    onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
-                                    minLength={field === 'password' ? 6 : undefined}
-                                    className="admin-input w-full"
-                                    placeholder={field === 'password' ? 'Minimum 6 characters' : (label as string)}
-                                />
+                                {field === 'password' ? (
+                                    <PasswordInput
+                                        required
+                                        minLength={6}
+                                        value={(form as any)[field as string]}
+                                        onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                        className="admin-input w-full"
+                                        placeholder="Minimum 6 characters"
+                                    />
+                                ) : (
+                                    <input
+                                        required={required as boolean}
+                                        value={(form as any)[field as string]}
+                                        onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                        className="admin-input w-full"
+                                        placeholder={label as string}
+                                    />
+                                )}
                             </div>
                         ))}
                         <div className="sm:col-span-2">
@@ -346,9 +356,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                         </p>
                         <div>
                             <label className="admin-label">New password</label>
-                            <input
+                            <PasswordInput
                                 required
-                                type="password"
                                 minLength={6}
                                 value={resetPassword}
                                 onChange={(event) => setResetPassword(event.target.value)}
@@ -359,9 +368,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                         </div>
                         <div>
                             <label className="admin-label">Confirm password</label>
-                            <input
+                            <PasswordInput
                                 required
-                                type="password"
                                 minLength={6}
                                 value={resetPasswordConfirm}
                                 onChange={(event) => setResetPasswordConfirm(event.target.value)}

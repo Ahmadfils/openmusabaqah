@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, LockKeyhole, UserRound } from 'lucide-react';
+import PasswordInput from '@/components/PasswordInput';
 
 const roleHome: Record<string, string> = {
     SUPERADMIN: '/superadmin',
@@ -119,18 +120,15 @@ export default function LoginPage() {
                                     Forgot password?
                                 </Link>
                             </div>
-                            <div className="relative">
-                                <LockKeyhole size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                <input
-                                    type="password"
-                                    value={password}
-                                    onChange={(event) => setPassword(event.target.value)}
-                                    autoComplete="current-password"
-                                    required
-                                    className="admin-input w-full pl-11"
-                                    placeholder="••••••••"
-                                />
-                            </div>
+                            <PasswordInput
+                                leftIcon={<LockKeyhole size={16} />}
+                                value={password}
+                                onChange={(event) => setPassword(event.target.value)}
+                                autoComplete="current-password"
+                                required
+                                className="admin-input w-full"
+                                placeholder="••••••••"
+                            />
                         </div>
 
                         {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}

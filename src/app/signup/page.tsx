@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, MapPin, Phone, UserRound, ArrowLeft } from 'lucide-react';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function OrganizationSignupPage() {
     const [form, setForm] = useState({
@@ -172,14 +173,26 @@ export default function OrganizationSignupPage() {
                                 </div>
                                 <div>
                                     <label className="admin-label">Password *</label>
-                                    <div className="relative">
-                                        <LockKeyhole size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required type="password" minLength={6} value={form.password} onChange={update('password')} className="admin-input pl-11" placeholder="At least 6 characters" />
-                                    </div>
+                                    <PasswordInput
+                                        required
+                                        minLength={6}
+                                        value={form.password}
+                                        onChange={update('password')}
+                                        leftIcon={<LockKeyhole size={15} />}
+                                        className="admin-input"
+                                        placeholder="At least 6 characters"
+                                    />
                                 </div>
                                 <div>
                                     <label className="admin-label">Confirm password *</label>
-                                    <input required type="password" value={form.confirmPassword} onChange={update('confirmPassword')} className="admin-input" placeholder="Repeat password" />
+                                    <PasswordInput
+                                        required
+                                        minLength={6}
+                                        value={form.confirmPassword}
+                                        onChange={update('confirmPassword')}
+                                        className="admin-input"
+                                        placeholder="Repeat password"
+                                    />
                                 </div>
                             </div>
                         </section>

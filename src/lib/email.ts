@@ -131,6 +131,36 @@ export async function sendPasswordResetEmail(input: {
     });
 }
 
+export async function sendJudgePasswordResetEmail(input: {
+    to: string;
+    judgeName: string;
+    username: string;
+    password: string;
+    organizationName: string;
+    createdById?: string;
+}): Promise<EmailResult> {
+    const html = emailShell(
+        'Your judge password was reset',
+        `<p>Assalamu alaikum ${escapeHtml(input.judgeName)},</p>
+         <p><strong style="color:#ffffff">${escapeHtml(input.organizationName)}</strong> reset the password for your judge account on OpenMusabaqa.</p>
+         <table role="presentation" style="margin:20px 0;border-collapse:collapse">
+           <tr><td style="padding:6px 14px 6px 0;color:#94a3b8">Username</td><td style="padding:6px 0;color:#ffffff;font-family:monospace">${escapeHtml(input.username)}</td></tr>
+           <tr><td style="padding:6px 14px 6px 0;color:#94a3b8">New password</td><td style="padding:6px 0;color:#ffffff;font-family:monospace">${escapeHtml(input.password)}</td></tr>
+         </table>
+         <p style="margin:24px 0">
+           <a href="${appUrl()}/login" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#f59e0b;color:#111827;font-weight:700;text-decoration:none">Sign in</a>
+         </p>
+         <p style="font-size:13px;color:#94a3b8">You have been signed out on other devices. After signing in, change this password if you prefer one only you know.</p>`,
+    );
+    return sendMail({
+        to: [input.to],
+        subject: 'Your OpenMusabaqa judge password was reset',
+        html,
+        text: `Your OpenMusabaqa judge password was reset\nOrganization: ${input.organizationName}\nUsername: ${input.username}\nNew password: ${input.password}\nSign in: ${appUrl()}/login`,
+        createdById: input.createdById,
+    });
+}
+
 export async function sendAdminPasswordUpdatedEmail(input: {
     to: string;
     adminName: string;
