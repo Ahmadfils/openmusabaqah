@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { getLandingContent } from '@/lib/cms';
 import type { CmsSectionKey } from '@/lib/cms-types';
-import { getFeaturedLeaderboards, getPublicCompetitions } from '@/lib/landing-data';
+import { getFeaturedLeaderboards, getPlatformStats, getPublicCompetitions, mergeLiveStats } from '@/lib/landing-data';
 import LandingHeader from '@/components/landing/LandingHeader';
 import Hero from '@/components/landing/Hero';
 import { StatsSection, TeamSection, TestimonialsSection, VisionSection } from '@/components/landing/AboutSections';
@@ -15,10 +15,11 @@ import BackToTop from '@/components/landing/BackToTop';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-    const [content, competitions, leaderboards] = await Promise.all([
+    const [content, competitions, leaderboards, platformStats] = await Promise.all([
         getLandingContent(),
         getPublicCompetitions(6),
         getFeaturedLeaderboards(3),
+        getPlatformStats(),
     ]);
     const { sections } = content;
 
@@ -27,7 +28,7 @@ export default async function HomePage() {
         competitions: <CompetitionsSection competitions={competitions} />,
         leaderboards: <LeaderboardsSection previews={leaderboards} />,
         vision: <VisionSection milestones={content.milestones} />,
-        stats: <StatsSection stats={content.stats} />,
+        stats: <StatsSection stats={mergeLiveStats(content.stats, platformStats)} />,
         testimonials: <TestimonialsSection testimonials={content.testimonials} />,
         team: <TeamSection team={content.team} />,
         gallery: <GallerySection items={content.gallery} />,

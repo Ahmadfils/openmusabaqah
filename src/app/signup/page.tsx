@@ -174,7 +174,7 @@ export default function OrganizationSignupPage() {
                                     <label className="admin-label">Password *</label>
                                     <div className="relative">
                                         <LockKeyhole size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required type="password" value={form.password} onChange={update('password')} className="admin-input pl-11" placeholder="At least 8 characters with a number" />
+                                        <input required type="password" minLength={6} value={form.password} onChange={update('password')} className="admin-input pl-11" placeholder="At least 6 characters" />
                                     </div>
                                 </div>
                                 <div>

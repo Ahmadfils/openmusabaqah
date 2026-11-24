@@ -56,7 +56,7 @@ const LIST_FIELDS: Record<ListKey, FieldDef[]> = {
     ],
     stats: [
         { key: 'label', label: 'Label' },
-        { key: 'value', label: 'Value', placeholder: '4,800' },
+        { key: 'value', label: 'Value (live for trophy/users/book/building)', placeholder: '4,800' },
         { key: 'suffix', label: 'Suffix', placeholder: '+' },
         { key: 'icon', label: 'Icon', type: 'select', options: ['trophy', 'users', 'book', 'building'] },
     ],

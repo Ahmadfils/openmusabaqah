@@ -23,12 +23,15 @@ export default function LoginPage() {
 
     useEffect(() => {
         let cancelled = false;
-        const verified = new URLSearchParams(window.location.search).get('verified') === '1';
+        const search = new URLSearchParams(window.location.search);
+        const verified = search.get('verified') === '1';
+        const reset = search.get('reset') === '1';
         fetch('/api/auth/me')
             .then((res) => res.json())
             .then((data) => {
                 if (cancelled) return;
                 if (verified) setNotice('Your email is verified. Sign in to continue.');
+                if (reset) setNotice('Your password has been reset. Sign in with your new password.');
                 if (data.user) router.replace(roleHome[data.user.role] ?? '/');
                 else setChecking(false);
             })
@@ -110,7 +113,12 @@ export default function LoginPage() {
                             </div>
                         </div>
                         <div>
-                            <label className="admin-label">Password</label>
+                            <div className="flex items-center justify-between">
+                                <label className="admin-label">Password</label>
+                                <Link href="/forgot-password" className="text-xs font-semibold text-gold-400 hover:text-gold-300">
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <div className="relative">
                                 <LockKeyhole size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
                                 <input

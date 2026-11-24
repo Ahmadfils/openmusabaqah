@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, LayoutTemplate, Loader2, LogOut, Plus, Power, ShieldCheck, X } from 'lucide-react';
+import { Building2, KeyRound, LayoutTemplate, Loader2, LogOut, Plus, Power, ShieldCheck, X } from 'lucide-react';
 import { errorMessage, post, put } from '@/lib/client-api';
 import CmsEditor from './CmsEditor';
 
@@ -29,6 +29,11 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
     const [notice, setNotice] = useState('');
     const [showCreate, setShowCreate] = useState(false);
     const [form, setForm] = useState(emptyForm);
+    const [resetTarget, setResetTarget] = useState<{ id: string; label: string; organization: string } | null>(null);
+    const [resetPassword, setResetPassword] = useState('');
+    const [resetPasswordConfirm, setResetPasswordConfirm] = useState('');
+    const [resetError, setResetError] = useState('');
+    const [resetBusy, setResetBusy] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -90,6 +95,45 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
             setError(errorMessage(err));
         } finally {
             setBusy('');
+        }
+    };
+
+    const openReset = (admin: any, organizationName: string) => {
+        setResetTarget({
+            id: admin.id,
+            label: admin.displayName || admin.username,
+            organization: organizationName,
+        });
+        setResetPassword('');
+        setResetPasswordConfirm('');
+        setResetError('');
+    };
+
+    const submitReset = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!resetTarget) return;
+        if (resetPassword !== resetPasswordConfirm) {
+            setResetError('Passwords do not match');
+            return;
+        }
+        setResetBusy(true);
+        setResetError('');
+        try {
+            const result = await post<{ emailSent?: boolean; emailTo?: string | null }>(
+                `/api/superadmin/users/${resetTarget.id}/password`,
+                { password: resetPassword },
+            );
+            const delivery = result.emailSent
+                ? ` The new password was emailed to ${result.emailTo}.`
+                : ' The new password could not be emailed; share it with the admin directly.';
+            setNotice(
+                `Password updated for ${resetTarget.label} (${resetTarget.organization}). Existing sessions were signed out.${delivery}`,
+            );
+            setResetTarget(null);
+        } catch (err) {
+            setResetError(errorMessage(err));
+        } finally {
+            setResetBusy(false);
         }
     };
 
@@ -187,8 +231,9 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                     type={field === 'password' ? 'password' : 'text'}
                                     value={(form as any)[field as string]}
                                     onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                    minLength={field === 'password' ? 6 : undefined}
                                     className="admin-input w-full"
-                                    placeholder={field === 'password' ? 'Minimum 8 characters' : (label as string)}
+                                    placeholder={field === 'password' ? 'Minimum 6 characters' : (label as string)}
                                 />
                             </div>
                         ))}
@@ -232,12 +277,28 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                     <p className="mt-1 text-xs text-turquoise-500">
                                         {organization._count?.competitions ?? 0} competitions · {organization._count?.users ?? 0} users
                                     </p>
-                                    <p className="mt-2 text-[11px] text-turquoise-500">
-                                        Admins:{' '}
-                                        {organization.users?.length
-                                            ? organization.users.map((admin: any) => `${admin.displayName || admin.username} (${admin.username})`).join(', ')
-                                            : '—'}
-                                    </p>
+                                    <div className="mt-2 space-y-1">
+                                        <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Admins</p>
+                                        {organization.users?.length ? (
+                                            organization.users.map((admin: any) => (
+                                                <div key={admin.id} className="flex flex-wrap items-center gap-2 text-[11px] text-turquoise-400">
+                                                    <span>
+                                                        {admin.displayName || admin.username} ({admin.username})
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openReset(admin, organization.name)}
+                                                        disabled={busy !== ''}
+                                                        className="flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-semibold text-turquoise-300 hover:border-gold-500/40 hover:text-gold-300 disabled:opacity-50"
+                                                    >
+                                                        <KeyRound size={11} /> Reset password
+                                                    </button>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <p className="text-[11px] text-turquoise-500">—</p>
+                                        )}
+                                    </div>
                                 </div>
                                 <button
                                     onClick={() => toggleOrganization(organization)}
@@ -260,6 +321,73 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
 
                 {view === 'cms' && <CmsEditor />}
             </div>
+
+            {resetTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+                    <form onSubmit={submitReset} className="glass-card w-full max-w-md space-y-4 p-6">
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 className="text-lg font-black text-white">Reset admin password</h2>
+                                <p className="mt-1 text-xs text-turquoise-400">
+                                    {resetTarget.label} · {resetTarget.organization}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setResetTarget(null)}
+                                className="rounded-lg border border-white/10 p-1.5 text-turquoise-400 hover:bg-white/10 hover:text-white"
+                                title="Cancel"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <p className="text-xs text-turquoise-500">
+                            Choose a new password of at least 6 characters. The admin will be signed out of every device.
+                        </p>
+                        <div>
+                            <label className="admin-label">New password</label>
+                            <input
+                                required
+                                type="password"
+                                minLength={6}
+                                value={resetPassword}
+                                onChange={(event) => setResetPassword(event.target.value)}
+                                className="admin-input w-full"
+                                placeholder="Minimum 6 characters"
+                                autoComplete="new-password"
+                            />
+                        </div>
+                        <div>
+                            <label className="admin-label">Confirm password</label>
+                            <input
+                                required
+                                type="password"
+                                minLength={6}
+                                value={resetPasswordConfirm}
+                                onChange={(event) => setResetPasswordConfirm(event.target.value)}
+                                className="admin-input w-full"
+                                placeholder="Repeat password"
+                                autoComplete="new-password"
+                            />
+                        </div>
+                        {resetError && (
+                            <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">{resetError}</p>
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setResetTarget(null)}
+                                className="rounded-xl border border-white/10 px-4 py-2 text-sm text-turquoise-300 hover:text-white"
+                            >
+                                Cancel
+                            </button>
+                            <button type="submit" disabled={resetBusy} className="btn-gold flex items-center gap-2 px-4 py-2 text-sm disabled:opacity-50">
+                                {resetBusy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />} Update password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </main>
     );
 }

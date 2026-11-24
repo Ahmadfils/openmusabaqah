@@ -86,6 +86,7 @@ model User {
 
   judgeAssignments JudgeAssignment[]
   scores           JudgeScore[]
+  passwordResets   PasswordResetToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -257,6 +258,18 @@ model EmailVerificationToken {
   createdAt      DateTime     @default(now())
 
   @@index([organizationId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model NewsletterSubscriber {

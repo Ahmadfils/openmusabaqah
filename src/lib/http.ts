@@ -131,11 +131,7 @@ export function normalizeUsername(value: unknown): string {    const username = 
 }
 
 export function validatePassword(value: unknown): string {
-    const password = requiredString(value, 'password', { min: 8, max: 128 });
-    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-        throw new HttpError(400, 'password must contain at least one letter and one number');
-    }
-    return password;
+    return requiredString(value, 'password', { min: 6, max: 128 });
 }
 
 export function slugify(value: string): string {

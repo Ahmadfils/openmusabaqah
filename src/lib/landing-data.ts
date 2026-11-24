@@ -2,6 +2,7 @@ import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import { buildLeaderboard } from '@/lib/leaderboard';
+import type { CmsStatItem } from '@/lib/cms-types';
 
 export type PublicCompetitionCard = {
     id: string;
@@ -17,6 +18,44 @@ export type PublicCompetitionCard = {
     groups: number;
     participants: number;
 };
+
+export type PlatformStats = {
+    organizations: number;
+    competitions: number;
+    participants: number;
+    questions: number;
+};
+
+const STAT_ICON_METRICS: Record<string, keyof PlatformStats> = {
+    building: 'organizations',
+    trophy: 'competitions',
+    users: 'participants',
+    book: 'questions',
+};
+
+export async function getPlatformStats(): Promise<PlatformStats | null> {
+    try {
+        const verifiedOrganization = { isVerified: true };
+        const [organizations, competitions, participants, questions] = await Promise.all([
+            prisma.organization.count({ where: verifiedOrganization }),
+            prisma.competition.count({ where: { organization: verifiedOrganization } }),
+            prisma.participant.count({ where: { competition: { organization: verifiedOrganization } } }),
+            prisma.question.count({ where: { competition: { organization: verifiedOrganization } } }),
+        ]);
+        return { organizations, competitions, participants, questions };
+    } catch (error) {
+        console.error('Unable to load platform statistics:', error);
+        return null;
+    }
+}
+
+export function mergeLiveStats(stats: CmsStatItem[], live: PlatformStats | null): CmsStatItem[] {
+    if (!live) return stats;
+    return stats.map((stat) => {
+        const metric = stat.icon ? STAT_ICON_METRICS[stat.icon] : undefined;
+        return metric ? { ...stat, value: String(live[metric]) } : stat;
+    });
+}
 
 export type LeaderboardPreview = {
     id: string;
