@@ -33,11 +33,26 @@ const STAT_ICON_METRICS: Record<string, keyof PlatformStats> = {
     book: 'questions',
 };
 
+const STAT_LABEL_METRICS: { pattern: RegExp; metric: keyof PlatformStats }[] = [
+    { pattern: /organi[sz]ation/i, metric: 'organizations' },
+    { pattern: /competition/i, metric: 'competitions' },
+    { pattern: /participant|reciter/i, metric: 'participants' },
+    { pattern: /question/i, metric: 'questions' },
+];
+
+function resolveStatMetric(stat: CmsStatItem): keyof PlatformStats | undefined {
+    const byLabel = STAT_LABEL_METRICS.find(({ pattern }) => pattern.test(stat.label));
+    if (byLabel) return byLabel.metric;
+    return stat.icon ? STAT_ICON_METRICS[stat.icon] : undefined;
+}
+
 export async function getPlatformStats(): Promise<PlatformStats | null> {
     try {
+        // Verification is the public gate; every verified organization is counted.
         const verifiedOrganization = { isVerified: true };
         const [organizations, competitions, participants, questions] = await Promise.all([
             prisma.organization.count({ where: verifiedOrganization }),
+            // One organization can host several competitions; count every competition row.
             prisma.competition.count({ where: { organization: verifiedOrganization } }),
             prisma.participant.count({ where: { competition: { organization: verifiedOrganization } } }),
             prisma.question.count({ where: { competition: { organization: verifiedOrganization } } }),
@@ -52,7 +67,7 @@ export async function getPlatformStats(): Promise<PlatformStats | null> {
 export function mergeLiveStats(stats: CmsStatItem[], live: PlatformStats | null): CmsStatItem[] {
     if (!live) return stats;
     return stats.map((stat) => {
-        const metric = stat.icon ? STAT_ICON_METRICS[stat.icon] : undefined;
+        const metric = resolveStatMetric(stat);
         return metric ? { ...stat, value: String(live[metric]) } : stat;
     });
 }
