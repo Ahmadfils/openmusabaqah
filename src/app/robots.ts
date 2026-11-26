@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
-
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://openmusabaqa.org').replace(/\/$/, '');
+import { siteUrl } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
     return {
@@ -8,7 +7,16 @@ export default function robots(): MetadataRoute.Robots {
             {
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/admin', '/superadmin', '/judge', '/api/', '/unsubscribe'],
+                disallow: [
+                    '/admin',
+                    '/superadmin',
+                    '/judge',
+                    '/live',
+                    '/api/',
+                    '/unsubscribe',
+                    '/reset-password',
+                    '/verify-email',
+                ],
             },
         ],
         sitemap: `${siteUrl}/sitemap.xml`,

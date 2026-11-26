@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getLandingContent } from '@/lib/cms';
 import type { CmsSectionKey } from '@/lib/cms-types';
@@ -12,7 +13,12 @@ import NewsletterSection from '@/components/landing/NewsletterSection';
 import LandingFooter from '@/components/landing/LandingFooter';
 import BackToTop from '@/components/landing/BackToTop';
 
-export const dynamic = 'force-dynamic';
+// Public landing data is not personalized; revalidate instead of querying on every visit.
+export const revalidate = 30;
+
+export const metadata: Metadata = {
+    alternates: { canonical: '/' },
+};
 
 export default async function HomePage() {
     const [content, competitions, leaderboards, platformStats] = await Promise.all([
@@ -41,7 +47,7 @@ export default async function HomePage() {
         <main className="min-h-screen">
             <LandingHeader />
             {content.sectionOrder.map((key) => (sections[key] ? <Fragment key={key}>{sectionContent[key]}</Fragment> : null))}
-            <LandingFooter />
+            <LandingFooter contact={content.contact} />
             <BackToTop />
         </main>
     );

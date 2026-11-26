@@ -1,19 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://openmusabaqa.org').replace(/\/$/, '');
-const siteTitle = 'OpenMusabaqa – Quran Competition Platform';
-const siteDescription =
-    'Real-time Quran competition management for organizers, judges and reciters: independent judging, public registration, live stages and transparent leaderboards.';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_OG_IMAGE, SITE_TITLE, siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
     title: {
-        default: siteTitle,
-        template: '%s · OpenMusabaqa',
+        default: SITE_TITLE,
+        template: `%s · ${SITE_NAME}`,
     },
-    description: siteDescription,
-    applicationName: 'OpenMusabaqa',
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
     keywords: [
         'Quran competition',
         'musabaqa',
@@ -23,13 +19,10 @@ export const metadata: Metadata = {
         'Islamic competition platform',
         'competition judging software',
     ],
-    authors: [{ name: 'OpenMusabaqa' }],
-    creator: 'OpenMusabaqa',
-    publisher: 'OpenMusabaqa',
+    authors: [{ name: SITE_NAME }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
     category: 'education',
-    alternates: {
-        canonical: '/',
-    },
     manifest: '/manifest.json',
     icons: {
         icon: [
@@ -41,34 +34,37 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         statusBarStyle: 'black-translucent',
-        title: 'OpenMusabaqa',
+        title: SITE_NAME,
     },
     formatDetection: {
         email: false,
         address: false,
         telephone: false,
     },
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+        ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+        : {}),
     openGraph: {
         type: 'website',
         url: '/',
-        siteName: 'OpenMusabaqa',
+        siteName: SITE_NAME,
         locale: 'en_US',
-        title: siteTitle,
-        description: siteDescription,
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
         images: [
             {
-                url: '/gallery/og-image.png',
+                url: SITE_OG_IMAGE,
                 width: 1200,
                 height: 630,
-                alt: 'OpenMusabaqa – Quran Competition Platform',
+                alt: `${SITE_NAME} – Quran Competition Platform`,
             },
         ],
     },
     twitter: {
         card: 'summary_large_image',
-        title: siteTitle,
-        description: siteDescription,
-        images: ['/gallery/og-image.png'],
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        images: [SITE_OG_IMAGE],
     },
     robots: {
         index: true,
@@ -91,7 +87,7 @@ const structuredData = {
             '@id': `${siteUrl}/#website`,
             url: siteUrl,
             name: 'OpenMusabaqa',
-            description: siteDescription,
+            description: SITE_DESCRIPTION,
             publisher: { '@id': `${siteUrl}/#organization` },
         },
         {
