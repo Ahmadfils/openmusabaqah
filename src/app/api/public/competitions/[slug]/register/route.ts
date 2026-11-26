@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import {
     handleRoute,
     HttpError,
+    optionalInt,
     optionalString,
     readJson,
     requiredInt,
@@ -49,12 +50,17 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
             throw new HttpError(400, 'One or more selected groups are invalid');
         }
 
+        const surahNumber = optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 });
+        const surahName = surahNumber ? optionalString(body.surahName, 'surahName', { max: 80 }) : null;
+
         const participant = await createParticipant(competition.id, {
             name: requiredString(body.name, 'name', { min: 1, max: 120 }),
             age: requiredInt(body.age, 'age', { min: 3, max: 120 }),
             country: requiredString(body.country, 'country', { min: 1, max: 80 }),
             city: requiredString(body.city, 'city', { min: 1, max: 80 }),
             phone: optionalString(body.phone, 'phone', { max: 40 }),
+            surahNumber,
+            surahName,
             desiredGroupIds,
             groupId: desiredGroupIds[0],
             status: 'PENDING',

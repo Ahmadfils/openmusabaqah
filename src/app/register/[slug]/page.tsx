@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Copy, Loader2, UserPlus } from 'lucide-react';
+import SearchableSelect from '@/components/SearchableSelect';
+import { useSurahs } from '@/hooks/useSurahs';
 
 export default function RegisterPage() {
     const params = useParams<{ slug: string }>();
@@ -20,8 +22,11 @@ export default function RegisterPage() {
         country: '',
         city: '',
         phone: '',
-        desiredGroupIds: [] as string[],
+        groupId: '',
+        surahNumber: '',
+        surahName: '',
     });
+    const { surahs, loading: surahLoading } = useSurahs();
 
     useEffect(() => {
         fetch(`/api/public/competitions/${slug}`, { credentials: 'same-origin' })
@@ -35,20 +40,11 @@ export default function RegisterPage() {
             .finally(() => setLoading(false));
     }, [slug]);
 
-    const toggleGroup = (groupId: string) => {
-        setForm((prev) => ({
-            ...prev,
-            desiredGroupIds: prev.desiredGroupIds.includes(groupId)
-                ? prev.desiredGroupIds.filter((id) => id !== groupId)
-                : [...prev.desiredGroupIds, groupId],
-        }));
-    };
-
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         setError('');
-        if (form.desiredGroupIds.length === 0) {
-            setError('Choose at least one desired group.');
+        if (!form.groupId) {
+            setError('Choose your group.');
             return;
         }
         setSubmitting(true);
@@ -63,7 +59,9 @@ export default function RegisterPage() {
                     country: form.country,
                     city: form.city,
                     phone: form.phone || undefined,
-                    desiredGroupIds: form.desiredGroupIds,
+                    desiredGroupIds: [form.groupId],
+                    surahNumber: form.surahNumber ? Number(form.surahNumber) : undefined,
+                    surahName: form.surahNumber ? form.surahName || undefined : undefined,
                 }),
             });
             const payload = await res.json();
@@ -123,14 +121,6 @@ export default function RegisterPage() {
                             <Link href={`/leaderboard/${slug}`} className="btn-gold px-5 py-2 text-sm">
                                 View leaderboard
                             </Link>
-                            {competition?.publicLiveStage && (
-                                <Link
-                                    href={`/live/${slug}`}
-                                    className="rounded-xl border border-turquoise-500/30 px-5 py-2 text-sm font-semibold text-turquoise-300 hover:bg-turquoise-500/10"
-                                >
-                                    Live stage
-                                </Link>
-                            )}
                         </div>
                     </div>
                 ) : (
@@ -209,39 +199,53 @@ export default function RegisterPage() {
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label className="admin-label">Desired groups</label>
-                                    <div className="grid gap-2 sm:grid-cols-2">
-                                        {competition.groups?.length === 0 && (
-                                            <p className="text-sm text-turquoise-500">No groups are configured yet.</p>
-                                        )}
-                                        {competition.groups?.map((group: any) => (
-                                            <label
-                                                key={group.id}
-                                                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-colors ${
-                                                    form.desiredGroupIds.includes(group.id)
-                                                        ? 'border-gold-500/50 bg-gold-500/10 text-white'
-                                                        : 'border-white/10 bg-white/5 text-turquoise-300 hover:bg-white/10'
-                                                }`}
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    checked={form.desiredGroupIds.includes(group.id)}
-                                                    onChange={() => toggleGroup(group.id)}
-                                                    className="mt-0.5 h-4 w-4 accent-amber-500"
-                                                />
-                                                <span>
-                                                    <span className="block font-semibold">{group.name}</span>
-                                                    {group.description && <span className="block text-xs text-turquoise-500">{group.description}</span>}
-                                                </span>
-                                            </label>
-                                        ))}
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label className="admin-label">Desired group</label>
+                                        <SearchableSelect
+                                            value={form.groupId}
+                                            onChange={(event) => setForm({ ...form, groupId: event.target.value })}
+                                            placeholder="Choose a group"
+                                            className="admin-input"
+                                        >
+                                            <option value="">{competition.groups?.length === 0 ? 'No groups configured' : 'Choose a group'}</option>
+                                            {competition.groups?.map((group: any) => (
+                                                <option key={group.id} value={group.id}>
+                                                    {group.name}
+                                                </option>
+                                            ))}
+                                        </SearchableSelect>
+                                    </div>
+                                    <div>
+                                        <label className="admin-label">Level</label>
+                                        <SearchableSelect
+                                            value={form.surahNumber}
+                                            onChange={(event) => {
+                                                const value = event.target.value;
+                                                const index = Number(value);
+                                                setForm({
+                                                    ...form,
+                                                    surahNumber: value,
+                                                    surahName: value ? surahs[index - 1]?.surahName || '' : '',
+                                                });
+                                            }}
+                                            placeholder="No level"
+                                            className="admin-input"
+                                        >
+                                            <option value="">{surahLoading ? 'Loading surahs…' : 'No level'}</option>
+                                            {surahs.map((surah, index) => (
+                                                <option key={index} value={index + 1}>
+                                                    {index + 1}. {surah.surahName}
+                                                    {surah.surahNameArabic ? ` — ${surah.surahNameArabic}` : ''}
+                                                </option>
+                                            ))}
+                                        </SearchableSelect>
                                     </div>
                                 </div>
 
                                 {error && <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
 
-                                <button type="submit" disabled={submitting || competition.groups?.length === 0} className="btn-gold flex w-full items-center justify-center gap-2 py-3 disabled:opacity-50">
+                                <button type="submit" disabled={submitting || competition.groups?.length === 0 || !form.groupId} className="btn-gold flex w-full items-center justify-center gap-2 py-3 disabled:opacity-50">
                                     {submitting ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />}
                                     Submit registration
                                 </button>
