@@ -109,6 +109,18 @@ export type CmsPartnerItem = {
     order: number;
 };
 
+export type CmsContactContent = {
+    supportEmail: string | null;
+    partnerEmail: string | null;
+    phone: string | null;
+    linkedin: string | null;
+    facebook: string | null;
+    instagram: string | null;
+    tiktok: string | null;
+    twitter: string | null;
+    youtube: string | null;
+};
+
 export type LandingContent = {
     sections: Record<string, boolean>;
     sectionOrder: CmsSectionKey[];
@@ -120,4 +132,5 @@ export type LandingContent = {
     team: CmsTeamMemberItem[];
     gallery: CmsGalleryItem[];
     partners: CmsPartnerItem[];
+    contact: CmsContactContent;
 };

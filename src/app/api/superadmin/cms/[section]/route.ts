@@ -6,7 +6,7 @@ import { requireRole } from '@/lib/access';
 import { CMS_SECTIONS } from '@/lib/cms-types';
 import { getLandingContent } from '@/lib/cms';
 
-const CMS_KEYS = ['sections', 'hero', 'cta', 'milestones', 'stats', 'testimonials', 'team', 'gallery', 'partners'] as const;
+const CMS_KEYS = ['sections', 'hero', 'cta', 'milestones', 'stats', 'testimonials', 'team', 'gallery', 'partners', 'contact'] as const;
 type CmsApiSection = (typeof CMS_KEYS)[number];
 
 const SECTION_META = new Map<string, (typeof CMS_SECTIONS)[number]>(
@@ -56,6 +56,8 @@ export async function GET(_request: Request, context: Context) {
                 return NextResponse.json({ items: content.gallery });
             case 'partners':
                 return NextResponse.json({ items: content.partners });
+            case 'contact':
+                return NextResponse.json(content.contact);
         }
     });
 }
@@ -196,6 +198,22 @@ export async function PUT(request: Request, context: Context) {
                     };
                 });
                 await replaceList(rows, () => prisma.cmsPartner.deleteMany(), (data) => prisma.cmsPartner.createMany({ data }));
+                break;
+            }
+
+            case 'contact': {
+                const data = {
+                    supportEmail: optionalString(body.supportEmail, 'supportEmail', { max: 160 }),
+                    partnerEmail: optionalString(body.partnerEmail, 'partnerEmail', { max: 160 }),
+                    phone: optionalString(body.phone, 'phone', { max: 40 }),
+                    linkedin: optionalString(body.linkedin, 'linkedin', { max: 300 }),
+                    facebook: optionalString(body.facebook, 'facebook', { max: 300 }),
+                    instagram: optionalString(body.instagram, 'instagram', { max: 300 }),
+                    tiktok: optionalString(body.tiktok, 'tiktok', { max: 300 }),
+                    twitter: optionalString(body.twitter, 'twitter', { max: 300 }),
+                    youtube: optionalString(body.youtube, 'youtube', { max: 300 }),
+                };
+                await prisma.cmsContact.upsert({ where: { id: 'default' }, update: data, create: { id: 'default', ...data } });
                 break;
             }
         }

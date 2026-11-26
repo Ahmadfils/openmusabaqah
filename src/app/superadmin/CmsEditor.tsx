@@ -1,11 +1,12 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { api, errorMessage, put } from '@/lib/client-api';
 
 type ListKey = 'milestones' | 'stats' | 'testimonials' | 'team' | 'gallery' | 'partners';
-type EditorKey = 'sections' | 'hero' | 'cta' | ListKey;
+type EditorKey = 'sections' | 'hero' | 'cta' | 'contact' | ListKey;
 type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select';
 
 type FieldDef = {
@@ -23,6 +24,7 @@ const TABS: { key: EditorKey; label: string }[] = [
     { key: 'sections', label: 'Sections' },
     { key: 'hero', label: 'Hero' },
     { key: 'cta', label: 'Call to action' },
+    { key: 'contact', label: 'Contact & social' },
     { key: 'milestones', label: 'Milestones' },
     { key: 'stats', label: 'Statistics' },
     { key: 'testimonials', label: 'Testimonials' },
@@ -46,6 +48,18 @@ const CTA_FIELDS: FieldDef[] = [
     { key: 'primaryLink', label: 'Primary button link' },
     { key: 'secondaryCta', label: 'Secondary button label' },
     { key: 'secondaryLink', label: 'Secondary button link' },
+];
+
+const CONTACT_FIELDS: FieldDef[] = [
+    { key: 'supportEmail', label: 'Support email', placeholder: 'support@example.org' },
+    { key: 'partnerEmail', label: 'Partners email', placeholder: 'partners@example.org' },
+    { key: 'phone', label: 'Phone number', placeholder: '+257 ...' },
+    { key: 'linkedin', label: 'LinkedIn URL' },
+    { key: 'facebook', label: 'Facebook URL' },
+    { key: 'instagram', label: 'Instagram URL' },
+    { key: 'tiktok', label: 'TikTok URL' },
+    { key: 'twitter', label: 'X / Twitter URL' },
+    { key: 'youtube', label: 'YouTube URL' },
 ];
 
 const LIST_FIELDS: Record<ListKey, FieldDef[]> = {
@@ -117,13 +131,14 @@ export default function CmsEditor() {
     const load = useCallback(async () => {
         setLoading(true);
         try {
-            const [sections, hero, cta, ...lists] = await Promise.all([
+            const [sections, hero, cta, contact, ...lists] = await Promise.all([
                 api<{ items: any[] }>('/api/superadmin/cms/sections'),
                 api<any>('/api/superadmin/cms/hero'),
                 api<any>('/api/superadmin/cms/cta'),
+                api<any>('/api/superadmin/cms/contact'),
                 ...LIST_KEYS.map((key) => api<{ items: any[] }>(`/api/superadmin/cms/${key}`)),
             ]);
-            const next: Record<string, any> = { sections: sections.items, hero, cta };
+            const next: Record<string, any> = { sections: sections.items, hero, cta, contact };
             LIST_KEYS.forEach((key, index) => {
                 next[key] = lists[index].items;
             });
@@ -159,7 +174,7 @@ export default function CmsEditor() {
                 await put('/api/superadmin/cms/sections', {
                     items: data.sections.map((section: any, index: number) => ({ ...section, order: index + 1 })),
                 });
-            } else if (tab === 'hero' || tab === 'cta') {
+            } else if (tab === 'hero' || tab === 'cta' || tab === 'contact') {
                 await put(`/api/superadmin/cms/${tab}`, data[tab]);
             } else {
                 await put(`/api/superadmin/cms/${tab}`, {
@@ -316,6 +331,23 @@ export default function CmsEditor() {
                     </div>
                 )}
 
+                {tab === 'contact' && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {CONTACT_FIELDS.map((field) => (
+                            <Field
+                                key={field.key}
+                                field={field}
+                                value={data.contact[field.key]}
+                                onChange={(value) =>
+                                    update((draft) => {
+                                        draft.contact[field.key] = value;
+                                    })
+                                }
+                            />
+                        ))}
+                    </div>
+                )}
+
                 {LIST_KEYS.includes(tab as ListKey) && (
                     <ListEditor
                         section={tab as ListKey}
@@ -433,13 +465,13 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
                     className="admin-input min-h-[90px]"
                 />
             ) : field.type === 'select' ? (
-                <select value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} className="admin-input">
+                <SearchableSelect value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} className="admin-input">
                     {field.options?.map((option) => (
                         <option key={option} value={option}>
                             {option}
                         </option>
                     ))}
-                </select>
+                </SearchableSelect>
             ) : field.type === 'checkbox' ? (
                 <input
                     type="checkbox"

@@ -13,6 +13,7 @@ import {
 } from '@/lib/http';
 import { requireRole } from '@/lib/access';
 import { uniqueOrganizationSlug, uniqueUsername } from '@/lib/identifiers';
+import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
 
 function validateEmail(value: unknown, field: string): string {
     const email = requiredString(value, field, { max: 200 }).toLowerCase();
@@ -20,30 +21,66 @@ function validateEmail(value: unknown, field: string): string {
     return email;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
     return handleRoute(async () => {
         await requireRole('SUPERADMIN');
-        const organizations = await prisma.organization.findMany({
-            select: {
-                id: true,
-                name: true,
-                slug: true,
-                email: true,
-                phone: true,
-                country: true,
-                city: true,
-                isActive: true,
-                createdAt: true,
-                users: {
-                    where: { role: 'ADMIN' },
-                    select: { id: true, username: true, displayName: true, isActive: true },
-                    orderBy: { createdAt: 'asc' },
+        const { searchParams } = new URL(request.url);
+        const { page, pageSize, skip, take } = parsePagination(searchParams);
+        const search = parseSearch(searchParams);
+        const active = parseBooleanFilter(searchParams, 'active');
+
+        const where = {
+            ...(active !== null ? { isActive: active } : {}),
+            ...(search
+                ? {
+                      OR: [
+                          { name: { contains: search, mode: 'insensitive' as const } },
+                          { email: { contains: search, mode: 'insensitive' as const } },
+                          {
+                              users: {
+                                  some: {
+                                      role: 'ADMIN' as const,
+                                      OR: [
+                                          { displayName: { contains: search, mode: 'insensitive' as const } },
+                                          { username: { contains: search, mode: 'insensitive' as const } },
+                                          { email: { contains: search, mode: 'insensitive' as const } },
+                                      ],
+                                  },
+                              },
+                          },
+                      ],
+                  }
+                : {}),
+        };
+
+        const [organizations, total] = await Promise.all([
+            prisma.organization.findMany({
+                where,
+                select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                    email: true,
+                    phone: true,
+                    country: true,
+                    city: true,
+                    isActive: true,
+                    createdAt: true,
+                    users: {
+                        where: { role: 'ADMIN' },
+                        select: { id: true, username: true, displayName: true, isActive: true },
+                        orderBy: { createdAt: 'asc' },
+                    },
+                    _count: { select: { competitions: true, users: true } },
                 },
-                _count: { select: { competitions: true, users: true } },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-        return NextResponse.json(organizations);
+                orderBy: { createdAt: 'desc' },
+                skip,
+                take,
+            }),
+            prisma.organization.count({ where }),
+        ]);
+
+        return NextResponse.json(paged(organizations, total, page, pageSize));
     });
 }
 

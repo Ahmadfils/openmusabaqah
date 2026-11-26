@@ -1,13 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { Facebook, Instagram, Linkedin, Mail } from 'lucide-react';
-
-const socialLinks = [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/', Icon: Linkedin },
-    { label: 'Facebook', href: 'https://www.facebook.com/', Icon: Facebook },
-    { label: 'TikTok', href: 'https://www.tiktok.com/', Icon: TikTokIcon },
-    { label: 'Instagram', href: 'https://www.instagram.com/', Icon: Instagram },
-];
+import { Facebook, Instagram, Linkedin, Mail, Phone, Twitter, Youtube } from 'lucide-react';
+import type { CmsContactContent } from '@/lib/cms-types';
 
 function TikTokIcon({ size = 16 }: { size?: number }) {
     return (
@@ -17,7 +11,20 @@ function TikTokIcon({ size = 16 }: { size?: number }) {
     );
 }
 
-export default function LandingFooter() {
+export default function LandingFooter({ contact }: { contact: CmsContactContent }) {
+    const socialLinks = [
+        { label: 'LinkedIn', href: contact.linkedin, Icon: Linkedin },
+        { label: 'Facebook', href: contact.facebook, Icon: Facebook },
+        { label: 'TikTok', href: contact.tiktok, Icon: TikTokIcon },
+        { label: 'Instagram', href: contact.instagram, Icon: Instagram },
+        { label: 'X', href: contact.twitter, Icon: Twitter },
+        { label: 'YouTube', href: contact.youtube, Icon: Youtube },
+    ].filter((entry): entry is { label: string; href: string; Icon: (props: { size?: number }) => React.ReactElement } =>
+        Boolean(entry.href),
+    );
+
+    const hasContact = Boolean(contact.supportEmail || contact.partnerEmail || contact.phone);
+
     return (
         <footer className="border-t border-white/10 bg-[#021f1e]">
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 md:px-8">
@@ -31,23 +38,25 @@ export default function LandingFooter() {
                             A multi-organization platform for Quran competitions: independent judging, live stages, public registration and
                             verified leaderboards.
                         </p>
-                        <div className="mt-5">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Follow us</p>
-                            <div className="mt-2 flex items-center gap-2">
-                                {socialLinks.map(({ label, href, Icon }) => (
-                                    <a
-                                        key={label}
-                                        href={href}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        aria-label={`OpenMusabaqa on ${label}`}
-                                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-turquoise-300 transition-colors hover:border-gold-500/40 hover:text-gold-300"
-                                    >
-                                        <Icon size={16} />
-                                    </a>
-                                ))}
+                        {socialLinks.length > 0 && (
+                            <div className="mt-5">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Follow us</p>
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    {socialLinks.map(({ label, href, Icon }) => (
+                                        <a
+                                            key={label}
+                                            href={href}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            aria-label={`OpenMusabaqa on ${label}`}
+                                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-turquoise-300 transition-colors hover:border-gold-500/40 hover:text-gold-300"
+                                        >
+                                            <Icon size={16} />
+                                        </a>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-8 text-xs sm:grid-cols-3">
@@ -68,21 +77,34 @@ export default function LandingFooter() {
                                 <li><Link href="/login" className="hover:text-gold-300">Sign in</Link></li>
                             </ul>
                         </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Contact</p>
-                            <ul className="mt-3 space-y-2 text-turquoise-300">
-                                <li>
-                                    <a href="mailto:partners@openmusabaqa.org" className="flex items-center gap-1.5 hover:text-gold-300">
-                                        <Mail size={12} /> Partners
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="mailto:support@openmusabaqa.org" className="flex items-center gap-1.5 hover:text-gold-300">
-                                        <Mail size={12} /> Support
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                        {hasContact && (
+                            <div>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Contact</p>
+                                <ul className="mt-3 space-y-2 text-turquoise-300">
+                                    {contact.partnerEmail && (
+                                        <li>
+                                            <a href={`mailto:${contact.partnerEmail}`} className="flex items-center gap-1.5 hover:text-gold-300">
+                                                <Mail size={12} /> {contact.partnerEmail}
+                                            </a>
+                                        </li>
+                                    )}
+                                    {contact.supportEmail && (
+                                        <li>
+                                            <a href={`mailto:${contact.supportEmail}`} className="flex items-center gap-1.5 hover:text-gold-300">
+                                                <Mail size={12} /> {contact.supportEmail}
+                                            </a>
+                                        </li>
+                                    )}
+                                    {contact.phone && (
+                                        <li>
+                                            <a href={`tel:${contact.phone}`} className="flex items-center gap-1.5 hover:text-gold-300">
+                                                <Phone size={12} /> {contact.phone}
+                                            </a>
+                                        </li>
+                                    )}
+                                </ul>
+                            </div>
+                        )}
                     </div>
                 </div>
 

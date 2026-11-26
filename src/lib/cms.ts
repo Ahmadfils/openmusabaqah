@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { CMS_SECTIONS } from '@/lib/cms-types';
 import type {
     CmsCtaContent,
+    CmsContactContent,
     CmsGalleryItem,
     CmsHeroContent,
     CmsMilestoneItem,
@@ -133,6 +134,18 @@ const DEFAULT_PARTNERS: CmsPartnerItem[] = [
     { id: 'default-partner-4', name: 'Madrasat Ahlul Bait', logoUrl: '/gallery/Partner_Madrasatul Ahlul Bait.png', website: null, tier: 'partner', order: 4 },
 ];
 
+const DEFAULT_CONTACT: CmsContactContent = {
+    supportEmail: 'support@openmusabaqa.org',
+    partnerEmail: 'partners@openmusabaqa.org',
+    phone: null,
+    linkedin: 'https://www.linkedin.com/',
+    facebook: 'https://www.facebook.com/',
+    instagram: 'https://www.instagram.com/',
+    tiktok: 'https://www.tiktok.com/',
+    twitter: null,
+    youtube: null,
+};
+
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
     sections: Object.fromEntries(CMS_SECTIONS.map((section) => [section.key, true])),
     sectionOrder: CMS_SECTIONS.map((section) => section.key),
@@ -144,11 +157,12 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     team: DEFAULT_TEAM,
     gallery: DEFAULT_GALLERY,
     partners: DEFAULT_PARTNERS,
+    contact: DEFAULT_CONTACT,
 };
 
 export async function getLandingContent(): Promise<LandingContent> {
     try {
-        const [sections, hero, cta, milestones, stats, testimonials, team, gallery, partners] = await Promise.all([
+        const [sections, hero, cta, milestones, stats, testimonials, team, gallery, partners, contact] = await Promise.all([
             prisma.cmsSection.findMany(),
             prisma.cmsHero.findUnique({ where: { id: 'default' } }),
             prisma.cmsCta.findUnique({ where: { id: 'default' } }),
@@ -158,6 +172,7 @@ export async function getLandingContent(): Promise<LandingContent> {
             prisma.cmsTeamMember.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
             prisma.cmsGalleryItem.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
             prisma.cmsPartner.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
+            prisma.cmsContact.findUnique({ where: { id: 'default' } }),
         ]);
 
         const sectionState: Record<string, boolean> = Object.fromEntries(
@@ -260,6 +275,19 @@ export async function getLandingContent(): Promise<LandingContent> {
                       order: item.order,
                   }))
                 : DEFAULT_PARTNERS,
+            contact: contact
+                ? {
+                      supportEmail: contact.supportEmail,
+                      partnerEmail: contact.partnerEmail,
+                      phone: contact.phone,
+                      linkedin: contact.linkedin,
+                      facebook: contact.facebook,
+                      instagram: contact.instagram,
+                      tiktok: contact.tiktok,
+                      twitter: contact.twitter,
+                      youtube: contact.youtube,
+                  }
+                : DEFAULT_CONTACT,
         };
     } catch (error) {
         console.error('Landing content unavailable, serving defaults:', error);

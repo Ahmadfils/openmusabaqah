@@ -1,12 +1,29 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, KeyRound, LayoutTemplate, Loader2, LogOut, Plus, Power, ShieldCheck, X } from 'lucide-react';
+import {
+    Building2,
+    KeyRound,
+    LayoutTemplate,
+    Loader2,
+    LogOut,
+    Plus,
+    Power,
+    ShieldCheck,
+    Users,
+    X,
+} from 'lucide-react';
 import { errorMessage, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
 import CmsEditor from './CmsEditor';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import ListToolbar from '@/components/admin/ListToolbar';
+import Pagination from '@/components/admin/Pagination';
+
+const PAGE_SIZE = 20;
 
 const emptyForm = {
     organizationName: '',
@@ -20,11 +37,37 @@ const emptyForm = {
     password: '',
 };
 
+const roleStyles: Record<string, string> = {
+    SUPERADMIN: 'border-gold-500/30 bg-gold-500/10 text-gold-300',
+    ADMIN: 'border-turquoise-500/30 bg-turquoise-500/10 text-turquoise-200',
+    JUDGE: 'border-white/10 bg-white/5 text-turquoise-300',
+};
+
+type Page<T> = { items: T[]; total: number; totalPages: number };
+
 export default function SuperAdminConsole({ user }: { user: { username: string; displayName: string | null } }) {
     const router = useRouter();
-    const [view, setView] = useState<'organizations' | 'cms'>('organizations');
+    const [view, setView] = useState<'organizations' | 'users' | 'cms'>('organizations');
+
     const [organizations, setOrganizations] = useState<any[]>([]);
+    const [orgTotal, setOrgTotal] = useState(0);
+    const [orgTotalPages, setOrgTotalPages] = useState(1);
+    const [orgPage, setOrgPage] = useState(1);
+    const [orgSearch, setOrgSearch] = useState('');
+    const debouncedOrgSearch = useDebouncedValue(orgSearch, 300);
+    const [orgActive, setOrgActive] = useState('');
     const [loading, setLoading] = useState(true);
+
+    const [users, setUsers] = useState<any[]>([]);
+    const [userTotal, setUserTotal] = useState(0);
+    const [userTotalPages, setUserTotalPages] = useState(1);
+    const [userPage, setUserPage] = useState(1);
+    const [userSearch, setUserSearch] = useState('');
+    const debouncedUserSearch = useDebouncedValue(userSearch, 300);
+    const [userRole, setUserRole] = useState('');
+    const [userActive, setUserActive] = useState('');
+    const [usersLoading, setUsersLoading] = useState(false);
+
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -36,25 +79,80 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
     const [resetError, setResetError] = useState('');
     const [resetBusy, setResetBusy] = useState(false);
 
-    const load = useCallback(async () => {
+    const loadOrganizations = useCallback(async () => {
+        setLoading(true);
         try {
-            const data = await fetch('/api/superadmin/organizations', { credentials: 'same-origin' }).then(async (res) => {
+            const params = new URLSearchParams({ page: String(orgPage), pageSize: String(PAGE_SIZE) });
+            if (debouncedOrgSearch) params.set('q', debouncedOrgSearch);
+            if (orgActive) params.set('active', orgActive);
+
+            const data = await fetch(`/api/superadmin/organizations?${params.toString()}`, {
+                credentials: 'same-origin',
+            }).then(async (res) => {
                 const payload = await res.json();
                 if (!res.ok) throw new Error(payload.error || 'Unable to load organizations');
-                return payload as any[];
+                return payload as Page<any>;
             });
-            setOrganizations(data);
+            if (data.totalPages && orgPage > data.totalPages) {
+                setOrgPage(data.totalPages);
+                return;
+            }
+            setOrganizations(data.items ?? []);
+            setOrgTotal(data.total ?? 0);
+            setOrgTotalPages(data.totalPages ?? 1);
             setError('');
         } catch (err) {
             setError(errorMessage(err));
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [orgPage, debouncedOrgSearch, orgActive]);
+
+    const loadUsers = useCallback(async () => {
+        setUsersLoading(true);
+        try {
+            const params = new URLSearchParams({ page: String(userPage), pageSize: String(PAGE_SIZE) });
+            if (debouncedUserSearch) params.set('q', debouncedUserSearch);
+            if (userRole) params.set('role', userRole);
+            if (userActive) params.set('active', userActive);
+
+            const data = await fetch(`/api/superadmin/users?${params.toString()}`, {
+                credentials: 'same-origin',
+            }).then(async (res) => {
+                const payload = await res.json();
+                if (!res.ok) throw new Error(payload.error || 'Unable to load users');
+                return payload as Page<any>;
+            });
+            if (data.totalPages && userPage > data.totalPages) {
+                setUserPage(data.totalPages);
+                return;
+            }
+            setUsers(data.items ?? []);
+            setUserTotal(data.total ?? 0);
+            setUserTotalPages(data.totalPages ?? 1);
+            setError('');
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setUsersLoading(false);
+        }
+    }, [userPage, debouncedUserSearch, userRole, userActive]);
 
     useEffect(() => {
-        load();
-    }, [load]);
+        setOrgPage(1);
+    }, [debouncedOrgSearch, orgActive]);
+
+    useEffect(() => {
+        void loadOrganizations();
+    }, [loadOrganizations]);
+
+    useEffect(() => {
+        setUserPage(1);
+    }, [debouncedUserSearch, userRole, userActive]);
+
+    useEffect(() => {
+        if (view === 'users') void loadUsers();
+    }, [view, loadUsers]);
 
     const createOrganization = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -76,7 +174,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
             setNotice(`Organization "${result.organization.name}" created. Admin username: ${result.admin.username}`);
             setForm(emptyForm);
             setShowCreate(false);
-            await load();
+            setOrgPage(1);
+            await loadOrganizations();
         } catch (err) {
             setError(errorMessage(err));
         } finally {
@@ -91,7 +190,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
         setError('');
         try {
             await put(`/api/superadmin/organizations/${organization.id}`, { isActive: next });
-            await load();
+            await loadOrganizations();
         } catch (err) {
             setError(errorMessage(err));
         } finally {
@@ -144,6 +243,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
         router.refresh();
     };
 
+    const title = view === 'cms' ? 'Landing page CMS' : view === 'users' ? 'Users' : 'Organizations';
+
     return (
         <main className="min-h-screen p-4 md:p-8">
             <div className="mx-auto max-w-6xl space-y-6">
@@ -152,7 +253,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-gold-500">
                             <ShieldCheck size={14} /> Superadmin
                         </p>
-                        <h1 className="mt-1 text-2xl font-black text-white">{view === 'cms' ? 'Landing page CMS' : 'Organizations'}</h1>
+                        <h1 className="mt-1 text-2xl font-black text-white">{title}</h1>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="text-right">
@@ -168,10 +269,10 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                     </div>
                 </header>
 
-                <nav className="flex gap-2">
+                <nav className="flex gap-2 overflow-x-auto pb-1">
                     <button
                         onClick={() => setView('organizations')}
-                        className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                        className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
                             view === 'organizations'
                                 ? 'border-gold-500/50 bg-gold-500/15 text-gold-200'
                                 : 'border-white/10 text-turquoise-400 hover:border-white/20 hover:text-white'
@@ -180,8 +281,18 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                         <Building2 size={15} /> Organizations
                     </button>
                     <button
+                        onClick={() => setView('users')}
+                        className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                            view === 'users'
+                                ? 'border-gold-500/50 bg-gold-500/15 text-gold-200'
+                                : 'border-white/10 text-turquoise-400 hover:border-white/20 hover:text-white'
+                        }`}
+                    >
+                        <Users size={15} /> Users
+                    </button>
+                    <button
                         onClick={() => setView('cms')}
-                        className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                        className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
                             view === 'cms'
                                 ? 'border-gold-500/50 bg-gold-500/15 text-gold-200'
                                 : 'border-white/10 text-turquoise-400 hover:border-white/20 hover:text-white'
@@ -191,141 +302,220 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                     </button>
                 </nav>
 
-                {view === 'organizations' && (
-                    <>
                 {error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
                 {notice && <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{notice}</div>}
 
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-turquoise-400">
-                        {organizations.length} organization{organizations.length === 1 ? '' : 's'} on the platform
-                    </p>
-                    <button
-                        onClick={() => setShowCreate((value) => !value)}
-                        className="flex items-center gap-2 rounded-xl border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10"
-                    >
-                        {showCreate ? <X size={14} /> : <Plus size={14} />} {showCreate ? 'Cancel' : 'New organization'}
-                    </button>
-                </div>
-
-                {showCreate && (
-                    <form onSubmit={createOrganization} className="glass-card grid gap-4 p-6 sm:grid-cols-2">
-                        <div className="sm:col-span-2">
-                            <h2 className="font-bold text-white">Organization & first admin</h2>
-                            <p className="text-xs text-turquoise-500">The admin account manages competitions, judges, and participants.</p>
-                        </div>
-                        {[
-                            ['organizationName', 'Organization name', true],
-                            ['organizationEmail', 'Organization email', true],
-                            ['organizationPhone', 'Phone (optional)', false],
-                            ['country', 'Country', false],
-                            ['city', 'City', false],
-                            ['address', 'Address (optional)', false],
-                            ['displayName', 'Admin display name', true],
-                            ['username', 'Admin username (optional)', false],
-                            ['password', 'Admin password', true],
-                        ].map(([field, label, required]) => (
-                            <div key={field as string}>
-                                <label className="admin-label">{label as string}</label>
-                                {field === 'password' ? (
-                                    <PasswordInput
-                                        required
-                                        minLength={6}
-                                        value={(form as any)[field as string]}
-                                        onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
-                                        className="admin-input w-full"
-                                        placeholder="Minimum 6 characters"
-                                    />
-                                ) : (
-                                    <input
-                                        required={required as boolean}
-                                        value={(form as any)[field as string]}
-                                        onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
-                                        className="admin-input w-full"
-                                        placeholder={label as string}
-                                    />
-                                )}
-                            </div>
-                        ))}
-                        <div className="sm:col-span-2">
-                            <button type="submit" disabled={busy !== ''} className="btn-gold flex items-center justify-center gap-2 px-5 py-2 text-sm disabled:opacity-50">
-                                {busy === 'create' ? <Loader2 size={14} className="animate-spin" /> : <Building2 size={14} />} Create organization
+                {view === 'organizations' && (
+                    <>
+                        <ListToolbar
+                            search={orgSearch}
+                            onSearchChange={setOrgSearch}
+                            placeholder="Search by organization, email or admin…"
+                            count={orgTotal}
+                            countLabel="organization"
+                        >
+                            <SearchableSelect value={orgActive} onChange={(event) => setOrgActive(event.target.value)} className="admin-input w-40">
+                                <option value="">All statuses</option>
+                                <option value="true">Active</option>
+                                <option value="false">Disabled</option>
+                            </SearchableSelect>
+                            <button
+                                onClick={() => setShowCreate((value) => !value)}
+                                className="flex items-center gap-2 rounded-xl border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10"
+                            >
+                                {showCreate ? <X size={14} /> : <Plus size={14} />} {showCreate ? 'Cancel' : 'New organization'}
                             </button>
-                        </div>
-                    </form>
-                )}
+                        </ListToolbar>
 
-                {loading ? (
-                    <div className="flex justify-center py-20">
-                        <Loader2 className="animate-spin text-gold-500" size={32} />
-                    </div>
-                ) : organizations.length === 0 ? (
-                    <div className="glass-card p-10 text-center text-sm text-turquoise-500">No organizations yet.</div>
-                ) : (
-                    <div className="space-y-3">
-                        {organizations.map((organization) => (
-                            <div key={organization.id} className="glass-card flex flex-wrap items-start justify-between gap-4 p-5">
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h2 className="text-lg font-bold text-white">{organization.name}</h2>
-                                        <span
-                                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                                organization.isActive
-                                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                                                    : 'border-red-500/30 bg-red-500/10 text-red-300'
-                                            }`}
-                                        >
-                                            {organization.isActive ? 'Active' : 'Disabled'}
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 text-xs text-turquoise-400">
-                                        {organization.email}
-                                        {organization.city || organization.country
-                                            ? ` · ${[organization.city, organization.country].filter(Boolean).join(', ')}`
-                                            : ''}
-                                    </p>
-                                    <p className="mt-1 text-xs text-turquoise-500">
-                                        {organization._count?.competitions ?? 0} competitions · {organization._count?.users ?? 0} users
-                                    </p>
-                                    <div className="mt-2 space-y-1">
-                                        <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Admins</p>
-                                        {organization.users?.length ? (
-                                            organization.users.map((admin: any) => (
-                                                <div key={admin.id} className="flex flex-wrap items-center gap-2 text-[11px] text-turquoise-400">
-                                                    <span>
-                                                        {admin.displayName || admin.username} ({admin.username})
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openReset(admin, organization.name)}
-                                                        disabled={busy !== ''}
-                                                        className="flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-semibold text-turquoise-300 hover:border-gold-500/40 hover:text-gold-300 disabled:opacity-50"
-                                                    >
-                                                        <KeyRound size={11} /> Reset password
-                                                    </button>
-                                                </div>
-                                            ))
+                        {showCreate && (
+                            <form onSubmit={createOrganization} className="glass-card grid gap-4 p-6 sm:grid-cols-2">
+                                <div className="sm:col-span-2">
+                                    <h2 className="font-bold text-white">Organization &amp; first admin</h2>
+                                    <p className="text-xs text-turquoise-500">The admin account manages competitions, judges, and participants.</p>
+                                </div>
+                                {[
+                                    ['organizationName', 'Organization name', true],
+                                    ['organizationEmail', 'Organization email', true],
+                                    ['organizationPhone', 'Phone (optional)', false],
+                                    ['country', 'Country', false],
+                                    ['city', 'City', false],
+                                    ['address', 'Address (optional)', false],
+                                    ['displayName', 'Admin display name', true],
+                                    ['username', 'Admin username (optional)', false],
+                                    ['password', 'Admin password', true],
+                                ].map(([field, label, required]) => (
+                                    <div key={field as string}>
+                                        <label className="admin-label">{label as string}</label>
+                                        {field === 'password' ? (
+                                            <PasswordInput
+                                                required
+                                                minLength={6}
+                                                value={(form as any)[field as string]}
+                                                onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                                className="admin-input w-full"
+                                                placeholder="Minimum 6 characters"
+                                            />
                                         ) : (
-                                            <p className="text-[11px] text-turquoise-500">—</p>
+                                            <input
+                                                required={required as boolean}
+                                                value={(form as any)[field as string]}
+                                                onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                                className="admin-input w-full"
+                                                placeholder={label as string}
+                                            />
                                         )}
                                     </div>
+                                ))}
+                                <div className="sm:col-span-2">
+                                    <button type="submit" disabled={busy !== ''} className="btn-gold flex items-center justify-center gap-2 px-5 py-2 text-sm disabled:opacity-50">
+                                        {busy === 'create' ? <Loader2 size={14} className="animate-spin" /> : <Building2 size={14} />} Create organization
+                                    </button>
                                 </div>
-                                <button
-                                    onClick={() => toggleOrganization(organization)}
-                                    disabled={busy !== ''}
-                                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
-                                        organization.isActive
-                                            ? 'border-red-500/30 text-red-300 hover:bg-red-500/10'
-                                            : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
-                                    }`}
-                                >
-                                    {busy === `toggle-${organization.id}` ? <Loader2 size={13} className="animate-spin" /> : <Power size={13} />}
-                                    {organization.isActive ? 'Disable' : 'Enable'}
-                                </button>
+                            </form>
+                        )}
+
+                        {loading ? (
+                            <div className="flex justify-center py-20">
+                                <Loader2 className="animate-spin text-gold-500" size={32} />
                             </div>
-                        ))}
-                    </div>
+                        ) : organizations.length === 0 ? (
+                            <div className="glass-card p-10 text-center text-sm text-turquoise-500">No organizations match these filters.</div>
+                        ) : (
+                            <div className="space-y-3">
+                                {organizations.map((organization) => (
+                                    <div key={organization.id} className="glass-card flex flex-wrap items-start justify-between gap-4 p-5">
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <h2 className="text-lg font-bold text-white">{organization.name}</h2>
+                                                <span
+                                                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                                        organization.isActive
+                                                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                                                            : 'border-red-500/30 bg-red-500/10 text-red-300'
+                                                    }`}
+                                                >
+                                                    {organization.isActive ? 'Active' : 'Disabled'}
+                                                </span>
+                                            </div>
+                                            <p className="mt-1 text-xs text-turquoise-400">
+                                                {organization.email}
+                                                {organization.city || organization.country
+                                                    ? ` · ${[organization.city, organization.country].filter(Boolean).join(', ')}`
+                                                    : ''}
+                                            </p>
+                                            <p className="mt-1 text-xs text-turquoise-500">
+                                                {organization._count?.competitions ?? 0} competitions · {organization._count?.users ?? 0} users
+                                            </p>
+                                            <div className="mt-2 space-y-1">
+                                                <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Admins</p>
+                                                {organization.users?.length ? (
+                                                    organization.users.map((admin: any) => (
+                                                        <div key={admin.id} className="flex flex-wrap items-center gap-2 text-[11px] text-turquoise-400">
+                                                            <span>
+                                                                {admin.displayName || admin.username} ({admin.username})
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openReset(admin, organization.name)}
+                                                                disabled={busy !== ''}
+                                                                className="flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-semibold text-turquoise-300 hover:border-gold-500/40 hover:text-gold-300 disabled:opacity-50"
+                                                            >
+                                                                <KeyRound size={11} /> Reset password
+                                                            </button>
+                                                        </div>
+                                                    ))
+                                                ) : (
+                                                    <p className="text-[11px] text-turquoise-500">—</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => toggleOrganization(organization)}
+                                            disabled={busy !== ''}
+                                            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
+                                                organization.isActive
+                                                    ? 'border-red-500/30 text-red-300 hover:bg-red-500/10'
+                                                    : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
+                                            }`}
+                                        >
+                                            {busy === `toggle-${organization.id}` ? <Loader2 size={13} className="animate-spin" /> : <Power size={13} />}
+                                            {organization.isActive ? 'Disable' : 'Enable'}
+                                        </button>
+                                    </div>
+                                ))}
+                                <Pagination page={orgPage} totalPages={orgTotalPages} onPageChange={setOrgPage} />
+                            </div>
+                        )}
+                    </>
                 )}
+
+                {view === 'users' && (
+                    <>
+                        <ListToolbar
+                            search={userSearch}
+                            onSearchChange={setUserSearch}
+                            placeholder="Search by name, username or email…"
+                            count={userTotal}
+                            countLabel="user"
+                        >
+                            <SearchableSelect value={userRole} onChange={(event) => setUserRole(event.target.value)} className="admin-input w-40">
+                                <option value="">All roles</option>
+                                <option value="SUPERADMIN">Superadmin</option>
+                                <option value="ADMIN">Admin</option>
+                                <option value="JUDGE">Judge</option>
+                            </SearchableSelect>
+                            <SearchableSelect value={userActive} onChange={(event) => setUserActive(event.target.value)} className="admin-input w-40">
+                                <option value="">All access</option>
+                                <option value="true">Active</option>
+                                <option value="false">Disabled</option>
+                            </SearchableSelect>
+                        </ListToolbar>
+
+                        {usersLoading ? (
+                            <div className="flex justify-center py-20">
+                                <Loader2 className="animate-spin text-gold-500" size={32} />
+                            </div>
+                        ) : users.length === 0 ? (
+                            <div className="glass-card p-10 text-center text-sm text-turquoise-500">No users match these filters.</div>
+                        ) : (
+                            <div className="space-y-3">
+                                {users.map((entry) => (
+                                    <div key={entry.id} className="glass-card flex flex-wrap items-center justify-between gap-4 p-5">
+                                        <div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h2 className="text-lg font-bold text-white">{entry.displayName || entry.username}</h2>
+                                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${roleStyles[entry.role] ?? roleStyles.JUDGE}`}>
+                                                    {entry.role}
+                                                </span>
+                                                <span
+                                                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                                        entry.isActive
+                                                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                                                            : 'border-red-500/30 bg-red-500/10 text-red-300'
+                                                    }`}
+                                                >
+                                                    {entry.isActive ? 'Active' : 'Disabled'}
+                                                </span>
+                                            </div>
+                                            <p className="mt-1 text-xs text-turquoise-400">
+                                                @{entry.username} · {entry.email || 'No email'}
+                                                {entry.organization ? ` · ${entry.organization.name}` : ' · Platform'}
+                                            </p>
+                                        </div>
+                                        {entry.role === 'ADMIN' && entry.organization && (
+                                            <button
+                                                onClick={() => openReset(entry, entry.organization.name)}
+                                                disabled={busy !== ''}
+                                                className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-turquoise-300 hover:border-gold-500/40 hover:text-gold-300 disabled:opacity-50"
+                                            >
+                                                <KeyRound size={12} /> Reset password
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+                                <Pagination page={userPage} totalPages={userTotalPages} onPageChange={setUserPage} />
+                            </div>
+                        )}
                     </>
                 )}
 
