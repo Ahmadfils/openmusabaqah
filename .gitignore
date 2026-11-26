@@ -8,4 +8,5 @@ out/
 .env.development
 .migration/
 CHANGES_PLAN.md
+.qoder/settings.local.json
 
