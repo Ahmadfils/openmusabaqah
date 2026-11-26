@@ -36,7 +36,7 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [BREVO_CONFIGURATION.md](./BREVO_CONFIGURATION.md) | Brevo API key, sender domain, SPF/DKIM/DMARC, newsletter list, unsubscribe |
 | [decisions.md](./decisions.md) | Architectural decisions and trade-offs |
 | [live-stage-upgrade.md](./live-stage-upgrade.md) | Internal stage, judged/reopen semantics, admin scoring, per-group boards, list APIs |
-| [seo.md](./seo.md) | Metadata, canonicals, robots, sitemap, Google Search Console and indexing checks |
+| [seo.md](./seo.md) | Metadata, canonicals, Google Search Console and indexing checks |
 
 ## Quick start
 

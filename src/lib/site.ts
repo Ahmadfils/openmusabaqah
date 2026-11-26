@@ -1,4 +1,4 @@
-const FALLBACK_SITE_URL = 'https://openmusabaqa.vercel.app';
+const FALLBACK_SITE_URL = 'https://openmusabaqah.vercel.app';
 
 export const SITE_NAME = 'OpenMusabaqa';
 export const SITE_TITLE = 'OpenMusabaqa – Quran Competition Platform';
