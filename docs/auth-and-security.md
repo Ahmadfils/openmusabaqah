@@ -59,26 +59,27 @@ Limitations: the counter is per process, so a multi-instance deployment effectiv
 | `requireOrganizationAdmin` | `ADMIN` with an `organizationId` |
 | `requireCompetitionAccess` | `SUPERADMIN`; `ADMIN` of the owning org; `JUDGE` with an active assignment |
 | `requireCompetitionManager` | `SUPERADMIN`; owning-org `ADMIN` only |
-| `requireScoringJudge` | `JUDGE` with an active assignment for the competition |
+| `requireScoringAccess` | `JUDGE` with an active assignment; owning-org `ADMIN`; `SUPERADMIN` |
 | `requireOrganizationJudge` | Admin of the judge's organization |
 
 Routes derive the tenant from the session. The only endpoint that accepts an explicit organization is superadmin competition creation.
 
-Judge-scoped reads intentionally exclude other judges' scores: `GET /api/judge/workspace` selects only the caller's `myScore` and aggregate progress.
+Scoring reads intentionally exclude other users' scores: `GET /api/judge/workspace` selects only the caller's `myScore` and aggregate progress. Admin scores are stored with the admin's user id and count toward the average but never toward automatic completion.
 
 ## Page guards
 
 - `/admin`: server component; requires `ADMIN` (superadmin is redirected to `/superadmin`, judges to `/judge`).
-- `/judge`: server component; requires `JUDGE`.
+- `/judge`: server component; requires a session; admins and superadmins share the console to score.
+- `/live/[slug]`: server component; requires a session with competition access (superadmin, owning-org admin, or actively assigned judge). It is not a public page.
 - `/superadmin`: server component; requires `SUPERADMIN`.
-- Public pages have no session requirement except for `PRIVATE` leaderboards.
+- Other public pages have no session requirement except for `PRIVATE` leaderboards.
 
 ## Leaderboard privacy
 
 | Visibility | Who can load | Points/ranks | Ordering |
 | --- | --- | --- | --- |
-| `PUBLIC` | Anyone | Visible | Complete participants by average desc, then name |
-| `HIDDEN_POINTS` | Anyone | Hidden (average `null`, rank `null`) | Group name, then participant name; participation status still shown |
+| `PUBLIC` | Anyone | Visible | Judged participants by average desc, then name, inside the selected group |
+| `HIDDEN_POINTS` | Anyone | Hidden (average `null`, rank `null`) | Participant name inside the selected group; participation status still shown |
 | `PRIVATE` | Superadmin, owning-org admin, actively assigned judge | Visible | Same as `PUBLIC` |
 
 `GET /api/public/competitions/[slug]/leaderboard` returns `401` for anonymous visitors and `403` for authenticated users without access. Hidden mode never computes a rank, so ordering does not leak standings.
@@ -90,8 +91,8 @@ Public endpoints are allowlists:
 - `/api/public/competitions` — name, slug, description, status, visibility, registration flags, theme metadata, organization name, counts.
 - `/api/public/competitions/[slug]` — competition details and groups; organization `isActive` is stripped from the response.
 - `/register` response — participant name, reference code, status; no contacts are returned.
-- Live stage — participant name, identifier, group name, batch number, aggregate judge submission count. No scores.
-- Leaderboard rows — participant name, registration code, group name, status, submission counts, and average only when points are visible.
+- Leaderboard rows — participant name, registration code, group name, status, judged flag, submission counts, and average only when the participant is judged and points are visible.
+- The live stage is staff-only; it is not part of the public surface.
 
 Registration codes are visible on the public leaderboard by design (they are the participant's public reference). They are not authentication secrets.
 

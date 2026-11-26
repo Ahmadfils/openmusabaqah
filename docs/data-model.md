@@ -70,6 +70,8 @@ Indexes: `organizationId`, `role`.
 | `leaderboardVisibility` | `LeaderboardVisibility` | Default `PUBLIC` |
 | `publicRegistration` | `Boolean` | Enables `/register/[slug]` |
 | `registrationOpen` | `Boolean` | Secondary switch; default `true` |
+| `publicLiveStage` | `Boolean` | Shows the Live stage button on public cards; default `false` |
+| `liveStageCode` | `String?` | 6-character alphanumeric viewer code; generated on enable, regenerable |
 | `pointsMode` | `PointsMode` | Default `FIXED` |
 | `scoringCriteria` | `Json?` | `[{ key, label, max, weight }]`; normalized on read |
 | `themeColor`, `logoUrl` | `String?` | Branding metadata |
@@ -127,12 +129,17 @@ Index: `@@index([competitionId, groupId, number])`.
 | `country`, `city`, `phone` | nullable | Phone optional |
 | `desiredGroupIds` | `String[]` | Groups selected on the public form |
 | `groupId` | `String?` | Actual competing group, set by admin/judge |
-| `batchNumber` | `Int?` | Assigned batch |
+| `batchNumber` | `Int?` | Batch assigned by staff (stage assignment, not requested at registration) |
+| `surahNumber` | `Int?` | Optional surah/level self-reported at registration (1–114) |
+| `surahName` | `String?` | Display name of the participant's level surah, cached at registration |
 | `status` | `ParticipantStatus` | Default `APPROVED` for admin-created; `PENDING` for public form |
 | `source` | `ParticipantSource` | |
+| `isJudged` | `Boolean` | Authoritative "turn closed" flag; set automatically or by an admin |
+| `judgedAt` | `DateTime?` | When the current judged state was set |
+| `reopenedAt` | `DateTime?` | Scores older than this belong to a previous attempt and are excluded |
 | `competitionId` | `String` | |
 
-Constraints: `@@unique([competitionId, identifier])`, index `(competitionId, groupId)`.
+Constraints: `@@unique([competitionId, identifier])`, indexes `(competitionId, groupId)`, `(competitionId, status)`, `(competitionId, groupId, isJudged)`.
 
 Note: PostgreSQL unique constraints do not consider `NULL` equal, so multiple participants without identifiers are allowed.
 
@@ -159,16 +166,30 @@ Constraints: `@@unique([participantId, judgeId])`; index `competitionId`. Delete
 | `currentGroupId` | `String?` | Derived from the active participant when set |
 | `currentParticipantId` | `String?` | Active participant |
 | `currentBatchNumber` | `Int?` | Selected batch |
-| `status` | `String` | `inactive`, `waiting_batch`, `batch_selected`, `judging`, `completed` |
+| `status` | `String` | `inactive`, `waiting_batch`, `judging`, `completed` (`batch_selected` is legacy and read as `judging`) |
 | `updatedAt` | `DateTime` | |
 
 There are no foreign keys on the `current*` fields; the API validates that the participant and batch belong to the competition before writing.
 
+### CMS content
+
+Landing content is stored in singleton/collection tables edited from the superadmin console. `CmsSection`, `CmsHero`, `CmsCta`, `CmsStat`, `CmsTestimonial`, `CmsTeamMember`, `CmsGalleryItem`, `CmsPartner`, `CmsMilestone` follow the same pattern: a stable `id` (or `"default"` for singletons), nullable text fields, and `order`/`updatedAt` for authoring.
+
+`CmsContact` (`id = "default"`) holds site-wide contact channels rendered in the public footer:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `supportEmail`, `partnerEmail`, `phone` | `String?` | Any empty value is hidden in the footer |
+| `linkedin`, `facebook`, `instagram`, `tiktok`, `twitter`, `youtube` | `String?` | Full URLs; only filled channels render as icons |
+
+The editor writes through `PUT /api/superadmin/cms/contact`; the landing footer receives the merged defaults from `getLandingContent`.
+
 ## Invariants enforced by the API
 
-1. A participant can only be activated if it belongs to the competition.
-2. A batch can only be assigned if it exists in the participant's group within the competition.
-3. A public batch selection requires `status = waiting_batch`, an available (unused) batch, and an open competition.
-4. A score requires an active judge assignment and a non-rejected participant.
-5. Completion requires `submittedCount >= activeJudgeCount`, with `activeJudgeCount > 0`.
-6. Used batches are marked only on completion, not on individual score submission.
+1. A participant can only be activated if it belongs to the competition, is `APPROVED`, is not already judged, and has a group.
+2. A batch can only be selected if it exists in the active participant's group, is unused, and the turn is waiting for a batch.
+3. A score requires scoring access (active assigned judge, owning-org admin, or superadmin) and a non-rejected participant.
+4. `submittedCount` counts only current-attempt scores from users with the `JUDGE` role. Admin scores are official but do not count.
+5. Automatic completion requires `submittedCount >= activeJudgeCount` with `activeJudgeCount > 0`; manual close by an admin bypasses it.
+6. Completion sets `Participant.isJudged = true` and marks the batch's questions `isUsed`. Used batches are checked when a batch is selected, not on individual score submission.
+7. Reopening clears `batchNumber`, sets `reopenedAt`, keeps historical scores, and excludes scores with `updatedAt < reopenedAt` from the new attempt.

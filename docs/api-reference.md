@@ -9,6 +9,7 @@ Guard shorthand:
 - **Org admin** — `ADMIN` of the target organization.
 - **Manager** — `ADMIN` of the organization or `SUPERADMIN`.
 - **Judge** — `JUDGE` with an active assignment for the competition.
+- **Scoring access** — active assigned judge, owning-org admin, or superadmin.
 - **Competition access** — superadmin, owning-org admin, or actively assigned judge.
 
 ---
@@ -86,12 +87,18 @@ Manager. Accepts any subset of:
 | `description` | string or null |
 | `status` | `DRAFT` \| `ACTIVE` \| `COMPLETED` \| `ARCHIVED` |
 | `leaderboardVisibility` | `PUBLIC` \| `PRIVATE` \| `HIDDEN_POINTS` |
-| `publicRegistration`, `registrationOpen` | boolean |
+| `publicRegistration`, `registrationOpen`, `publicLiveStage` | boolean |
+
+Enabling `publicLiveStage` generates a 6-character `liveStageCode` if the competition does not have one yet.
 | `pointsMode` | `FIXED` \| `PERCENT` |
 | `themeColor`, `logoUrl` | string or null |
 | `scoringCriteria` | array of `{ key, label, max, weight }` |
 
 Returns the updated detail.
+
+### `POST /api/admin/competitions/[id]/live-code`
+
+Manager. Generates and stores a new 6-character alphanumeric live stage code (ambiguous characters such as `0/O` and `1/I` are excluded). Returns `{ id, liveStageCode, publicLiveStage }`. Regenerating invalidates every cookie issued with the old code.
 
 ### `DELETE /api/admin/competitions/[id]`
 
@@ -159,9 +166,25 @@ Manager. Deletes one question row.
 
 ## Admin — participants
 
-### `GET /api/admin/participants?competitionId=...&groupId=...&status=...`
+### `GET /api/admin/participants?competitionId=...&groupId=...&status=...&judged=...&q=...&page=...&pageSize=...`
 
-Manager. Adds `judgeScores` with judge names and progress fields per participant (`submittedCount`, `judgeCount`, `complete`, `average`).
+Manager. Paginated (`pageSize` 1–100, default 20). `q` searches name, identifier, and registration code (case-insensitive). `judged=true|false` filters the judged flag. Response:
+
+```json
+{
+  "items": [
+    {
+      "id": "...", "name": "...", "judged": false,
+      "submittedCount": 1, "judgeCount": 2, "complete": false, "average": null,
+      "judgeScores": [{ "points": 88, "judge": { "displayName": "...", "role": "JUDGE" } }]
+    }
+  ],
+  "total": 42, "page": 1, "pageSize": 20, "totalPages": 3,
+  "summary": { "pending": 2, "approved": 38, "rejected": 2, "judged": 15 }
+}
+```
+
+`submittedCount` counts current-attempt judge-role scores only.
 
 ### `POST /api/admin/participants`
 
@@ -177,17 +200,36 @@ Manager. Body:
   "city": "...",
   "phone": "...",
   "groupId": "...",
-  "batchNumber": 1,
+  "surahNumber": 36,
+  "surahName": "Yasin",
   "desiredGroupIds": [],
   "status": "APPROVED"
 }
 ```
 
-`status` defaults to `APPROVED`. Response `201`.
+`status` defaults to `APPROVED`. `surahNumber`/`surahName` are the participant's optional level (1–114); `batchNumber` is assigned by staff rather than at registration. Response `201`.
 
 ### `PUT /api/admin/participants`
 
-Manager. Send `id` plus any subset of `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `desiredGroupIds`, `status`.
+Manager. Send `id` plus any subset of `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `surahNumber`, `surahName`, `desiredGroupIds`, `status`, `isJudged`.
+
+- `isJudged: true` marks the participant judged, marks their current batch used, and closes the live turn if they are active.
+- `isJudged: false` reopens the participant: clears their batch, sets `reopenedAt`, keeps historical scores but excludes them from the new attempt, and resets the live state if they were active.
+
+### `GET /api/admin/participants/export?competitionId=...&...`
+
+Manager. Accepts the same `groupId`, `status`, and `q` filters as the list but returns every matching row (up to 5000) for client-side export:
+
+```json
+{
+  "competitionName": "...",
+  "organizationName": "...",
+  "groupName": "All groups",
+  "items": [{ "id": "...", "name": "...", "phone": "...", "city": "...", "age": 15, "groupName": "..." }]
+}
+```
+
+`groupName` is the selected group's name, or `All groups` when unfiltered. The participants list builds Excel (`xlsx`) and PDF (`jspdf` + `jspdf-autotable`) files from this payload; the PDF header uses the platform icon and organization name, the title is the group name, and the footer shows `OpenMusabaqa` plus `Page X of Y`.
 
 ### `DELETE /api/admin/participants?id=...`
 
@@ -197,9 +239,9 @@ Manager. Deletes the participant, their scores, and clears the live state if the
 
 ## Admin — judges and assignments
 
-### `GET /api/admin/judges`
+### `GET /api/admin/judges?q=...&active=...&assignedTo=...&assigned=...&page=...&pageSize=...`
 
-Org admin. Lists judges in the organization with assignments.
+Org admin. Paginated judges in the organization with assignments. `q` searches display name, username, and email. `active=true|false` filters access. `assignedTo=<competitionId>` with `assigned=true|false` filters judges assigned/not assigned to that competition. Response: `{ items, total, page, pageSize, totalPages }`.
 
 ### `POST /api/admin/judges`
 
@@ -244,56 +286,51 @@ Manager. Deletes the assignment.
 
 ---
 
-## Live stage
+## Live stage (internal)
+
+Staff control the stage; viewers can watch it read-only after entering the competition's live stage code (issued by `POST /api/live/access`). All mutating actions still require competition access.
 
 ### `GET /api/live?competitionId=...`
 
-Competition access. Returns:
+Competition access or a valid live stage cookie (when `publicLiveStage` is enabled). Returns:
 
 ```json
 {
   "competitionId": "...",
   "state": { "competitionId": "...", "currentGroupId": null, "currentParticipantId": null, "currentBatchNumber": null, "status": "inactive", "updatedAt": "..." },
   "judgeCount": 2,
+  "judges": [{ "id": "...", "username": "...", "displayName": "..." }],
   "participant": {
     "id": "...", "name": "...", "identifier": null, "groupId": "...", "batchNumber": 1,
-    "group": { "name": "..." }, "judgeScores": [],
+    "group": { "name": "..." }, "isJudged": false,
     "submittedCount": 1, "complete": false, "average": null
-  }
+  },
+  "batches": [{ "batchNumber": 1, "isUsed": false }],
+  "questions": [
+    { "id": "...", "number": 1, "surah": "Al-Faatiha", "surahArabic": "الفاتحة", "surahNumber": 1, "startAyah": 1, "endAyah": 7, "difficulty": "medium", "isUsed": false }
+  ]
 }
 ```
 
-`participant` is `null` when nobody is active.
+`participant` is `null` when nobody is active. `batches` are for the active group; `questions` are the active batch's passage rows. Legacy `batch_selected` states are returned as `judging`.
+
+### `POST /api/live/access`
+
+Public. Body `{ slug, code }`. Validates the competition's `publicLiveStage` flag and `liveStageCode`, then sets an http-only, 12-hour `om_live_<competitionId>` cookie signed with `AUTH_SECRET`. The cookie allows `GET /api/live` but never the mutating actions. Failed attempts are rate-limited per IP + slug (8 per 10 minutes). Returns `{ ok: true, competitionId }` or `403`.
 
 ### `POST /api/live`
 
-Competition access. Three modes:
+Body: `{ competitionId, action, ... }`.
 
-1. **Set/reset participant**
+| Action | Guard | Body | Effect |
+| --- | --- | --- | --- |
+| `activate` | Competition access | `currentParticipantId` | Activates an approved, not-judged participant with a group; status `waiting_batch`; clears the batch. |
+| `select_batch` | Competition access | `batchNumber` | Participant picks a number; requires `waiting_batch`, an existing unused batch in the active group; status `judging`. |
+| `assign_batch` | Competition access | `batchNumber` | Staff override; same validation, allowed while waiting or judging. |
+| `close` | Manager | — | Marks the active participant judged, marks the batch used, status `completed`. Used when judges are not scoring. |
+| `reset` | Competition access | — | Clears participant/group/batch; status `inactive`. |
 
-```json
-{ "competitionId": "...", "currentParticipantId": "...", "status": "waiting_batch" }
-```
-
-Omit `status` to let the server choose `judging` when `currentBatchNumber` is present, otherwise `waiting_batch`. Send `currentParticipantId: null` to clear the active participant (keeps the live row).
-
-2. **Assign batch to the current participant**
-
-```json
-{ "competitionId": "...", "currentBatchNumber": 3, "status": "judging" }
-```
-
-Requires an existing active participant. Validates the batch exists in the active group and writes it to the participant.
-
-3. **Reset everything**
-
-```json
-{ "competitionId": "...", "reset": true }
-```
-
-Returns `{ state, judgeCount, participant }`.
-
-Batch assignment on this endpoint does not require the batch to be unused; use the public endpoint or UI to enforce availability.
+All actions return the full `GET` payload. `activate` rejects judged participants and participants without a group.
 
 ---
 
@@ -301,23 +338,23 @@ Batch assignment on this endpoint does not require the batch to be unused; use t
 
 ### `GET /api/judge/competitions`
 
-Judge. Lists non-archived competitions with an active assignment, including group/participant/question counts.
+Scoring access. Judges see non-archived competitions with an active assignment; admins see all non-archived competitions in their organization; superadmins see all.
 
 ### `GET /api/judge/workspace?competitionId=...&groupId=...`
 
-Judge (active assignment). Returns:
+Scoring access. Returns:
 
 - `competition` with normalized criteria, points mode, visibility, organization name, groups;
 - `judgeCount` (active judges);
-- `participants` (non-rejected) with `submittedCount`, `complete`, `average` (only when complete), and `myScore` (the caller's score only);
-- `batches` grouped by group with `isUsed`;
-- `liveState`;
-- `judges` (id, username, displayName) of active assignments;
+- `participants` (non-rejected) with `isJudged`, `submittedCount` (judge-role current-attempt scores), `complete`, `average` (when judged/complete), and `myScore` (the caller's score only);
+- `batches` grouped by group with `isUsed` and the full passage questions (`surah`, `surahArabic`, `surahNumber`, `startAyah`, `endAyah`, `difficulty`);
+- `liveState` (legacy `batch_selected` normalized to `judging`);
+- `judges` (id, username, displayName, role) of active assignments;
 - `updatedAt`.
 
 ### `POST /api/judge/score`
 
-Judge (active assignment). Body:
+Scoring access. Body:
 
 ```json
 {
@@ -332,6 +369,8 @@ Judge (active assignment). Body:
 - `criteria` values must cover every configured criterion, be ≥ 0, ≤ `max` in `FIXED` mode or ≤ 100 in `PERCENT` mode.
 - `batchNumber` defaults to the participant's assigned batch.
 - Rejected participants return `409`.
+- Admin scores are stored like judge scores but do not count toward `progress.submittedCount`.
+- When all active assigned judges have submitted current-attempt scores, the API marks the participant judged and the batch used (if the participant is active, the live state becomes `completed`).
 
 Response:
 
@@ -340,22 +379,25 @@ Response:
   "score": { "id": "...", "points": 92, "criteria": { "tajweed": 27, "memorization": 65 }, "...": "..." },
   "progress": { "submittedCount": 2, "judgeCount": 2, "complete": true },
   "completedNow": true,
+  "judged": true,
   "maxPoints": 100,
   "average": 88.5
 }
 ```
 
+`average` includes all current-attempt scores (judges + admin) and is `null` until the participant is judged or every judge has submitted.
+
 ### `POST /api/judge/participants`
 
-Judge (active assignment). Creates an `APPROVED` participant. Accepts `competitionId`, `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`.
+Scoring access. Creates an `APPROVED` participant. Accepts `competitionId`, `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`.
 
 ### `PUT /api/judge/participants`
 
-Judge (active assignment of the participant's competition). Accepts `id` plus `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`. Status changes are not allowed here.
+Scoring access. Accepts `id` plus `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `surahNumber`, `surahName`. Status and judged changes are not allowed here; admins use `/api/admin/participants`.
 
 ### `DELETE /api/judge/participants?id=...`
 
-Judge (active assignment of the participant's competition). Deletes the participant and their scores.
+Scoring access. Deletes the participant and their scores.
 
 ---
 
@@ -363,7 +405,7 @@ Judge (active assignment of the participant's competition). Deletes the particip
 
 ### `GET /api/public/competitions`
 
-Public. Lists non-archived competitions belonging to active organizations, with organization name and group/participant counts.
+Public. Lists non-archived competitions belonging to active organizations, with organization name, group/participant counts and the `publicLiveStage` flag (never the code).
 
 ### `GET /api/public/competitions/[slug]`
 
@@ -380,11 +422,13 @@ Public. Body:
   "country": "...",
   "city": "...",
   "phone": "optional",
-  "desiredGroupIds": ["..."]
+  "desiredGroupIds": ["..."],
+  "surahNumber": 36,
+  "surahName": "Yasin"
 }
 ```
 
-Requires `publicRegistration`, `registrationOpen`, non-closed status, and at least one valid desired group. Creates a `PENDING` participant. Response `201`:
+Requires `publicRegistration`, `registrationOpen`, non-closed status, and at least one valid desired group. The registration page now sends a single desired group and an optional `surahNumber` (1–114) with its display `surahName`. Creates a `PENDING` participant. Response `201`:
 
 ```json
 {
@@ -394,18 +438,24 @@ Requires `publicRegistration`, `registrationOpen`, non-closed status, and at lea
 }
 ```
 
-### `GET /api/public/competitions/[slug]/leaderboard`
+### `GET /api/public/competitions/[slug]/leaderboard?groupId=...`
 
-Public unless visibility is `PRIVATE`.
+Public unless visibility is `PRIVATE`. `groupId` selects one group; `unassigned` selects participants without a group. When omitted, the first populated group is selected. Ranks are computed inside the selected group only.
 
 ```json
 {
   "competition": { "id": "...", "name": "...", "slug": "...", "status": "ACTIVE", "leaderboardVisibility": "PUBLIC", "organizationName": "..." },
+  "groups": [
+    { "id": "...", "name": "Huffaz", "count": 12 },
+    { "id": "unassigned", "name": "Unassigned", "count": 1 }
+  ],
+  "selectedGroupId": "...",
   "rows": [
     {
-      "id": "...", "name": "...", "registrationCode": "OM-XXXXXXXX", "groupName": "...",
-      "status": "APPROVED", "submittedCount": 2, "judgeCount": 2,
-      "complete": true, "average": 91.5, "pointsVisible": true, "rank": 1
+      "id": "...", "name": "...", "registrationCode": "OM-XXXXXXXX",
+      "groupId": "...", "groupName": "Huffaz", "status": "APPROVED",
+      "submittedCount": 2, "judgeCount": 2, "complete": true, "judged": true,
+      "average": 91.5, "pointsVisible": true, "rank": 1
     }
   ],
   "judgeCount": 2,
@@ -413,23 +463,19 @@ Public unless visibility is `PRIVATE`.
 }
 ```
 
-In `HIDDEN_POINTS` mode, `average` and `rank` are `null`, `pointsVisible` is false, and rows are ordered by group/name. In `PRIVATE` mode, anonymous requests get `401`, disallowed sessions get `403`.
-
-### `GET /api/public/competitions/[slug]/live`
-
-Public. Returns competition summary, live participant/group/batch, `submittedCount`, `judgeCount`, `complete`, and batches with `isUsed`. No scores.
-
-### `POST /api/public/competitions/[slug]/live`
-
-Public. Body: `{ "batchNumber": 3 }`. Allowed only when the live state is `waiting_batch` with an active participant, the competition is not completed/archived, and the batch exists and is unused in the participant's group. Sets the participant's `batchNumber` and live status `batch_selected`.
+Only `judged` participants receive an `average` and a `rank`. In `HIDDEN_POINTS` mode, `average` and `rank` are `null`, `pointsVisible` is false, and rows are ordered by name. In `PRIVATE` mode, anonymous requests get `401`, disallowed sessions get `403`. An unknown `groupId` returns `400`.
 
 ---
 
 ## Superadmin
 
-### `GET /api/superadmin/organizations`
+### `GET /api/superadmin/organizations?q=...&active=...&page=...&pageSize=...`
 
-Superadmin. Lists organizations with admins, user counts, and competition counts.
+Superadmin. Paginated organizations with admins, user counts, and competition counts. `q` searches organization name/email and admin display name/username/email. `active=true|false` filters status. Response: `{ items, total, page, pageSize, totalPages }`.
+
+### `GET /api/superadmin/users?q=...&role=...&active=...&organizationId=...&page=...&pageSize=...`
+
+Superadmin. Paginated platform users with organization summary. `q` searches display name, username, and email. `role` is `SUPERADMIN`, `ADMIN`, or `JUDGE`. Response: `{ items, total, page, pageSize, totalPages }`.
 
 ### `POST /api/superadmin/organizations`
 
@@ -454,3 +500,23 @@ Creates the organization and first admin in a transaction. Response `201`: `{ or
 ### `PUT /api/superadmin/organizations/[id]`
 
 Superadmin. Body `{ "isActive": false }`. Disabling increments `sessionVersion` for every user in the organization, revoking their sessions.
+
+### `GET /api/superadmin/cms/[section]` and `PUT /api/superadmin/cms/[section]`
+
+Superadmin. `section` is one of `sections`, `hero`, `cta`, `contact`, `milestones`, `stats`, `testimonials`, `team`, `gallery`, `partners`. GET returns `{ content }`; PUT replaces (or upserts the singleton for) that section. For `contact`:
+
+```json
+{
+  "supportEmail": "support@example.org",
+  "partnerEmail": "partners@example.org",
+  "phone": "+257 ...",
+  "linkedin": "https://...",
+  "facebook": "https://...",
+  "instagram": "https://...",
+  "tiktok": "https://...",
+  "twitter": "https://...",
+  "youtube": "https://..."
+}
+```
+
+Every field is optional; empty strings are stored as `null` and hidden by the landing footer.

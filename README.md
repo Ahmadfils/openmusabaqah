@@ -49,10 +49,11 @@ A mission control center for administrators:
 - **User Directory**: Central management of Super-Admins, Organization Admins, and Judges.
 - **Email Communication Center**: Broadcast bulk announcements with Brevo or send targeted transactional emails to specific judges or contestants.
 
-### 3. Real-Time Competition Engine (`/judge`, `/participant`, `/results`)
-- **Instant Synchronization**: Server-Sent Events (SSE) and live state synchronization between participant picks, judge screens, and presentation displays.
-- **Bilingual Surah & Ayah Engine**: Integrated with Quran APIs for 114 Surahs, dynamic Arabic calligraphy, verse bounds, and recitation audio for judges.
-- **Interactive Scoring**: Numeric scoring alongside freeform qualitative observations and tajweed criteria.
+### 3. Real-Time Competition Engine (`/judge`, `/live/[slug]`, `/results`)
+- **Instant Synchronization**: database-backed polling between the internal stage, judge screens, and leaderboards (no SSE/WebSocket dependency).
+- **Bilingual Surah & Ayah Engine**: pass the chosen batch's surah and ayah range to judges, with Arabic text from the Quran API and previous/next navigation across the batch.
+- **Interactive Scoring**: Numeric scoring alongside freeform qualitative observations and tajweed criteria. Admins score from the same console and can close a stalled turn.
+- **Per-group leaderboards**: group tabs with ranks computed inside each group.
 - **PWA Ready**: Offline-capable and installable across mobile, tablet, and desktop devices.
 
 ---
@@ -80,10 +81,10 @@ The platform follows a secure role-based hierarchy to ensure organizational sove
           [ Judge Login with Username ]
                        │
                        ▼
-      [ Judges Create & Manage Resources ]
-      - Question Batches (Surahs & Ayahs)
-      - Enrolled Participants
-      - Scoring & Evaluation
+      [ Judges Score & Manage Participants ]
+      - Inspect the chosen passage
+      - Add/edit participants and batches
+      - Independent scoring
 ```
 
 1. **Organization Registration**: Institutions register on the public portal.
@@ -91,7 +92,7 @@ The platform follows a secure role-based hierarchy to ensure organizational sove
 3. **Admin Setup**: Upon email confirmation, the Organization Admin configures their profile and username.
 4. **Admin Login**: Admins authenticate using their chosen username and secure password.
 5. **Judge Provisioning**: Admins generate judge profiles with assigned usernames and secure credentials.
-6. **Judge Login & Operation**: Judges authenticate with their username to build question batches, configure questions, manage participants, and record scores.
+6. **Judge Login & Operation**: Judges authenticate with their username to review the chosen passage, manage participants/batches, and record independent scores. Admins use the same console to score and close stalled turns.
 7. **Privacy Enforcement**: **Only Admins** hold the authority to toggle a competition between Public and Private status.
 
 ---
@@ -184,11 +185,11 @@ Open [http://localhost:3000](http://localhost:3000) to view the portal.
 ├── src/
 │   ├── app/
 │   │   ├── admin/        # Admin portal & CMS views
-│   │   ├── api/          # REST endpoints (judging, state, questions, emails)
-│   │   ├── judge/        # Judge scoring & batch management interface
-│   │   ├── participant/  # Participant question selection portal
-│   │   └── results/      # Public live standings & leaderboard
-│   └── lib/              # Prisma client, state management, utilities
+│   │   ├── api/          # REST endpoints (judging, live state, questions, emails)
+│   │   ├── judge/        # Judge/admin scoring console
+│   │   ├── live/         # Internal staff-only stage (participant number pick)
+│   │   └── results/      # Public competition directory & leaderboards
+│   └── lib/              # Prisma client, live transitions, scoring, list helpers
 └── README.md
 ```
 

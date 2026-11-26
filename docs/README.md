@@ -1,25 +1,25 @@
 # OpenMusabaqa Documentation
 
-OpenMusabaqa is a multi-organization Quran competition platform. Organizations register, create competitions, invite judges, accept public registrations, run a live stage, and publish leaderboards with configurable privacy.
+OpenMusabaqa is a multi-organization Quran competition platform. Organizations register, create competitions, invite judges, accept public registrations, run an internal live stage, and publish per-group leaderboards with configurable privacy.
 
 ## Roles
 
 | Role | Entry point | Capabilities |
 | --- | --- | --- |
-| `SUPERADMIN` | `/superadmin` | Create, enable, and disable organizations. Sees platform-wide data only through superadmin endpoints. |
-| `ADMIN` | `/admin` | Manage competitions, groups, questions, participants, judges, scoring criteria, visibility, and the live stage for their own organization. |
-| `JUDGE` | `/judge` | Score participants independently for assigned competitions, manage participants/groups/batches, and operate the live stage for assigned competitions. |
-| Public visitor | `/results`, `/live/[slug]`, `/leaderboard/[slug]`, `/register/[slug]` | Browse competitions, follow the live stage, view public leaderboards, and register when enabled. |
+| `SUPERADMIN` | `/superadmin` | Manage organizations, the platform user directory, and the landing CMS. |
+| `ADMIN` | `/admin`, `/judge` | Manage competitions, groups, questions, participants, judges, criteria, visibility, the internal stage, and score from the shared judge console. Close stalled turns and reopen judged participants. |
+| `JUDGE` | `/judge` | Score participants independently for assigned competitions, inspect the chosen passage, and manage participants/batches. |
+| Public visitor | `/results`, `/leaderboard/[slug]`, `/register/[slug]` | Browse competitions, view per-group leaderboards, and register when enabled. The live stage is viewable read-only with the organizer's 6-character code. |
 
 ## Feature map
 
 1. **Organization onboarding** — `/signup` creates an organization and its first admin in a single transaction and signs the admin in.
 2. **Competition management** — admins create competitions, groups, question batches, scoring criteria, leaderboards, and judge accounts. Judges are attached per competition.
 3. **Judge credentials** — admins can create judges with a custom or generated username/password, reset passwords (generated or chosen), and disable/enable access. Password changes and disabling increment `sessionVersion`, invalidating existing cookies.
-4. **Public registration** — when enabled, `/register/[slug]` collects name, age, desired groups, country, city, and optional phone. Registrations arrive as `PENDING` with a reference code; admins approve or reject.
-5. **Independent judging** — each judge submits one score per participant. The participant's turn is complete when every active assigned judge has submitted; the average is then computed. A judge's submission never overwrites another judge's score.
-6. **Participant and batch management** — admins and assigned judges can add, edit, delete participants, assign groups/batches, and choose the active participant and batch on the live stage.
-7. **Leaderboard visibility** — `PUBLIC`, `PRIVATE`, or `HIDDEN_POINTS`. Hidden mode shows participants and whether they have participated, without points or ranks. Private mode requires staff access.
+4. **Public registration** — when enabled, `/register/[slug]` collects name, age, one desired group selected through a searchable picker, an optional Level (surah), country, city, and optional phone. Registrations arrive as `PENDING` with a reference code; admins approve or reject.
+5. **Independent judging** — each judge submits one score per participant. The turn completes when every active assigned judge has submitted. Admins can submit an official score that is included in the average but does not count toward completion. Judged participants can be reopened for a clean new attempt without deleting history.
+6. **Participant and batch management** — admins and assigned judges can search/paginate participants, add/edit/delete them, assign groups/batches, activate the on-stage participant, and toggle the judged flag.
+7. **Per-group leaderboards** — `PUBLIC`, `PRIVATE`, or `HIDDEN_POINTS`, with group tabs. Ranks restart inside each group; groups are never combined.
 8. **Point ponderation** — `FIXED` mode sums criterion point caps; `PERCENT` mode weights criteria and normalizes the total to 100.
 9. **Seed data** — `npm run db:seed` creates exactly one superadmin and one admin (with a demo organization), plus no judges or competitions.
 
@@ -35,13 +35,15 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [setup-and-seed.md](./setup-and-seed.md) | Environment, database setup, seeding, scripts, troubleshooting |
 | [BREVO_CONFIGURATION.md](./BREVO_CONFIGURATION.md) | Brevo API key, sender domain, SPF/DKIM/DMARC, newsletter list, unsubscribe |
 | [decisions.md](./decisions.md) | Architectural decisions and trade-offs |
+| [live-stage-upgrade.md](./live-stage-upgrade.md) | Internal stage, judged/reopen semantics, admin scoring, per-group boards, list APIs |
+| [seo.md](./seo.md) | Metadata, canonicals, robots, sitemap, Google Search Console and indexing checks |
 
 ## Quick start
 
 ```bash
 npm install
 cp .env.example .env        # fill DATABASE_URL, DIRECT_URL, AUTH_SECRET
-npm run db:push
+npm run db:migrate:deploy   # apply migrations (or `npm run db:migrate` in development)
 npm run db:seed
 npm run dev
 ```
@@ -61,7 +63,7 @@ Change both passwords after first sign-in.
 - PostgreSQL with Prisma 6
 - Tailwind CSS 3 with the turquoise/gold design system
 - `lucide-react` icons
-- Quran content/audio from `https://quranapi.pages.dev` (client-side, admin questions tab and judge recitation view)
+- Quran content from `https://quranapi.pages.dev` (client-side: admin questions tab and judge passage view)
 
 ## Important constraints
 

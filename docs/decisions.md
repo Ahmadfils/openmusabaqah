@@ -95,3 +95,51 @@
 **Why:** A predictable bootstrap for local development and first deployment without polluting real environments with sample competitions.
 
 **Trade-off:** Developers must create their own competition/group/question/judge data during onboarding, which also exercises the admin flows.
+
+## ADR-013 — The live stage is internal and staff-authenticated
+
+**Decision:** `/live/[slug]` requires a staff session, uses `/api/live`, and all public live links, the public live API, and `Competition.publicLiveStage` were removed. Participants pick their number on the staff-operated venue screen.
+
+**Why:** Batch claiming was unauthenticated and the stage is an operational surface, not public content. Keeping it staff-only prevents outsiders from claiming batches or watching internal state.
+
+**Trade-off:** The venue device needs a signed-in staff session, and public visitors can no longer follow a live stage remotely. The leaderboard remains the public progress surface.
+
+## ADR-014 — `isJudged` plus `reopenedAt` instead of a rollup
+
+**Decision:** `Participant.isJudged` is the authoritative turn-closed flag. Reopening sets `isJudged = false`, clears the batch, and records `reopenedAt`. Scores older than `reopenedAt` are excluded from progress and the average but kept for history.
+
+**Why:** Admins need to close stalled turns and make a participant selectable again without deleting score history or introducing a round table. `JudgeScore.updatedAt` is already maintained by Prisma, so attempt filtering needs no new score column.
+
+**Trade-off:** Every read of scores must filter by the participant's `reopenedAt` in application code (Prisma cannot compare a parent column in a nested filter). The filters are centralized in `src/lib/scoring.ts`.
+
+## ADR-015 — Admin scores are official but optional
+
+**Decision:** Admins can submit scores through the same judge console. Their rows are included in the average but only `JUDGE`-role rows count toward automatic completion. Admins can always close a turn manually.
+
+**Why:** Admins need to score as a fallback without making their own score mandatory or accidentally completing a turn while an assigned judge has not submitted.
+
+**Trade-off:** Progress can show `1/3 judges` while an admin score exists. The UI labels the judge count explicitly.
+
+## ADR-016 — Leaderboards are per group
+
+**Decision:** The leaderboard API requires/selects one group at a time, ranks inside that group, and exposes a group list for tabs. There is no combined board. An `Unassigned` group appears only when needed.
+
+**Why:** Combining groups mixes different categories and makes ranks meaningless. Per-group boards match how competitions award places.
+
+**Trade-off:** Viewers must switch tabs to see other categories. The landing preview shows only the first populated group and labels it.
+
+## ADR-017 — Paginated, searchable list APIs
+
+**Decision:** Participants, judges, superadmin organizations, and users are paginated server-side with `q`/filters. Groups and questions are filtered client-side (small, grouped datasets). Shared parsing lives in `src/lib/list-query.ts`; shared controls are `ListToolbar` and `Pagination`.
+
+**Why:** Unbounded lists do not scale and make navigation hard. Server-side pagination keeps payloads and rendering bounded.
+
+**Trade-off:** Responses for these lists are envelopes (`{ items, total, page, pageSize, totalPages }`) instead of arrays, so every consumer must use `.items`. Search uses `contains`, which is not trigram-indexed; acceptable at expected competition sizes.
+
+## ADR-018 — Cache the public landing and pause hidden polls
+
+**Decision:** The landing page revalidates every 30 seconds instead of being fully dynamic. All polling surfaces use `usePolling`, which pauses when the document is hidden and never overlaps requests.
+
+**Why:** Landing stats and previews are not personalized; querying them on every visit dominated read load. Idle dashboards and projector tabs should not poll invisibly.
+
+**Trade-off:** Landing statistics can be up to 30 seconds stale, and a hidden tab resumes with one immediate refresh when it becomes visible.

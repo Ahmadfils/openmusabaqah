@@ -89,10 +89,10 @@ Default URL: `http://localhost:3000`.
 3. Add at least one group and a question batch (for example batch 1 with two ayahs).
 4. Create a judge from the **Judges** tab, copy the generated credentials, and confirm the assignment.
 5. Optionally enable public registration in **Setup** and open `/register/[slug]`.
-6. In the **Live stage** tab, activate an approved participant.
-7. Sign in as the judge in a second browser/profile, open `/judge`, and submit a score.
-8. Watch `submittedCount` advance; the last judge completes the turn and marks the batch used.
-9. Open `/leaderboard/[slug]` and confirm the visibility mode behaves as configured.
+6. In the **Live stage** tab, activate an approved participant, then open `/live/[slug]` (staff sign-in required) and tap a batch number.
+7. Sign in as the judge in a second browser/profile, open `/judge`, confirm the passage appears, and submit a score.
+8. Watch `submittedCount` advance; the last judge marks the participant judged and the batch used. An admin can also close a stalled turn.
+9. Open `/leaderboard/[slug]` and switch group tabs; ranks restart inside each group.
 
 ## Testing without email
 

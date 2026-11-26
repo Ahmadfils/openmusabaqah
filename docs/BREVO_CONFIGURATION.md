@@ -1,6 +1,6 @@
 # Brevo Configuration
 
-OpenMusabaqah uses Brevo for transactional email (organization verification, judge invitations) and for newsletter contacts. The sender domain must be authenticated in Brevo before production email will be delivered reliably.
+OpenMusabaqa uses Brevo for transactional email (organization verification, judge invitations) and for newsletter contacts. The sender domain must be authenticated in Brevo before production email will be delivered reliably.
 
 ## Implementation map
 
