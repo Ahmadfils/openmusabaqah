@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, BookOpen, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
 import { useSurahs } from '@/hooks/useSurahs';
 
 export type PassageQuestion = {
@@ -174,85 +174,77 @@ export default function PassageViewer({
             aria-label="Quran passage"
             className={`glass-card p-5 focus:outline-none focus:ring-2 focus:ring-gold-500/40 ${className}`}
         >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                    <BookOpen size={16} className="text-gold-400" /> Passage
-                </h3>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
-                    Question {index + 1} of {ordered.length}
-                </span>
-            </div>
-
-            <div className="mt-3 rounded-xl border border-gold-500/20 bg-gold-500/5 p-4" aria-live="polite">
-                <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
-                        Reference
-                        {batchPosition >= 0 && (
-                            <span className="ml-2 text-turquoise-600">
-                                {batchPosition + 1}/{batchIndexes.length} in batch
+            <div className="z-20 -mx-5 -mt-5 mb-3 rounded-t-2xl border-b border-gold-500/20 bg-turquoise-950/95 px-5 pb-2.5 pt-3 backdrop-blur lg:sticky lg:top-0">
+                <div className="rounded-lg border border-gold-500/20 bg-gold-500/[0.06] px-2.5 py-2" aria-live="polite">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
+                            Reference
+                            {batchPosition >= 0 && (
+                                <span className="ml-1.5 text-turquoise-600">
+                                    {batchPosition + 1}/{batchIndexes.length} in batch
+                                </span>
+                            )}
+                        </span>
+                        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2 px-1">
+                            <p className="truncate text-sm font-bold leading-tight text-white">{displayedName}</p>
+                            {displayedArabic && (
+                                <p className="truncate font-arabic text-base leading-tight text-gold-300" dir="rtl">
+                                    {displayedArabic}
+                                </p>
+                            )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => moveQuestion(-1)}
+                                disabled={batchPosition <= 0}
+                                aria-label="Previous question in this batch"
+                                title="Previous question in this batch"
+                                className="rounded-md border border-white/10 p-1 text-turquoise-300 transition hover:bg-white/10 hover:text-white disabled:opacity-30"
+                            >
+                                <ChevronLeft size={14} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => moveQuestion(1)}
+                                disabled={batchPosition < 0 || batchPosition >= batchIndexes.length - 1}
+                                aria-label="Next question in this batch"
+                                title="Next question in this batch"
+                                className="rounded-md border border-white/10 p-1 text-turquoise-300 transition hover:bg-white/10 hover:text-white disabled:opacity-30"
+                            >
+                                <ChevronRight size={14} />
+                            </button>
+                        </div>
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <span className="shrink-0 rounded bg-gold-500/20 px-1.5 py-0.5 text-[11px] font-bold text-gold-300">
+                                Batch #{current.number}
+                            </span>
+                            <span className="truncate text-[11px] text-turquoise-400">
+                                {browsingSurah
+                                    ? `Full surah · ${fullSurahAyahs} ayahs`
+                                    : `Ayah ${startAyah}–${endAyah}`}
+                            </span>
+                        </div>
+                        {browsingSurah ? (
+                            <button
+                                type="button"
+                                onClick={() => setBrowsingSurah(null)}
+                                className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
+                            >
+                                <Undo2 size={11} /> Back to question
+                            </button>
+                        ) : (
+                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-600">
+                                Question {index + 1}/{ordered.length}
                             </span>
                         )}
-                    </span>
-                    <div className="flex items-center gap-1">
-                        <button
-                            type="button"
-                            onClick={() => moveQuestion(-1)}
-                            disabled={batchPosition <= 0}
-                            aria-label="Previous question in this batch"
-                            title="Previous question in this batch"
-                            className="rounded-lg border border-white/10 p-1.5 text-turquoise-300 transition hover:bg-white/10 hover:text-white disabled:opacity-30"
-                        >
-                            <ChevronLeft size={14} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => moveQuestion(1)}
-                            disabled={batchPosition < 0 || batchPosition >= batchIndexes.length - 1}
-                            aria-label="Next question in this batch"
-                            title="Next question in this batch"
-                            className="rounded-lg border border-white/10 p-1.5 text-turquoise-300 transition hover:bg-white/10 hover:text-white disabled:opacity-30"
-                        >
-                            <ChevronRight size={14} />
-                        </button>
                     </div>
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <span className="rounded-lg bg-gold-500/20 px-2 py-1 text-xs font-bold text-gold-300">
-                        Batch #{current.number}
-                    </span>
-                    {browsingSurah && (
-                        <span className="rounded-lg border border-turquoise-500/30 bg-turquoise-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-turquoise-300">
-                            Browsing surah {browsingSurah}
-                        </span>
-                    )}
-                    <div className="min-w-0">
-                        <p className="text-lg font-bold text-white">{displayedName}</p>
-                        {displayedArabic && (
-                            <p className="font-arabic text-xl leading-tight text-gold-300" dir="rtl">
-                                {displayedArabic}
-                            </p>
-                        )}
-                    </div>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-turquoise-400">
-                        {browsingSurah
-                            ? `Full surah · ${fullSurahAyahs} ayahs · Surah ${browsingSurah} · batch unchanged`
-                            : `Ayah ${startAyah}–${endAyah} · ${current.difficulty} · Surah ${current.surahNumber}`}
-                    </p>
-                    {browsingSurah && (
-                        <button
-                            type="button"
-                            onClick={() => setBrowsingSurah(null)}
-                            className="flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
-                        >
-                            <Undo2 size={12} /> Back to question
-                        </button>
-                    )}
                 </div>
             </div>
 
-            <div className="mt-3 space-y-2" aria-live="polite">
+            <div className="space-y-2" aria-live="polite">
                 {text.loading && (
                     <p className="flex items-center gap-2 text-xs text-turquoise-500">
                         <Loader2 size={14} className="animate-spin" /> Loading Arabic text…

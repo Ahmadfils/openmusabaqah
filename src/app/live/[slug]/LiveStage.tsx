@@ -76,6 +76,7 @@ export default function LiveStage({
 
     const participant = data?.participant ?? null;
     const selectedBatch = data?.state.currentBatchNumber ?? null;
+    const completed = data?.state.status === 'completed';
     const pendingJudges = Math.max(0, (data?.judgeCount ?? 0) - (participant?.submittedCount ?? 0));
     const availableBatches = (data?.batches ?? []).filter((batch) => !batch.isUsed);
 
@@ -87,7 +88,7 @@ export default function LiveStage({
                     <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-turquoise-500">
                         {competition.organizationName}
                     </p>
-                    {participant?.group?.name && (
+                    {participant?.group?.name && !completed && (
                         <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold-500/80">
                             {participant.group.name}
                         </p>
@@ -102,13 +103,13 @@ export default function LiveStage({
 
                 {!data ? (
                     <Loader2 className="mx-auto animate-spin text-gold-500" size={40} />
-                ) : !participant ? (
+                ) : !participant || completed ? (
                     <section className="animate-slide-up">
                         <div className="mx-auto mb-8 flex h-36 w-36 animate-pulse items-center justify-center rounded-full border-2 border-gold-500/20 bg-gold-500/10 shadow-2xl">
                             <Clock size={64} className="text-gold-400" />
                         </div>
                         <h1 className="text-5xl font-black uppercase tracking-tight text-white md:text-7xl">
-                            Waiting for <span className="gold-text">Judge</span>
+                            Waiting <span className="gold-text">Questions</span>
                         </h1>
                     </section>
                 ) : selectedBatch !== null ? (

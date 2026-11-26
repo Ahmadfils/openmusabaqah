@@ -93,7 +93,7 @@ Public-form participants are not auto-assigned a batch; admin/judge assigns one 
    - marks all questions in the participant's group/batch `isUsed = true`,
    - sets the live state to `completed` if this participant is still active,
    - returns `completedNow: true` and the final average.
-   An admin can close a stalled turn manually; this marks the participant judged even if some judges did not submit.
+   An admin can close a stalled turn manually; this marks the participant judged even if some judges did not submit. On completion the internal stage returns to the **Waiting Questions** screen until staff activate the next participant.
 7. **Next participant** — staff activate the next participant; the live state is overwritten. **Reset stage** clears the active participant and batch and returns to `inactive`.
 
 ### Public stage access

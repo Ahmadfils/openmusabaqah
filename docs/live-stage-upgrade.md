@@ -61,7 +61,7 @@ completed
 
 `src/components/PassageViewer.tsx` renders the selected batch:
 
-- batch number, English/Arabic surah name, ayah range, difficulty;
+- a compact, sticky reference (pinned to the top of the scrolling panel) with the English/Arabic surah name centred between the `x/y in batch` label and the two batch arrows, then the batch badge and ayah range; difficulty and the numeric surah label are intentionally omitted to save vertical space;
 - Arabic ayah text fetched from `https://quranapi.pages.dev/api/{surahNumber}.json`, cached per surah in memory;
 - two independent navigation controls:
   - the **Reference** header's `<` / `>` icon buttons (also `←` / `→` when the panel is focused) cycle through the questions **of the current batch** and show the position as `x/y in batch`; selecting a question shows its surah and ayah range;
@@ -76,12 +76,12 @@ The judge console shows the active participant's passage automatically as the wo
 
 The internal stage is a minimal projector screen:
 
-- no active participant → clock icon with **Waiting for Judge**, plus the organization (and group name once a participant is on stage);
+- no active participant, or the current turn completed → clock icon with **Waiting Questions**, plus the organization (and group name while a participant is on stage);
 - participant active and waiting → only the **unused** batch numbers;
 - batch selected → the large selected batch number with **Waiting for N judge(s) to submit** until every assigned judge has a current score;
 - no passage, score breakdown, average, progress bar, or public links.
 
-Used batches are filtered out of the grid. The screen advances only when the judge console activates a participant, and returns to the waiting screen when the stage is reset.
+Used batches are filtered out of the grid. The screen advances only when the judge console activates a participant, and returns to **Waiting Questions** automatically once the judges' submissions complete the turn (or when the stage is reset).
 
 ### Console layout
 
