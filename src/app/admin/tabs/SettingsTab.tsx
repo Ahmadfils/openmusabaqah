@@ -1,5 +1,6 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useEffect, useState } from 'react';
 import { Copy, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { errorMessage, put } from '@/lib/client-api';
@@ -119,12 +120,12 @@ export default function SettingsTab({
                     </div>
                     <div>
                         <label className="admin-label">Status</label>
-                        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="admin-input">
+                        <SearchableSelect value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="admin-input">
                             <option value="DRAFT">Draft</option>
                             <option value="ACTIVE">Active</option>
                             <option value="COMPLETED">Completed</option>
                             <option value="ARCHIVED">Archived</option>
-                        </select>
+                        </SearchableSelect>
                     </div>
                     <div className="md:col-span-2 lg:col-span-3">
                         <label className="admin-label">Description</label>
@@ -132,18 +133,18 @@ export default function SettingsTab({
                     </div>
                     <div>
                         <label className="admin-label">Leaderboard visibility</label>
-                        <select value={form.leaderboardVisibility} onChange={(event) => setForm({ ...form, leaderboardVisibility: event.target.value })} className="admin-input">
+                        <SearchableSelect value={form.leaderboardVisibility} onChange={(event) => setForm({ ...form, leaderboardVisibility: event.target.value })} className="admin-input">
                             <option value="PUBLIC">Public — names and points</option>
                             <option value="HIDDEN_POINTS">Public — hide points</option>
                             <option value="PRIVATE">Private — staff only</option>
-                        </select>
+                        </SearchableSelect>
                     </div>
                     <div>
                         <label className="admin-label">Points mode</label>
-                        <select value={form.pointsMode} onChange={(event) => setForm({ ...form, pointsMode: event.target.value })} className="admin-input">
+                        <SearchableSelect value={form.pointsMode} onChange={(event) => setForm({ ...form, pointsMode: event.target.value })} className="admin-input">
                             <option value="FIXED">Fixed points</option>
                             <option value="PERCENT">Percent / weighted</option>
-                        </select>
+                        </SearchableSelect>
                     </div>
                     <div>
                         <label className="admin-label">Theme color</label>
@@ -160,8 +161,9 @@ export default function SettingsTab({
                         </label>
                         <label className="flex items-center gap-3 text-sm text-white">
                             <input type="checkbox" checked={form.publicLiveStage} onChange={(event) => setForm({ ...form, publicLiveStage: event.target.checked })} className="accent-gold-500 w-4 h-4" />
-                            Show public live stage
+                            Public live stage button (requires code)
                         </label>
+
                     </div>
                 </div>
 
@@ -232,8 +234,9 @@ export default function SettingsTab({
                     <button onClick={() => copyLink(`/leaderboard/${competition.slug}`)} className="mt-3 text-xs text-gold-400 hover:text-gold-300 flex items-center gap-1.5"><Copy size={13} /> Copy link</button>
                 </div>
                 <div className="glass-card p-5">
-                    <p className="text-[10px] text-turquoise-500 font-bold uppercase tracking-widest mb-3">Participant stage</p>
+                    <p className="text-[10px] text-turquoise-500 font-bold uppercase tracking-widest mb-3">Internal stage</p>
                     <p className="text-xs text-turquoise-300 break-all">/live/{competition.slug}</p>
+                    <p className="mt-1 text-[10px] text-turquoise-500">Staff sign-in required. Open it on the venue screen.</p>
                     <button onClick={() => copyLink(`/live/${competition.slug}`)} className="mt-3 text-xs text-gold-400 hover:text-gold-300 flex items-center gap-1.5"><Copy size={13} /> Copy link</button>
                 </div>
             </div>

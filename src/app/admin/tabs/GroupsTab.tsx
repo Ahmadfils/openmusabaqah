@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Edit3, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
+import ListToolbar from '@/components/admin/ListToolbar';
+
+const EMPTY_GROUPS: any[] = [];
 
 export default function GroupsTab({
     competition,
@@ -16,8 +19,18 @@ export default function GroupsTab({
     const [editing, setEditing] = useState<any>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [search, setSearch] = useState('');
 
-    const groups = competition.groups || [];
+    const groups = competition.groups ?? EMPTY_GROUPS;
+    const visibleGroups = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        if (!query) return groups;
+        return groups.filter(
+            (group: any) =>
+                group.name.toLowerCase().includes(query) ||
+                (group.description ?? '').toLowerCase().includes(query),
+        );
+    }, [groups, search]);
 
     const create = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -85,11 +98,21 @@ export default function GroupsTab({
 
             {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}
 
+            <ListToolbar
+                search={search}
+                onSearchChange={setSearch}
+                placeholder="Search groups by name…"
+                count={visibleGroups.length}
+                countLabel="group"
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {groups.length === 0 && (
-                    <div className="glass-card p-12 text-center text-turquoise-600 md:col-span-2 lg:col-span-3">No groups yet.</div>
+                {visibleGroups.length === 0 && (
+                    <div className="glass-card p-12 text-center text-turquoise-600 md:col-span-2 lg:col-span-3">
+                        {groups.length === 0 ? 'No groups yet.' : 'No groups match this search.'}
+                    </div>
                 )}
-                {groups.map((group: any) => (
+                {visibleGroups.map((group: any) => (
                     <div key={group.id} className="glass-card p-5 flex flex-col">
                         {editing?.id === group.id ? (
                             <div className="space-y-3">

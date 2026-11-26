@@ -108,7 +108,10 @@ model Competition {
   leaderboardVisibility LeaderboardVisibility @default(PUBLIC)
   publicRegistration    Boolean               @default(false)
   registrationOpen      Boolean               @default(true)
-  publicLiveStage       Boolean               @default(true)
+
+  // Public live stage: expose a card button that requires a 6-character access code.
+  publicLiveStage Boolean @default(false)
+  liveStageCode   String?
 
   // FIXED: criteria point caps are summed. PERCENT: weighted criteria out of 100.
   pointsMode      PointsMode @default(FIXED)
@@ -208,9 +211,18 @@ model Participant {
   group           Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   // Assigned question batch (set by admin/judge).
   batchNumber     Int?
+  // Optional surah preference chosen when the participant is registered.
+  surahNumber     Int?
+  surahName       String?
 
   status ParticipantStatus @default(APPROVED)
   source ParticipantSource @default(ADMIN)
+
+  // Authoritative "turn is closed" flag. Set by automatic completion or by an admin.
+  isJudged  Boolean   @default(false)
+  judgedAt  DateTime?
+  // Scores submitted before this timestamp belong to a previous attempt and are ignored.
+  reopenedAt DateTime?
 
   competitionId String
   competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
@@ -222,6 +234,8 @@ model Participant {
 
   @@unique([competitionId, identifier])
   @@index([competitionId, groupId])
+  @@index([competitionId, status])
+  @@index([competitionId, groupId, isJudged])
 }
 
 // One row per judge per participant. Judges submit independently.
@@ -245,6 +259,7 @@ model JudgeScore {
 
   @@unique([participantId, judgeId])
   @@index([competitionId])
+  @@index([participantId])
 }
 
 model EmailVerificationToken {
@@ -420,6 +435,21 @@ model CmsPartner {
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Site-wide contact and social links managed from the landing CMS.
+model CmsContact {
+  id           String   @id @default("default")
+  supportEmail String?
+  partnerEmail String?
+  phone        String?
+  linkedin     String?
+  facebook     String?
+  instagram    String?
+  tiktok       String?
+  twitter      String?
+  youtube      String?
+  updatedAt    DateTime @updatedAt
 }
 
 // One live stage per competition.

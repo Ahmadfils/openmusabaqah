@@ -11,6 +11,7 @@ import {
 import { requireCompetitionManager } from '@/lib/access';
 import { normalizeCriteria, sanitizeCriteriaInput } from '@/lib/scoring';
 import { activeJudgeCount } from '@/lib/participants';
+import { generateUniqueLiveStageCode } from '@/lib/live';
 
 const STATUSES = ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] as const;
 const VISIBILITIES = ['PUBLIC', 'PRIVATE', 'HIDDEN_POINTS'] as const;
@@ -88,6 +89,11 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
                 if (typeof body[field] !== 'boolean') throw new HttpError(400, `${field} must be a boolean`);
                 data[field] = body[field];
             }
+        }
+
+        if (body.publicLiveStage === true) {
+            const current = await prisma.competition.findUnique({ where: { id }, select: { liveStageCode: true } });
+            if (!current?.liveStageCode) data.liveStageCode = await generateUniqueLiveStageCode();
         }
 
         if (body.themeColor !== undefined) {

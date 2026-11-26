@@ -1,65 +1,124 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { handleRoute, HttpError, optionalInt, optionalString, readJson } from '@/lib/http';
-import { requireCompetitionAccess } from '@/lib/access';
+import { handleRoute, HttpError, optionalInt, readJson, requiredString } from '@/lib/http';
+import { requireCompetitionAccess, requireCompetitionManager, hasCompetitionAccess } from '@/lib/access';
+import { getSession } from '@/lib/auth';
+import { hasLiveStageAccessCookie } from '@/lib/live-access';
 import { activeJudgeCount } from '@/lib/participants';
-import { averagePoints } from '@/lib/scoring';
+import { summarizeScores } from '@/lib/scoring';
+import {
+    activateParticipant,
+    closeTurn,
+    getAvailableBatches,
+    getBatchQuestions,
+    resetStage,
+    selectBatch,
+} from '@/lib/live';
 
-const STATUSES = ['inactive', 'waiting_batch', 'batch_selected', 'judging', 'completed'] as const;
+const ACTIONS = ['activate', 'select_batch', 'assign_batch', 'close', 'reset'] as const;
+type Action = (typeof ACTIONS)[number];
 
-function parseStatus(value: unknown): string | undefined {
-    if (value === undefined) return undefined;
-    if (typeof value !== 'string' || !STATUSES.includes(value as (typeof STATUSES)[number])) {
-        throw new HttpError(400, `status must be one of: ${STATUSES.join(', ')}`);
+function parseAction(value: unknown): Action {
+    if (typeof value !== 'string' || !ACTIONS.includes(value as Action)) {
+        throw new HttpError(400, `action must be one of: ${ACTIONS.join(', ')}`);
     }
-    return value;
+    return value as Action;
+}
+
+/** Legacy turns can still be in `batch_selected`; treat them as judging. */
+function normalizeStatus(status: string | undefined): string {
+    if (!status) return 'inactive';
+    return status === 'batch_selected' ? 'judging' : status;
 }
 
 async function statePayload(competitionId: string) {
-    const [state, judgeCount] = await Promise.all([
+    const [state, judgeCount, assignments] = await Promise.all([
         prisma.liveState.findUnique({ where: { competitionId } }),
         activeJudgeCount(competitionId),
+        prisma.judgeAssignment.findMany({
+            where: { competitionId, isActive: true, user: { isActive: true } },
+            select: { user: { select: { id: true, username: true, displayName: true } } },
+            orderBy: { createdAt: 'asc' },
+        }),
     ]);
 
-    let participant = null;
-    if (state?.currentParticipantId) {
-        participant = await prisma.participant.findUnique({
-            where: { id: state.currentParticipantId },
-            select: {
-                id: true,
-                name: true,
-                identifier: true,
-                groupId: true,
-                batchNumber: true,
-                status: true,
-                group: { select: { name: true } },
-                judgeScores: { select: { points: true, submittedAt: true, judgeId: true } },
-            },
-        });
-    }
+    const participantId = state?.currentParticipantId ?? null;
+    const groupId = state?.currentGroupId ?? null;
+    const batchNumber = state?.currentBatchNumber ?? null;
+
+    const [participant, batches, questions] = await Promise.all([
+        participantId
+            ? prisma.participant.findUnique({
+                  where: { id: participantId },
+                  select: {
+                      id: true,
+                      name: true,
+                      identifier: true,
+                      status: true,
+                      isJudged: true,
+                      reopenedAt: true,
+                      groupId: true,
+                      batchNumber: true,
+                      group: { select: { name: true } },
+                      judgeScores: {
+                          select: {
+                              judgeId: true,
+                              points: true,
+                              updatedAt: true,
+                              judge: { select: { role: true } },
+                          },
+                          orderBy: { updatedAt: 'asc' },
+                      },
+                  },
+              })
+            : null,
+        getAvailableBatches(competitionId, groupId),
+        batchNumber && groupId
+            ? getBatchQuestions(competitionId, groupId, batchNumber)
+            : Promise.resolve([]),
+    ]);
+
+    const summary = participant
+        ? summarizeScores(participant.judgeScores, {
+              reopenedAt: participant.reopenedAt,
+              judgeCount,
+              judged: participant.isJudged,
+          })
+        : null;
 
     return {
         competitionId,
-        state: state ?? {
-            competitionId,
-            currentGroupId: null,
-            currentParticipantId: null,
-            currentBatchNumber: null,
-            status: 'inactive',
-            updatedAt: new Date().toISOString(),
-        },
+        state: state
+            ? { ...state, status: normalizeStatus(state.status) }
+            : {
+                  competitionId,
+                  currentGroupId: null,
+                  currentParticipantId: null,
+                  currentBatchNumber: null,
+                  status: 'inactive',
+                  updatedAt: new Date().toISOString(),
+              },
         judgeCount,
-        participant: participant
-            ? {
-                  ...participant,
-                  submittedCount: participant.judgeScores.length,
-                  complete: judgeCount > 0 && participant.judgeScores.length >= judgeCount,
-                  average:
-                      judgeCount > 0 && participant.judgeScores.length >= judgeCount
-                          ? averagePoints(participant.judgeScores.map((score) => score.points))
-                          : null,
-              }
-            : null,
+        judges: assignments.map((assignment) => assignment.user),
+        participant:
+            participant && summary
+                ? {
+                      id: participant.id,
+                      name: participant.name,
+                      identifier: participant.identifier,
+                      status: participant.status,
+                      groupId: participant.groupId,
+                      batchNumber: participant.batchNumber,
+                      group: participant.group,
+                      isJudged: summary.judged,
+                      submittedCount: summary.submittedCount,
+                      complete: summary.complete,
+                      average: summary.average,
+                  }
+                : null,
+        batches,
+        questions,
+        updatedAt: new Date().toISOString(),
     };
 }
 
@@ -68,7 +127,28 @@ export async function GET(request: Request) {
         const { searchParams } = new URL(request.url);
         const competitionId = searchParams.get('competitionId');
         if (!competitionId) throw new HttpError(400, 'competitionId is required');
-        await requireCompetitionAccess(competitionId);
+
+        const competition = await prisma.competition.findUnique({
+            where: { id: competitionId },
+            select: {
+                id: true,
+                organizationId: true,
+                publicLiveStage: true,
+                liveStageCode: true,
+                organization: { select: { isActive: true } },
+            },
+        });
+        if (!competition || !competition.organization.isActive) {
+            throw new HttpError(404, 'Competition not found');
+        }
+
+        const user = await getSession();
+        let allowed = user ? await hasCompetitionAccess(user, competition) : false;
+        if (!allowed && competition.publicLiveStage) {
+            allowed = await hasLiveStageAccessCookie(competition.id, competition.liveStageCode);
+        }
+        if (!allowed) throw new HttpError(403, 'Stage access required');
+
         return NextResponse.json(await statePayload(competitionId));
     });
 }
@@ -76,100 +156,42 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     return handleRoute(async () => {
         const body = await readJson(request);
-        const competitionId = optionalString(body.competitionId, 'competitionId');
-        if (!competitionId) throw new HttpError(400, 'competitionId is required');
-        await requireCompetitionAccess(competitionId);
+        const competitionId = requiredString(body.competitionId, 'competitionId');
+        const action = parseAction(body.action);
 
-        if (body.reset === true) {
-            await prisma.liveState.upsert({
-                where: { competitionId },
-                update: {
-                    currentGroupId: null,
-                    currentParticipantId: null,
-                    currentBatchNumber: null,
-                    status: 'inactive',
-                },
-                create: { competitionId, status: 'inactive' },
-            });
+        if (action === 'close') {
+            await requireCompetitionManager(competitionId);
+            const state = await prisma.liveState.findUnique({ where: { competitionId } });
+            if (!state?.currentParticipantId) {
+                throw new HttpError(409, 'No participant is active on the live stage');
+            }
+            await closeTurn(competitionId, state.currentParticipantId, state.currentBatchNumber);
             return NextResponse.json(await statePayload(competitionId));
         }
 
-        const requestedStatus = parseStatus(body.status);
-        const participantId = optionalString(body.currentParticipantId, 'currentParticipantId');
-        const batchNumber = optionalInt(body.currentBatchNumber, 'currentBatchNumber', { min: 1, max: 999 });
+        await requireCompetitionAccess(competitionId);
 
-        if (participantId) {
-            const participant = await prisma.participant.findUnique({
-                where: { id: participantId },
-                select: { id: true, competitionId: true, groupId: true },
-            });
-            if (!participant || participant.competitionId !== competitionId) {
-                throw new HttpError(404, 'Participant not found in this competition');
-            }
-
-            if (batchNumber !== null) {
-                if (!participant.groupId) throw new HttpError(400, 'Assign the participant to a group before choosing a batch');
-                const batchCount = await prisma.question.count({
-                    where: { competitionId, groupId: participant.groupId, number: batchNumber },
-                });
-                if (batchCount === 0) throw new HttpError(400, 'This batch does not exist in the participant group');
-                await prisma.participant.update({
-                    where: { id: participantId },
-                    data: { batchNumber },
-                });
-            }
-
-            const state = await prisma.liveState.upsert({
-                where: { competitionId },
-                update: {
-                    currentParticipantId: participantId,
-                    currentGroupId: participant.groupId,
-                    currentBatchNumber: batchNumber,
-                    status: requestedStatus ?? (batchNumber !== null ? 'judging' : 'waiting_batch'),
-                },
-                create: {
-                    competitionId,
-                    currentParticipantId: participantId,
-                    currentGroupId: participant.groupId,
-                    currentBatchNumber: batchNumber,
-                    status: requestedStatus ?? (batchNumber !== null ? 'judging' : 'waiting_batch'),
-                },
-            });
-            return NextResponse.json({ ...(await statePayload(competitionId)), state });
+        if (action === 'activate') {
+            const participantId = requiredString(body.currentParticipantId, 'currentParticipantId');
+            await activateParticipant(competitionId, participantId);
+            return NextResponse.json(await statePayload(competitionId));
         }
 
-        const existing = await prisma.liveState.findUnique({ where: { competitionId } });
-        if (!existing) throw new HttpError(400, 'Set an active participant first');
-
-        if (batchNumber !== null) {
-            if (!existing.currentGroupId) throw new HttpError(400, 'The active participant has no group');
-            const batchCount = await prisma.question.count({
-                where: { competitionId, groupId: existing.currentGroupId, number: batchNumber },
-            });
-            if (batchCount === 0) throw new HttpError(400, 'This batch does not exist in the active group');
-            if (existing.currentParticipantId) {
-                await prisma.participant.update({
-                    where: { id: existing.currentParticipantId },
-                    data: { batchNumber },
-                });
-            }
+        if (action === 'select_batch') {
+            const batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 });
+            if (!batchNumber) throw new HttpError(400, 'batchNumber is required');
+            await selectBatch(competitionId, batchNumber);
+            return NextResponse.json(await statePayload(competitionId));
         }
 
-        await prisma.liveState.update({
-            where: { competitionId },
-            data: {
-                ...(body.currentParticipantId === null
-                    ? { currentParticipantId: null, currentGroupId: null, currentBatchNumber: null }
-                    : {}),
-                ...(batchNumber !== null ? { currentBatchNumber: batchNumber } : {}),
-                ...(requestedStatus
-                    ? { status: requestedStatus }
-                    : batchNumber !== null
-                      ? { status: 'batch_selected' }
-                      : {}),
-            },
-        });
+        if (action === 'assign_batch') {
+            const batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 });
+            if (!batchNumber) throw new HttpError(400, 'batchNumber is required');
+            await selectBatch(competitionId, batchNumber, { allowJudgingStatus: true });
+            return NextResponse.json(await statePayload(competitionId));
+        }
 
+        await resetStage(competitionId);
         return NextResponse.json(await statePayload(competitionId));
     });
 }

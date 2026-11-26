@@ -22,14 +22,22 @@ export type LeaderboardRow = {
     id: string;
     name: string;
     registrationCode: string;
+    groupId: string | null;
     groupName: string | null;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedCount: number;
     judgeCount: number;
     complete: boolean;
+    judged: boolean;
     average: number | null;
     pointsVisible: boolean;
     rank: number | null;
+};
+
+export type LeaderboardGroup = {
+    id: string;
+    name: string;
+    count: number;
 };
 
 export type ScoreSummary = {

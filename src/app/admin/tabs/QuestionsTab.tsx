@@ -1,8 +1,11 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Edit3, Layers, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
+import { Edit3, FileSpreadsheet, FileText, Layers, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
+import { loadIconDataUrl, slugify } from '@/lib/export-client';
+import ListToolbar from '@/components/admin/ListToolbar';
 
 type Surah = { surahName: string; surahNameArabic: string; totalAyah: number };
 
@@ -27,10 +30,18 @@ export default function QuestionsTab({ competition }: { competition: any }) {
     const [loading, setLoading] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [search, setSearch] = useState('');
+    const [batchFilter, setBatchFilter] = useState('');
+    const [exporting, setExporting] = useState<'' | 'excel' | 'pdf'>('');
 
     useEffect(() => {
         if (!groupId && groups[0]?.id) setGroupId(groups[0].id);
     }, [groupId, groups]);
+
+    useEffect(() => {
+        setSearch('');
+        setBatchFilter('');
+    }, [groupId]);
 
     useEffect(() => {
         fetch('https://quranapi.pages.dev/api/surah.json')
@@ -159,14 +170,287 @@ export default function QuestionsTab({ competition }: { competition: any }) {
         }
     };
 
+    const batchNumbers = useMemo(
+        () => Array.from(new Set(questions.map((question) => question.number))).sort((a, b) => a - b),
+        [questions],
+    );
+
+    const filteredQuestions = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        return questions.filter((question) => {
+            if (batchFilter && question.number !== Number(batchFilter)) return false;
+            if (!query) return true;
+            return (
+                question.surah.toLowerCase().includes(query) ||
+                (question.surahArabic ?? '').toLowerCase().includes(query)
+            );
+        });
+    }, [questions, search, batchFilter]);
+
     const batches = useMemo(() => {
+        const map = new Map<number, any[]>();
+        for (const question of filteredQuestions) {
+            if (!map.has(question.number)) map.set(question.number, []);
+            map.get(question.number)!.push(question);
+        }
+        return Array.from(map.entries()).sort(([a], [b]) => a - b);
+    }, [filteredQuestions]);
+
+    const exportBatches = useMemo(() => {
         const map = new Map<number, any[]>();
         for (const question of questions) {
             if (!map.has(question.number)) map.set(question.number, []);
             map.get(question.number)!.push(question);
         }
-        return Array.from(map.entries()).sort(([a], [b]) => a - b);
+        return Array.from(map.entries())
+            .sort(([left], [right]) => left - right)
+            .map(([batchNumber, items]) => ({
+                batchNumber,
+                items: [...items].sort(
+                    (left, right) =>
+                        left.surahNumber - right.surahNumber ||
+                        (left.startAyah ?? 0) - (right.startAyah ?? 0),
+                ),
+            }));
     }, [questions]);
+
+    const selectedGroupName = groups.find((group: any) => group.id === groupId)?.name || 'Group';
+    const organizationName = competition.organization?.name || 'Organization';
+
+    const exportExcel = async () => {
+        if (exportBatches.length === 0) {
+            setError('No questions to export in this group.');
+            return;
+        }
+        setExporting('excel');
+        setError('');
+        try {
+            const XLSX = await import('xlsx-js-style');
+            const rows: (string | number)[][] = [
+                [organizationName],
+                [`Questions backup — ${selectedGroupName}`],
+                [`Generated ${new Date().toLocaleString()}`],
+                [],
+            ];
+            const merges: { s: { r: number; c: number }; e: { r: number; c: number } }[] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } },
+            ];
+            const headerRow = rows.length;
+            rows.push(['Batch', 'Surah', 'Surah #', 'Start ayah', 'End ayah', 'Difficulty', 'Status']);
+
+            const blocks: { headerRow: number; firstRow: number; lastRow: number }[] = [];
+            for (const batch of exportBatches) {
+                const blockHeaderRow = rows.length;
+                rows.push([`Batch #${batch.batchNumber} — ${batch.items.length} question${batch.items.length === 1 ? '' : 's'}`, '', '', '', '', '', '']);
+                merges.push({ s: { r: blockHeaderRow, c: 0 }, e: { r: blockHeaderRow, c: 6 } });
+                const firstRow = rows.length;
+                for (const question of batch.items) {
+                    rows.push([
+                        batch.batchNumber,
+                        question.surah,
+                        question.surahNumber,
+                        question.startAyah ?? '',
+                        question.endAyah ?? '',
+                        question.difficulty,
+                        question.isUsed ? 'Used' : 'Available',
+                    ]);
+                }
+                blocks.push({ headerRow: blockHeaderRow, firstRow, lastRow: rows.length - 1 });
+                rows.push([]);
+            }
+
+            const sheet = XLSX.utils.aoa_to_sheet(rows);
+            sheet['!cols'] = [
+                { wch: 10 },
+                { wch: 28 },
+                { wch: 9 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 11 },
+                { wch: 12 },
+            ];
+            sheet['!merges'] = merges as never;
+
+            const border = {
+                top: { style: 'thin', color: { rgb: '94A3B8' } },
+                bottom: { style: 'thin', color: { rgb: '94A3B8' } },
+                left: { style: 'thin', color: { rgb: '94A3B8' } },
+                right: { style: 'thin', color: { rgb: '94A3B8' } },
+            };
+            const ensureCell = (row: number, column: number) => {
+                const address = XLSX.utils.encode_cell({ r: row, c: column });
+                if (!sheet[address]) sheet[address] = { t: 's', v: '' };
+                return sheet[address];
+            };
+
+            for (let column = 0; column <= 6; column += 1) {
+                ensureCell(headerRow, column).s = {
+                    font: { bold: true, color: { rgb: 'FFFFFF' } },
+                    fill: { fgColor: { rgb: '0D9488' } },
+                    border,
+                    alignment: { vertical: 'center' },
+                };
+            }
+
+            for (const block of blocks) {
+                for (let row = block.headerRow; row <= block.lastRow; row += 1) {
+                    for (let column = 0; column <= 6; column += 1) {
+                        const cell = ensureCell(row, column);
+                        cell.s = {
+                            border,
+                            ...(row === block.headerRow
+                                ? {
+                                      font: { bold: true, color: { rgb: '92400E' } },
+                                      fill: { fgColor: { rgb: 'FEF3C7' } },
+                                  }
+                                : {}),
+                        };
+                    }
+                }
+            }
+
+            const book = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(book, sheet, 'Questions');
+            XLSX.writeFile(book, `questions-${slugify(selectedGroupName)}.xlsx`);
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setExporting('');
+        }
+    };
+
+    const exportPdf = async () => {
+        if (exportBatches.length === 0) {
+            setError('No questions to export in this group.');
+            return;
+        }
+        setExporting('pdf');
+        setError('');
+        try {
+            const { jsPDF } = await import('jspdf');
+            const icon = await loadIconDataUrl().catch(() => null);
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 36;
+            const gapX = 14;
+            const gapY = 8;
+            const columnWidth = (pageWidth - margin * 2 - gapX) / 2;
+            const rowsPerPage = 5;
+            const batchesPerPage = rowsPerPage * 2;
+            const contentTop = 108;
+            const footerLineY = pageHeight - 36;
+            const blockHeight = (footerLineY - 10 - contentTop - (rowsPerPage - 1) * gapY) / rowsPerPage;
+            const generated = new Date().toLocaleString();
+
+            const drawHeader = () => {
+                if (icon) doc.addImage(icon, 'PNG', margin, 24, 30, 30);
+                const textX = margin + (icon ? 38 : 0);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 70, 65);
+                doc.text(organizationName, textX, 42);
+                doc.setFontSize(16);
+                doc.setTextColor(20, 30, 30);
+                doc.text('Questions backup', margin, 76);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(110, 120, 120);
+                doc.text(
+                    `${selectedGroupName} · ${exportBatches.length} batch${exportBatches.length === 1 ? '' : 'es'} · generated ${generated}`,
+                    margin,
+                    92,
+                );
+                doc.setDrawColor(210, 230, 226);
+                doc.setLineWidth(0.6);
+                doc.line(margin, 100, pageWidth - margin, 100);
+            };
+
+            const drawBatch = (batch: (typeof exportBatches)[number], slot: number) => {
+                const x = margin + (slot % 2) * (columnWidth + gapX);
+                const y = contentTop + Math.floor(slot / 2) * (blockHeight + gapY);
+
+                doc.setLineWidth(0.7);
+                doc.setDrawColor(190, 210, 206);
+                doc.setFillColor(255, 247, 230);
+                doc.roundedRect(x, y, columnWidth, 22, 5, 5, 'F');
+                doc.roundedRect(x, y, columnWidth, blockHeight, 5, 5, 'S');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(120, 80, 10);
+                doc.text(`Batch #${batch.batchNumber}`, x + 8, y + 15);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(120, 130, 130);
+                doc.text(
+                    `${batch.items.length} question${batch.items.length === 1 ? '' : 's'}`,
+                    x + columnWidth - 8,
+                    y + 15,
+                    { align: 'right' },
+                );
+                doc.setDrawColor(235, 240, 238);
+                doc.setLineWidth(0.6);
+                doc.line(x, y + 22, x + columnWidth, y + 22);
+
+                let lineY = y + 34;
+                const bottom = y + blockHeight - 8;
+                let printed = 0;
+                for (const question of batch.items) {
+                    const range =
+                        question.startAyah && question.endAyah
+                            ? `${question.startAyah}–${question.endAyah}`
+                            : question.startAyah
+                              ? `from ${question.startAyah}`
+                              : 'full surah';
+                    const reference = `${question.surah} · ${range} · ${question.difficulty}`;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(40, 55, 52);
+                    const lines = doc.splitTextToSize(reference, columnWidth - 16) as string[];
+                    if (lineY + lines.length * 9.5 > bottom) {
+                        doc.setFontSize(7);
+                        doc.setTextColor(180, 120, 20);
+                        doc.text(`+${batch.items.length - printed} more (see Excel export)`, x + 8, lineY + 3);
+                        break;
+                    }
+                    doc.text(lines, x + 8, lineY);
+                    lineY += lines.length * 9.5 + 2;
+                    printed += 1;
+                }
+            };
+
+            exportBatches.forEach((batch, index) => {
+                const slot = index % batchesPerPage;
+                if (slot === 0) {
+                    if (index > 0) doc.addPage();
+                    drawHeader();
+                }
+                drawBatch(batch, slot);
+            });
+
+            const pageCount = doc.getNumberOfPages();
+            for (let page = 1; page <= pageCount; page += 1) {
+                doc.setPage(page);
+                doc.setDrawColor(210, 230, 226);
+                doc.setLineWidth(0.6);
+                doc.line(margin, pageHeight - 34, pageWidth - margin, pageHeight - 34);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(110, 120, 120);
+                doc.text('OpenMusabaqa', margin, pageHeight - 20);
+                doc.text(`Page ${page} of ${pageCount}`, pageWidth - margin, pageHeight - 20, { align: 'right' });
+            }
+
+            doc.save(`questions-${slugify(selectedGroupName)}.pdf`);
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setExporting('');
+        }
+    };
 
     const manualSurah = surahs.length === 0 && !surahLoading;
 
@@ -178,12 +462,28 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                         <h2 className="text-xl font-black text-white uppercase tracking-tight">Questions & batches</h2>
                         <p className="text-turquoise-500 text-xs mt-1">Questions sharing a batch number are shown together to judges.</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            onClick={exportExcel}
+                            disabled={exporting !== '' || questions.length === 0}
+                            title="Export all batches in this group to Excel"
+                            className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-40"
+                        >
+                            {exporting === 'excel' ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />} Excel
+                        </button>
+                        <button
+                            onClick={exportPdf}
+                            disabled={exporting !== '' || questions.length === 0}
+                            title="Export all batches in this group to PDF"
+                            className="flex items-center gap-1.5 rounded-lg border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10 disabled:opacity-40"
+                        >
+                            {exporting === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} PDF
+                        </button>
                         <span className="text-[10px] text-turquoise-500 font-bold uppercase tracking-widest">Group</span>
-                        <select value={groupId} onChange={(event) => setGroupId(event.target.value)} className="admin-input w-56">
+                        <SearchableSelect value={groupId} onChange={(event) => setGroupId(event.target.value)} className="admin-input w-56">
                             {groups.length === 0 && <option value="">No groups</option>}
                             {groups.map((group: any) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                        </select>
+                        </SearchableSelect>
                     </div>
                 </div>
 
@@ -195,11 +495,11 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                         </div>
                         <div>
                             <label className="admin-label">Difficulty</label>
-                            <select value={form.difficulty} onChange={(event) => setForm({ ...form, difficulty: event.target.value })} className="admin-input">
+                            <SearchableSelect value={form.difficulty} onChange={(event) => setForm({ ...form, difficulty: event.target.value })} className="admin-input">
                                 <option value="easy">Easy</option>
                                 <option value="medium">Medium</option>
                                 <option value="hard">Hard</option>
-                            </select>
+                            </SearchableSelect>
                         </div>
                         <div className="md:col-span-2">
                             <label className="admin-label">Surah</label>
@@ -212,11 +512,11 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                                     <input type="number" min={1} max={114} value={form.surahNumber} onChange={(event) => setForm({ ...form, surahNumber: Number(event.target.value) })} className="admin-input" placeholder="Surah number" />
                                 </div>
                             ) : (
-                                <select value={form.surahNumber} onChange={(event) => selectSurah(Number(event.target.value))} className="admin-input">
+                                <SearchableSelect value={form.surahNumber} onChange={(event) => selectSurah(Number(event.target.value))} className="admin-input">
                                     {surahs.map((surah, index) => (
                                         <option key={index} value={index + 1}>{index + 1}. {surah.surahName} — {surah.surahNameArabic}</option>
                                     ))}
-                                </select>
+                                </SearchableSelect>
                             )}
                         </div>
                         <div>
@@ -248,10 +548,27 @@ export default function QuestionsTab({ competition }: { competition: any }) {
 
             {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}
 
+            <ListToolbar
+                search={search}
+                onSearchChange={setSearch}
+                placeholder="Search by surah name…"
+                count={batches.length}
+                countLabel="batch"
+            >
+                <SearchableSelect value={batchFilter} onChange={(event) => setBatchFilter(event.target.value)} className="admin-input w-44">
+                    <option value="">All batches</option>
+                    {batchNumbers.map((number) => (
+                        <option key={number} value={number}>Batch #{number}</option>
+                    ))}
+                </SearchableSelect>
+            </ListToolbar>
+
             {loading ? (
                 <div className="glass-card p-12 flex justify-center"><Loader2 className="animate-spin text-gold-500" size={28} /></div>
             ) : batches.length === 0 ? (
-                <div className="glass-card p-12 text-center text-turquoise-600">No questions in this group yet.</div>
+                <div className="glass-card p-12 text-center text-turquoise-600">
+                    {questions.length === 0 ? 'No questions in this group yet.' : 'No questions match this search.'}
+                </div>
             ) : (
                 <div className="space-y-4">
                     {batches.map(([batchNumber, items]) => (
@@ -294,11 +611,11 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                                                 </div>
                                                 <div className="md:col-span-1">
                                                     <label className="admin-label">Level</label>
-                                                    <select value={editing.difficulty} onChange={(event) => setEditing({ ...editing, difficulty: event.target.value })} className="admin-input py-2">
+                                                    <SearchableSelect value={editing.difficulty} onChange={(event) => setEditing({ ...editing, difficulty: event.target.value })} className="admin-input py-2">
                                                         <option value="easy">Easy</option>
                                                         <option value="medium">Medium</option>
                                                         <option value="hard">Hard</option>
-                                                    </select>
+                                                    </SearchableSelect>
                                                 </div>
                                                 <div className="md:col-span-2 flex gap-2 justify-end">
                                                     <button onClick={saveEdit} disabled={busy} className="text-gold-400 hover:text-gold-300 p-2"><Save size={17} /></button>

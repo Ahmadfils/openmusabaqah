@@ -1,8 +1,15 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Edit3, Loader2, Plus, Save, Trash2, UserCheck, UserX, X } from 'lucide-react';
+import { Check, CheckCircle2, Edit3, FileSpreadsheet, FileText, Loader2, Plus, RotateCcw, Save, Trash2, UserCheck, UserX, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { usePolling } from '@/hooks/usePolling';
+import { useSurahs } from '@/hooks/useSurahs';
+import { loadIconDataUrl, slugify } from '@/lib/export-client';
+import ListToolbar from '@/components/admin/ListToolbar';
+import Pagination from '@/components/admin/Pagination';
 
 type ParticipantForm = {
     name: string;
@@ -12,9 +19,21 @@ type ParticipantForm = {
     city: string;
     phone: string;
     groupId: string;
-    batchNumber: string;
+    surahNumber: string;
+    surahName: string;
     status: string;
 };
+
+type ParticipantPage = {
+    items: any[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    summary: { pending: number; approved: number; rejected: number; judged: number };
+};
+
+const PAGE_SIZE = 20;
 
 const emptyForm: ParticipantForm = {
     name: '',
@@ -24,7 +43,8 @@ const emptyForm: ParticipantForm = {
     city: '',
     phone: '',
     groupId: '',
-    batchNumber: '',
+    surahNumber: '',
+    surahName: '',
     status: 'APPROVED',
 };
 
@@ -37,10 +57,17 @@ function toPayload(form: ParticipantForm) {
         city: form.city || null,
         phone: form.phone || null,
         groupId: form.groupId || null,
-        batchNumber: form.batchNumber === '' ? null : Number(form.batchNumber),
+        surahNumber: form.surahNumber === '' ? null : Number(form.surahNumber),
+        surahName: form.surahNumber === '' ? null : form.surahName || null,
         status: form.status,
     };
 }
+
+type ExportPayload = {
+    organizationName: string;
+    groupName: string;
+    items: { id: string; name: string; phone: string; city: string; age: number | string; group: string }[];
+};
 
 export default function ParticipantsTab({
     competition,
@@ -51,56 +78,220 @@ export default function ParticipantsTab({
 }) {
     const groups = competition.groups || [];
     const [participants, setParticipants] = useState<any[]>([]);
+    const [total, setTotal] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
+    const [page, setPage] = useState(1);
+    const [summary, setSummary] = useState({ pending: 0, approved: 0, rejected: 0, judged: 0 });
+    const [search, setSearch] = useState('');
+    const debouncedSearch = useDebouncedValue(search, 300);
     const [groupId, setGroupId] = useState('');
     const [status, setStatus] = useState('');
+    const [judged, setJudged] = useState('');
     const [form, setForm] = useState<ParticipantForm>({ ...emptyForm, groupId: groups[0]?.id || '' });
     const [editing, setEditing] = useState<any>(null);
     const [editForm, setEditForm] = useState<ParticipantForm>(emptyForm);
     const [loading, setLoading] = useState(true);
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
+    const [exporting, setExporting] = useState<'' | 'excel' | 'pdf'>('');
+    const { surahs, loading: surahLoading } = useSurahs();
 
-    const fetchParticipants = useCallback(async () => {
-        setLoading(true);
+    const surahNameFor = (value: string) => {
+        const index = Number(value);
+        return Number.isInteger(index) && index >= 1 ? surahs[index - 1]?.surahName || '' : '';
+    };
+
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearch, groupId, status, judged]);
+
+    const fetchParticipants = useCallback(async (quiet = false) => {
+        if (!quiet) setLoading(true);
         try {
-            const params = new URLSearchParams({ competitionId: competition.id });
+            const params = new URLSearchParams({
+                competitionId: competition.id,
+                page: String(page),
+                pageSize: String(PAGE_SIZE),
+            });
+            if (debouncedSearch) params.set('q', debouncedSearch);
             if (groupId) params.set('groupId', groupId);
             if (status) params.set('status', status);
-            const data = await fetch(`/api/admin/participants?${params.toString()}`, { credentials: 'same-origin' }).then(async (res) => {
+            if (judged) params.set('judged', judged);
+
+            const data = await fetch(`/api/admin/participants?${params.toString()}`, {
+                credentials: 'same-origin',
+            }).then(async (res) => {
                 const payload = await res.json();
                 if (!res.ok) throw new Error(payload.error || 'Unable to load participants');
-                return payload as any[];
+                return payload as ParticipantPage;
             });
-            setParticipants(data);
+
+            if (data.totalPages && page > data.totalPages) {
+                setPage(data.totalPages);
+                return;
+            }
+            setParticipants(data.items ?? []);
+            setTotal(data.total ?? 0);
+            setTotalPages(data.totalPages ?? 1);
+            if (data.summary) setSummary(data.summary);
             setError('');
         } catch (err) {
             setError(errorMessage(err));
         } finally {
-            setLoading(false);
+            if (!quiet) setLoading(false);
         }
-    }, [competition.id, groupId, status]);
+    }, [competition.id, debouncedSearch, groupId, status, judged, page]);
 
     useEffect(() => {
-        fetchParticipants();
+        void fetchParticipants();
     }, [fetchParticipants]);
+
+    usePolling(() => fetchParticipants(true), 5000, { immediate: false });
 
     const refreshAll = async () => {
         await fetchParticipants();
         await onChanged();
     };
 
+    const fetchExportRows = useCallback(async (): Promise<ExportPayload> => {
+        const params = new URLSearchParams({ competitionId: competition.id });
+        if (debouncedSearch) params.set('q', debouncedSearch);
+        if (groupId) params.set('groupId', groupId);
+        if (status) params.set('status', status);
+        if (judged) params.set('judged', judged);
+        const res = await fetch(`/api/admin/participants/export?${params.toString()}`, {
+            credentials: 'same-origin',
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Unable to export participants');
+        return payload as ExportPayload;
+    }, [competition.id, debouncedSearch, groupId, status, judged]);
+
+    const exportExcel = async () => {
+        setExporting('excel');
+        setError('');
+        try {
+            const data = await fetchExportRows();
+            if (data.items.length === 0) {
+                setError('No participants match this export.');
+                return;
+            }
+            const XLSX = await import('xlsx');
+            const rows = data.items.map((participant) => ({
+                ID: participant.id,
+                Name: participant.name,
+                Phone: participant.phone,
+                City: participant.city,
+                Age: participant.age,
+                'Chosen group': participant.group,
+            }));
+            const sheet = XLSX.utils.json_to_sheet(rows);
+            sheet['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 8 }, { wch: 24 }];
+            const book = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(book, sheet, 'Participants');
+            XLSX.writeFile(book, `participants-${slugify(data.groupName)}.xlsx`);
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setExporting('');
+        }
+    };
+
+    const exportPdf = async () => {
+        setExporting('pdf');
+        setError('');
+        try {
+            const data = await fetchExportRows();
+            if (data.items.length === 0) {
+                setError('No participants match this export.');
+                return;
+            }
+            const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+            const icon = await loadIconDataUrl().catch(() => null);
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 40;
+
+            const drawHeader = () => {
+                if (icon) doc.addImage(icon, 'PNG', margin, 26, 32, 32);
+                const textX = margin + (icon ? 42 : 0);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 70, 65);
+                doc.text(data.organizationName, textX, 46);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.setTextColor(20, 30, 30);
+                doc.text(data.groupName, margin, 92);
+            };
+
+            autoTable(doc, {
+                startY: 104,
+                head: [['ID', 'Name', 'Phone', 'City', 'Age', 'Chosen group']],
+                body: data.items.map((participant) => [
+                    participant.id,
+                    participant.name,
+                    participant.phone,
+                    participant.city,
+                    String(participant.age),
+                    participant.group,
+                ]),
+                margin: { top: 104, left: margin, right: margin, bottom: 56 },
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 8,
+                    cellPadding: 4,
+                    textColor: [45, 55, 55],
+                    lineColor: [230, 240, 238],
+                    lineWidth: 0.5,
+                },
+                headStyles: { fillColor: [13, 148, 136], textColor: 255, fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [244, 251, 249] },
+                columnStyles: {
+                    0: { cellWidth: 78 },
+                    1: { cellWidth: 120 },
+                    2: { cellWidth: 82 },
+                    3: { cellWidth: 82 },
+                    4: { cellWidth: 36 },
+                    5: { cellWidth: 'auto' },
+                },
+                willDrawPage: drawHeader,
+            });
+
+            const pageCount = doc.getNumberOfPages();
+            for (let page = 1; page <= pageCount; page += 1) {
+                doc.setPage(page);
+                const height = doc.internal.pageSize.getHeight();
+                doc.setDrawColor(210, 230, 226);
+                doc.line(margin, height - 38, pageWidth - margin, height - 38);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(110, 120, 120);
+                doc.text('OpenMusabaqa', margin, height - 24);
+                doc.text(`Page ${page} of ${pageCount}`, pageWidth - margin, height - 24, { align: 'right' });
+            }
+
+            doc.save(`participants-${slugify(data.groupName)}.pdf`);
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setExporting('');
+        }
+    };
+
     const create = async (event: React.FormEvent) => {
         event.preventDefault();
-        setBusy(true);
+        setBusy('create');
         setError('');
         try {
             await post('/api/admin/participants', { competitionId: competition.id, ...toPayload(form) });
             setForm({ ...emptyForm, groupId: form.groupId });
+            setPage(1);
             await refreshAll();
         } catch (err) {
             setError(errorMessage(err));
         } finally {
-            setBusy(false);
+            setBusy('');
         }
     };
 
@@ -114,7 +305,8 @@ export default function ParticipantsTab({
             city: participant.city || '',
             phone: participant.phone || '',
             groupId: participant.groupId || '',
-            batchNumber: participant.batchNumber?.toString() || '',
+            surahNumber: participant.surahNumber?.toString() || '',
+            surahName: participant.surahName || '',
             status: participant.status,
         });
     };
@@ -122,7 +314,7 @@ export default function ParticipantsTab({
     const saveEdit = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!editing) return;
-        setBusy(true);
+        setBusy('edit');
         setError('');
         try {
             await put('/api/admin/participants', { id: editing.id, ...toPayload(editForm) });
@@ -131,32 +323,65 @@ export default function ParticipantsTab({
         } catch (err) {
             setError(errorMessage(err));
         } finally {
-            setBusy(false);
+            setBusy('');
         }
     };
 
     const quickStatus = async (participant: any, nextStatus: string) => {
+        setBusy(`status-${participant.id}`);
         setError('');
         try {
             await put('/api/admin/participants', { id: participant.id, status: nextStatus });
             await refreshAll();
         } catch (err) {
             setError(errorMessage(err));
+        } finally {
+            setBusy('');
+        }
+    };
+
+    const toggleJudged = async (participant: any) => {
+        if (participant.judged) {
+            if (
+                !window.confirm(
+                    `Reopen ${participant.name}? Their previous scores are kept but excluded from the new attempt, and the batch assignment is cleared.`,
+                )
+            ) {
+                return;
+            }
+        } else if (
+            !window.confirm(
+                `Mark ${participant.name} as judged? Their current batch will be closed and they will leave the selection list.`,
+            )
+        ) {
+            return;
+        }
+
+        setBusy(`judged-${participant.id}`);
+        setError('');
+        try {
+            await put('/api/admin/participants', { id: participant.id, isJudged: !participant.judged });
+            await refreshAll();
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setBusy('');
         }
     };
 
     const remove = async (participant: any) => {
         if (!window.confirm(`Delete ${participant.name} and all judge scores?`)) return;
+        setBusy(`delete-${participant.id}`);
         setError('');
         try {
             await del(`/api/admin/participants?id=${participant.id}`);
             await refreshAll();
         } catch (err) {
             setError(errorMessage(err));
+        } finally {
+            setBusy('');
         }
     };
-
-    const pendingCount = participants.filter((participant) => participant.status === 'PENDING').length;
 
     return (
         <div className="space-y-6 animate-slide-up">
@@ -166,9 +391,9 @@ export default function ParticipantsTab({
                         <h2 className="text-xl font-black text-white uppercase tracking-tight">Add participant</h2>
                         <p className="text-turquoise-500 text-xs mt-1">Admin-added participants are approved immediately.</p>
                     </div>
-                    {pendingCount > 0 && (
+                    {summary.pending > 0 && (
                         <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/25">
-                            {pendingCount} pending registration{pendingCount > 1 ? 's' : ''}
+                            {summary.pending} pending registration{summary.pending > 1 ? 's' : ''}
                         </span>
                     )}
                 </div>
@@ -187,10 +412,10 @@ export default function ParticipantsTab({
                     </div>
                     <div>
                         <label className="admin-label">Group</label>
-                        <select value={form.groupId} onChange={(event) => setForm({ ...form, groupId: event.target.value })} className="admin-input">
+                        <SearchableSelect value={form.groupId} onChange={(event) => setForm({ ...form, groupId: event.target.value })} className="admin-input">
                             <option value="">Unassigned</option>
                             {groups.map((group: any) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                        </select>
+                        </SearchableSelect>
                     </div>
                     <div>
                         <label className="admin-label">Country</label>
@@ -205,40 +430,85 @@ export default function ParticipantsTab({
                         <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="admin-input" />
                     </div>
                     <div>
-                        <label className="admin-label">Batch</label>
-                        <input type="number" min={1} value={form.batchNumber} onChange={(event) => setForm({ ...form, batchNumber: event.target.value })} className="admin-input" />
+                        <label className="admin-label">Level</label>
+                        <SearchableSelect
+                            value={form.surahNumber}
+                            aria-label="Level"
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                setForm({ ...form, surahNumber: value, surahName: surahNameFor(value) });
+                            }}
+                            className="admin-input"
+                        >
+                            <option value="">{surahLoading ? 'Loading surahs…' : 'No level'}</option>
+                            {surahs.map((surah, index) => (
+                                <option key={index} value={index + 1}>
+                                    {index + 1}. {surah.surahName}
+                                    {surah.surahNameArabic ? ` — ${surah.surahNameArabic}` : ''}
+                                </option>
+                            ))}
+                        </SearchableSelect>
                     </div>
                     <div>
                         <label className="admin-label">Status</label>
-                        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="admin-input">
+                        <SearchableSelect value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="admin-input">
                             <option value="APPROVED">Approved</option>
                             <option value="PENDING">Pending</option>
                             <option value="REJECTED">Rejected</option>
-                        </select>
+                        </SearchableSelect>
                     </div>
                 </div>
-                <button type="submit" disabled={busy} className="btn-gold mt-5 px-5 py-2.5 text-sm flex items-center gap-2">
-                    {busy ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />} Add participant
+                <button type="submit" disabled={busy !== ''} className="btn-gold mt-5 px-5 py-2.5 text-sm flex items-center gap-2">
+                    {busy === 'create' ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />} Add participant
                 </button>
             </form>
 
             {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}
 
-            <div className="glass-card p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-                <div className="flex gap-3">
-                    <select value={groupId} onChange={(event) => setGroupId(event.target.value)} className="admin-input w-56">
-                        <option value="">All groups</option>
-                        {groups.map((group: any) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                    </select>
-                    <select value={status} onChange={(event) => setStatus(event.target.value)} className="admin-input w-44">
-                        <option value="">All statuses</option>
-                        <option value="PENDING">Pending</option>
-                        <option value="APPROVED">Approved</option>
-                        <option value="REJECTED">Rejected</option>
-                    </select>
-                </div>
-                <p className="text-xs text-turquoise-500 font-bold uppercase tracking-widest">{participants.length} participant{participants.length === 1 ? '' : 's'}</p>
-            </div>
+            <ListToolbar
+                search={search}
+                onSearchChange={setSearch}
+                placeholder="Search by name, identifier or code…"
+                count={total}
+                countLabel="participant"
+            >
+                <SearchableSelect value={groupId} onChange={(event) => setGroupId(event.target.value)} className="admin-input w-48">
+                    <option value="">All groups</option>
+                    {groups.map((group: any) => <option key={group.id} value={group.id}>{group.name}</option>)}
+                </SearchableSelect>
+                <SearchableSelect value={status} onChange={(event) => setStatus(event.target.value)} className="admin-input w-40">
+                    <option value="">All statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </SearchableSelect>
+                <SearchableSelect value={judged} onChange={(event) => setJudged(event.target.value)} className="admin-input w-40">
+                    <option value="">Judged or not</option>
+                    <option value="true">Judged</option>
+                    <option value="false">Not judged</option>
+                </SearchableSelect>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-600">
+                    {summary.judged} judged · {summary.approved} approved
+                </span>
+                <button
+                    type="button"
+                    onClick={exportExcel}
+                    disabled={exporting !== ''}
+                    title="Export the filtered participants to Excel"
+                    className="flex items-center gap-1.5 rounded-lg border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10 disabled:opacity-40"
+                >
+                    {exporting === 'excel' ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />} Excel
+                </button>
+                <button
+                    type="button"
+                    onClick={exportPdf}
+                    disabled={exporting !== ''}
+                    title="Export the filtered participants to PDF"
+                    className="flex items-center gap-1.5 rounded-lg border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10 disabled:opacity-40"
+                >
+                    {exporting === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} PDF
+                </button>
+            </ListToolbar>
 
             {loading ? (
                 <div className="glass-card p-12 flex justify-center"><Loader2 className="animate-spin text-gold-500" size={28} /></div>
@@ -260,10 +530,18 @@ export default function ParticipantsTab({
                                                   ? 'bg-gold-500/10 text-gold-300'
                                                   : 'bg-red-500/10 text-red-300'
                                         }`}>{participant.status}</span>
+                                        {participant.judged && (
+                                            <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-300">
+                                                Judged
+                                            </span>
+                                        )}
                                         {participant.source === 'PUBLIC_FORM' && <span className="text-[9px] text-turquoise-500 uppercase tracking-widest">Public form</span>}
                                     </div>
                                     <p className="text-xs text-turquoise-400/70 mt-1">
                                         {participant.group?.name || 'Unassigned'} · Code {participant.registrationCode}
+                                        {participant.surahName || participant.surahNumber
+                                            ? ` · Level ${participant.surahName || `#${participant.surahNumber}`}`
+                                            : ''}
                                         {participant.age ? ` · ${participant.age} yrs` : ''}
                                         {participant.city || participant.country ? ` · ${[participant.city, participant.country].filter(Boolean).join(', ')}` : ''}
                                         {participant.phone ? ` · ${participant.phone}` : ''}
@@ -289,20 +567,35 @@ export default function ParticipantsTab({
                                     <div className="flex items-center gap-1">
                                         {participant.status === 'PENDING' && (
                                             <>
-                                                <button onClick={() => quickStatus(participant, 'APPROVED')} title="Approve" className="p-2 text-emerald-300 hover:text-emerald-200"><UserCheck size={17} /></button>
-                                                <button onClick={() => quickStatus(participant, 'REJECTED')} title="Reject" className="p-2 text-red-300 hover:text-red-200"><UserX size={17} /></button>
+                                                <button onClick={() => quickStatus(participant, 'APPROVED')} disabled={busy !== ''} title="Approve" className="p-2 text-emerald-300 hover:text-emerald-200 disabled:opacity-40"><UserCheck size={17} /></button>
+                                                <button onClick={() => quickStatus(participant, 'REJECTED')} disabled={busy !== ''} title="Reject" className="p-2 text-red-300 hover:text-red-200 disabled:opacity-40"><UserX size={17} /></button>
                                             </>
                                         )}
                                         {participant.status === 'REJECTED' && (
-                                            <button onClick={() => quickStatus(participant, 'APPROVED')} title="Approve" className="p-2 text-emerald-300 hover:text-emerald-200"><Check size={17} /></button>
+                                            <button onClick={() => quickStatus(participant, 'APPROVED')} disabled={busy !== ''} title="Approve" className="p-2 text-emerald-300 hover:text-emerald-200 disabled:opacity-40"><Check size={17} /></button>
                                         )}
+                                        <button
+                                            onClick={() => toggleJudged(participant)}
+                                            disabled={busy !== ''}
+                                            title={participant.judged ? 'Reopen (mark not judged)' : 'Mark as judged'}
+                                            className={`p-2 disabled:opacity-40 ${participant.judged ? 'text-gold-300 hover:text-gold-200' : 'text-emerald-300 hover:text-emerald-200'}`}
+                                        >
+                                            {busy === `judged-${participant.id}` ? (
+                                                <Loader2 size={17} className="animate-spin" />
+                                            ) : participant.judged ? (
+                                                <RotateCcw size={17} />
+                                            ) : (
+                                                <CheckCircle2 size={17} />
+                                            )}
+                                        </button>
                                         <button onClick={() => startEdit(participant)} title="Edit" className="p-2 text-turquoise-400 hover:text-white"><Edit3 size={17} /></button>
-                                        <button onClick={() => remove(participant)} title="Delete" className="p-2 text-red-400/70 hover:text-red-300"><Trash2 size={17} /></button>
+                                        <button onClick={() => remove(participant)} disabled={busy !== ''} title="Delete" className="p-2 text-red-400/70 hover:text-red-300 disabled:opacity-40"><Trash2 size={17} /></button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     ))}
+                    <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
                 </div>
             )}
 
@@ -340,26 +633,44 @@ export default function ParticipantsTab({
                             </div>
                             <div>
                                 <label className="admin-label">Group</label>
-                                <select value={editForm.groupId} onChange={(event) => setEditForm({ ...editForm, groupId: event.target.value })} className="admin-input">
+                                <SearchableSelect value={editForm.groupId} onChange={(event) => setEditForm({ ...editForm, groupId: event.target.value })} className="admin-input">
                                     <option value="">Unassigned</option>
                                     {groups.map((group: any) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                                </select>
+                                </SearchableSelect>
                             </div>
                             <div>
-                                <label className="admin-label">Batch</label>
-                                <input type="number" min={1} value={editForm.batchNumber} onChange={(event) => setEditForm({ ...editForm, batchNumber: event.target.value })} className="admin-input" />
+                                <label className="admin-label">Level</label>
+                                <SearchableSelect
+                                    value={editForm.surahNumber}
+                                    aria-label="Level"
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        setEditForm({ ...editForm, surahNumber: value, surahName: surahNameFor(value) });
+                                    }}
+                                    className="admin-input"
+                                >
+                                    <option value="">{surahLoading ? 'Loading surahs…' : 'No level'}</option>
+                                    {surahs.map((surah, index) => (
+                                        <option key={index} value={index + 1}>
+                                            {index + 1}. {surah.surahName}
+                                            {surah.surahNameArabic ? ` — ${surah.surahNameArabic}` : ''}
+                                        </option>
+                                    ))}
+                                </SearchableSelect>
                             </div>
                             <div>
                                 <label className="admin-label">Status</label>
-                                <select value={editForm.status} onChange={(event) => setEditForm({ ...editForm, status: event.target.value })} className="admin-input">
+                                <SearchableSelect value={editForm.status} onChange={(event) => setEditForm({ ...editForm, status: event.target.value })} className="admin-input">
                                     <option value="APPROVED">Approved</option>
                                     <option value="PENDING">Pending</option>
                                     <option value="REJECTED">Rejected</option>
-                                </select>
+                                </SearchableSelect>
                             </div>
                         </div>
                         <div className="flex gap-3 mt-6">
-                            <button type="submit" disabled={busy} className="btn-gold flex-1 py-2.5 text-sm flex items-center justify-center gap-2"><Save size={16} /> Save participant</button>
+                            <button type="submit" disabled={busy !== ''} className="btn-gold flex-1 py-2.5 text-sm flex items-center justify-center gap-2">
+                                {busy === 'edit' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save participant
+                            </button>
                             <button type="button" onClick={() => setEditing(null)} className="btn-turquoise flex-1 py-2.5 text-sm">Cancel</button>
                         </div>
                     </form>

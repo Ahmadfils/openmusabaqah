@@ -17,6 +17,8 @@ import {
     updateParticipant,
     type ParticipantInput,
 } from '@/lib/participants';
+import { markParticipantJudged, reopenParticipant } from '@/lib/live';
+import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
 
@@ -45,15 +47,33 @@ export async function GET(request: Request) {
         if (!competitionId) throw new HttpError(400, 'competitionId is required');
         await requireCompetitionManager(competitionId);
 
-        const [participants, judgeCount] = await Promise.all([
+        const { page, pageSize, skip, take } = parsePagination(searchParams);
+        const search = parseSearch(searchParams);
+        const judged = parseBooleanFilter(searchParams, 'judged');
+        const parsedStatus =
+            status && STATUSES.includes(status as (typeof STATUSES)[number])
+                ? (status as (typeof STATUSES)[number])
+                : null;
+
+        const where = {
+            competitionId,
+            ...(groupId ? { groupId } : {}),
+            ...(parsedStatus ? { status: parsedStatus } : {}),
+            ...(judged !== null ? { isJudged: judged } : {}),
+            ...(search
+                ? {
+                      OR: [
+                          { name: { contains: search, mode: 'insensitive' as const } },
+                          { identifier: { contains: search, mode: 'insensitive' as const } },
+                          { registrationCode: { contains: search, mode: 'insensitive' as const } },
+                      ],
+                  }
+                : {}),
+        };
+
+        const [participants, total, byStatus, judgedCount, judgeCount] = await Promise.all([
             prisma.participant.findMany({
-                where: {
-                    competitionId,
-                    ...(groupId ? { groupId } : {}),
-                    ...(status && STATUSES.includes(status as (typeof STATUSES)[number])
-                        ? { status: status as (typeof STATUSES)[number] }
-                        : {}),
-                },
+                where,
                 include: {
                     group: { select: { id: true, name: true } },
                     judgeScores: {
@@ -61,21 +81,44 @@ export async function GET(request: Request) {
                             id: true,
                             judgeId: true,
                             points: true,
-                            notes: true,
-                            criteria: true,
                             batchNumber: true,
                             submittedAt: true,
-                            judge: { select: { displayName: true, username: true } },
+                            updatedAt: true,
+                            judge: { select: { role: true, displayName: true, username: true } },
                         },
                         orderBy: { submittedAt: 'asc' },
                     },
                 },
-                orderBy: [{ name: 'asc' }],
+                orderBy: { name: 'asc' },
+                skip,
+                take,
             }),
+            prisma.participant.count({ where }),
+            prisma.participant.groupBy({
+                by: ['status'],
+                where: { competitionId },
+                _count: { _all: true },
+            }),
+            prisma.participant.count({ where: { competitionId, isJudged: true } }),
             activeJudgeCount(competitionId),
         ]);
 
-        return NextResponse.json(participants.map((participant) => summarizeParticipant(participant, judgeCount)));
+        const summary = { pending: 0, approved: 0, rejected: 0, judged: judgedCount };
+        for (const row of byStatus) {
+            if (row.status === 'PENDING') summary.pending = row._count._all;
+            if (row.status === 'APPROVED') summary.approved = row._count._all;
+            if (row.status === 'REJECTED') summary.rejected = row._count._all;
+        }
+
+        return NextResponse.json({
+            ...paged(
+                participants.map((participant) => summarizeParticipant(participant, judgeCount)),
+                total,
+                page,
+                pageSize,
+            ),
+            summary,
+        });
     });
 }
 
@@ -94,6 +137,8 @@ export async function POST(request: Request) {
             phone: optionalString(body.phone, 'phone', { max: 40 }),
             groupId: optionalString(body.groupId, 'groupId'),
             batchNumber: optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 }),
+            surahNumber: optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 }),
+            surahName: optionalString(body.surahName, 'surahName', { max: 80 }),
             desiredGroupIds: parseDesiredGroups(body.desiredGroupIds),
             status: parseStatus(body.status) ?? 'APPROVED',
         });
@@ -124,10 +169,32 @@ export async function PUT(request: Request) {
         if (body.batchNumber !== undefined) {
             input.batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 });
         }
+        if (body.surahNumber !== undefined) {
+            input.surahNumber = optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 });
+        }
+        if (body.surahName !== undefined) input.surahName = optionalString(body.surahName, 'surahName', { max: 80 });
         if (body.desiredGroupIds !== undefined) input.desiredGroupIds = parseDesiredGroups(body.desiredGroupIds);
         if (body.status !== undefined) input.status = parseStatus(body.status);
 
-        const participant = await updateParticipant(id, input);
+        if (body.isJudged !== undefined && typeof body.isJudged !== 'boolean') {
+            throw new HttpError(400, 'isJudged must be a boolean');
+        }
+
+        let participant = Object.keys(input).length ? await updateParticipant(id, input) : null;
+
+        if (body.isJudged === true) {
+            await markParticipantJudged(id);
+        } else if (body.isJudged === false) {
+            participant = await reopenParticipant(id);
+        }
+
+        if (!participant) {
+            participant = await prisma.participant.findUnique({
+                where: { id },
+                include: { group: { select: { id: true, name: true } } },
+            });
+        }
+
         return NextResponse.json(participant);
     });
 }

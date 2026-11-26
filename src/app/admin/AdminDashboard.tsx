@@ -1,5 +1,6 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,6 +10,7 @@ import {
     ChevronDown,
     Copy,
     ExternalLink,
+    Gavel,
     Layers,
     Loader2,
     LogOut,
@@ -194,6 +196,12 @@ export default function AdminDashboard({
                                 >
                                     <ExternalLink size={12} /> Stage
                                 </Link>
+                                <Link
+                                    href="/judge"
+                                    className="text-[10px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-turquoise-300 hover:text-white transition-colors flex items-center gap-1.5"
+                                >
+                                    <Gavel size={12} /> Judge console
+                                </Link>
                             </>
                         )}
                         <button
@@ -221,7 +229,7 @@ export default function AdminDashboard({
                     <div className="flex items-center gap-3 flex-1">
                         <span className="text-[10px] text-turquoise-500 font-bold uppercase tracking-widest">Competition</span>
                         <div className="relative flex-1 max-w-xl">
-                            <select
+                            <SearchableSelect
                                 value={selectedId}
                                 onChange={(event) => setSelectedId(event.target.value)}
                                 className="admin-input w-full"
@@ -232,7 +240,7 @@ export default function AdminDashboard({
                                         {competition.name} ({competition.status})
                                     </option>
                                 ))}
-                            </select>
+                            </SearchableSelect>
                             <ChevronDown size={14} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gold-500" />
                         </div>
                     </div>
@@ -303,7 +311,7 @@ export default function AdminDashboard({
                         {tab === 'questions' && <QuestionsTab competition={detail} />}
                         {tab === 'participants' && <ParticipantsTab competition={detail} onChanged={refreshDetail} />}
                         {tab === 'judges' && <JudgesTab competition={detail} onChanged={refreshDetail} />}
-                        {tab === 'live' && <LiveTab competition={detail} />}
+                        {tab === 'live' && <LiveTab competition={detail} onChanged={refreshDetail} />}
                     </>
                 )}
             </div>

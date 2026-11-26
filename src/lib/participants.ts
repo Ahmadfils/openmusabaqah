@@ -3,7 +3,7 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { HttpError } from '@/lib/http';
 import { uniqueRegistrationCode } from '@/lib/identifiers';
-import { averagePoints, participantProgress } from '@/lib/scoring';
+import { summarizeScores } from '@/lib/scoring';
 
 export type ParticipantInput = {
     name: string;
@@ -14,6 +14,8 @@ export type ParticipantInput = {
     phone?: string | null;
     groupId?: string | null;
     batchNumber?: number | null;
+    surahNumber?: number | null;
+    surahName?: string | null;
     desiredGroupIds?: string[];
     status?: 'PENDING' | 'APPROVED' | 'REJECTED';
     source?: 'ADMIN' | 'PUBLIC_FORM';
@@ -57,6 +59,8 @@ export async function createParticipant(competitionId: string, input: Participan
                 phone: input.phone ?? null,
                 groupId: input.groupId ?? null,
                 batchNumber: input.batchNumber ?? null,
+                surahNumber: input.surahNumber ?? null,
+                surahName: input.surahName ?? null,
                 desiredGroupIds: input.desiredGroupIds ?? [],
                 status: input.status ?? 'APPROVED',
                 source: input.source ?? 'ADMIN',
@@ -93,6 +97,11 @@ export async function updateParticipant(
     if (input.phone !== undefined) data.phone = input.phone;
     if (input.groupId !== undefined) data.groupId = input.groupId;
     if (input.batchNumber !== undefined) data.batchNumber = input.batchNumber;
+    if (input.surahNumber !== undefined) {
+        data.surahNumber = input.surahNumber;
+        if (input.surahNumber === null && input.surahName === undefined) data.surahName = null;
+    }
+    if (input.surahName !== undefined) data.surahName = input.surahName;
     if (input.desiredGroupIds !== undefined) data.desiredGroupIds = input.desiredGroupIds;
     if (input.status !== undefined) data.status = input.status;
 
@@ -141,14 +150,24 @@ export async function activeJudgeCount(competitionId: string): Promise<number> {
 
 export function summarizeParticipant<
     T extends {
-        judgeScores?: { points: number; judgeId: string; submittedAt: Date }[];
+        isJudged: boolean;
+        reopenedAt: Date | null;
+        judgeScores?: { points: number; updatedAt: Date; judge?: { role: string } | null }[];
     },
 >(participant: T, judgeCount: number) {
-    const scores = participant.judgeScores ?? [];
-    const progress = participantProgress(scores.length, judgeCount);
+    const summary = summarizeScores(participant.judgeScores ?? [], {
+        reopenedAt: participant.reopenedAt,
+        judgeCount,
+        judged: participant.isJudged,
+    });
+
     return {
         ...participant,
-        ...progress,
-        average: progress.complete ? averagePoints(scores.map((score) => score.points)) : null,
+        judgeScores: summary.currentScores,
+        submittedCount: summary.submittedCount,
+        judgeCount: summary.judgeCount,
+        complete: summary.complete,
+        judged: summary.judged,
+        average: summary.average,
     };
 }

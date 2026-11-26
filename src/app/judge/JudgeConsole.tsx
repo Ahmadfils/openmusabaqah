@@ -1,34 +1,61 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
+    ArrowLeft,
     BookOpen,
     ChevronRight,
+    Layers,
     Loader2,
     LogOut,
-    Plus,
-    Save,
+    Search,
     Trash2,
     Trophy,
     UserPlus,
     Users,
     X,
+    XCircle,
 } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
+import { usePolling } from '@/hooks/usePolling';
+import { useSurahs } from '@/hooks/useSurahs';
+import PassageViewer, { type PassageQuestion } from '@/components/PassageViewer';
+import ScoreControl, { type ScoreCriterion } from './ScoreControl';
 
-type Criterion = { key: string; label: string; max: number; weight: number };
+type Criterion = ScoreCriterion;
+
+const EMPTY_LIST: any[] = [];
+const EMPTY_VALUES: Record<string, string> = {};
 
 const statusLabel: Record<string, string> = {
     inactive: 'Inactive',
-    waiting_batch: 'Waiting for batch selection',
-    batch_selected: 'Batch selected',
-    judging: 'Judging in progress',
+    waiting_batch: 'Waiting for batch',
+    batch_selected: 'Judging',
+    judging: 'Judging',
     completed: 'Turn completed',
 };
 
-export default function JudgeConsole({ user }: { user: { username: string; displayName: string | null } }) {
+const statusTone: Record<string, string> = {
+    inactive: 'border-white/10 bg-white/5 text-turquoise-400',
+    waiting_batch: 'border-gold-500/30 bg-gold-500/10 text-gold-300',
+    batch_selected: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+    judging: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+    completed: 'border-turquoise-500/30 bg-turquoise-500/10 text-turquoise-300',
+};
+
+export default function JudgeConsole({
+    user,
+}: {
+    user: {
+        username: string;
+        displayName: string | null;
+        role: 'JUDGE' | 'ADMIN' | 'SUPERADMIN';
+        homeHref: string | null;
+    };
+}) {
     const router = useRouter();
     const [competitions, setCompetitions] = useState<any[]>([]);
     const [competitionId, setCompetitionId] = useState('');
@@ -41,15 +68,23 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
     const [busy, setBusy] = useState('');
 
     const [nextParticipantId, setNextParticipantId] = useState('');
-    const [liveBatch, setLiveBatch] = useState('');
 
     const [scoringParticipant, setScoringParticipant] = useState<any>(null);
     const [scoreBatch, setScoreBatch] = useState('');
     const [values, setValues] = useState<Record<string, string>>({});
     const [notes, setNotes] = useState('');
+    const [previewBatch, setPreviewBatch] = useState<{ groupId: string; batchNumber: number } | null>(null);
 
     const [showAdd, setShowAdd] = useState(false);
-    const [addForm, setAddForm] = useState({ name: '', identifier: '', groupId: '', batchNumber: '' });
+    const [addForm, setAddForm] = useState({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
+    const [participantSearch, setParticipantSearch] = useState('');
+    const [judgedFilter, setJudgedFilter] = useState<'all' | 'no' | 'yes'>('all');
+    const { surahs, loading: surahLoading } = useSurahs();
+
+    const surahNameFor = (value: string) => {
+        const index = Number(value);
+        return Number.isInteger(index) && index >= 1 ? surahs[index - 1]?.surahName || '' : '';
+    };
 
     useEffect(() => {
         (async () => {
@@ -92,41 +127,84 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
 
     useEffect(() => {
         if (!competitionId) return;
-        loadWorkspace();
-        const interval = setInterval(() => loadWorkspace(true), 4000);
-        return () => clearInterval(interval);
+        void loadWorkspace();
     }, [competitionId, groupId, loadWorkspace]);
 
+    usePolling(() => loadWorkspace(true), 3000, {
+        enabled: Boolean(competitionId),
+        immediate: false,
+    });
+
     const competition = workspace?.competition;
-    const participants: any[] = workspace?.participants || [];
-    const batches: any[] = workspace?.batches || [];
+    const participants: any[] = workspace?.participants ?? EMPTY_LIST;
+    const batches: any[] = workspace?.batches ?? EMPTY_LIST;
     const liveState = workspace?.liveState;
+    const liveStatus: string = liveState?.status || 'inactive';
+    const liveBatchNumber: number | null = liveState?.currentBatchNumber ?? null;
     const activeParticipant = participants.find((participant) => participant.id === liveState?.currentParticipantId) || null;
 
     const criteria: Criterion[] = competition?.scoringCriteria || [];
     const pointsMode: 'FIXED' | 'PERCENT' = competition?.pointsMode || 'FIXED';
     const maxPoints = pointsMode === 'PERCENT' ? 100 : criteria.reduce((sum, criterion) => sum + criterion.max, 0);
 
+    const selectableParticipants = useMemo(
+        () => participants.filter((participant) => participant.status === 'APPROVED' && !participant.judged),
+        [participants],
+    );
+
+    const visibleParticipants = useMemo(() => {
+        const query = participantSearch.trim().toLowerCase();
+        return participants.filter((participant) => {
+            if (judgedFilter === 'no' && participant.judged) return false;
+            if (judgedFilter === 'yes' && !participant.judged) return false;
+            if (!query) return true;
+            return [participant.name, participant.identifier, participant.registrationCode]
+                .filter(Boolean)
+                .some((value: string) => value.toLowerCase().includes(query));
+        });
+    }, [participants, participantSearch, judgedFilter]);
+
     const batchesFor = (participant: any) =>
         batches.filter((batch) => (participant?.groupId ? batch.groupId === participant.groupId : true));
 
-    const activeBatches = useMemo(
-        () => (activeParticipant ? batchesFor(activeParticipant) : []),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [batches, activeParticipant],
-    );
+    const displayTarget = scoringParticipant ?? activeParticipant;
+    const groupBatches = useMemo(() => {
+        if (!displayTarget) return batches;
+        return batches.filter((batch) => (displayTarget.groupId ? batch.groupId === displayTarget.groupId : true));
+    }, [batches, displayTarget]);
 
-    useEffect(() => {
-        if (!scoringParticipant) return;
-        const fresh = participants.find((participant) => participant.id === scoringParticipant.id);
-        if (fresh && fresh !== scoringParticipant) setScoringParticipant(fresh);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [participants]);
+    const passageParticipant = scoringParticipant ?? activeParticipant;
+    const passageQuestions = useMemo<PassageQuestion[]>(() => {
+        if (passageParticipant) {
+            const groupId = passageParticipant.groupId;
+            return batches
+                .filter((batch) => (groupId ? batch.groupId === groupId : true))
+                .flatMap((batch) => batch.questions ?? []);
+        }
+        if (previewBatch) {
+            const batch = batches.find(
+                (item) => item.groupId === previewBatch.groupId && item.batchNumber === previewBatch.batchNumber,
+            );
+            return batch?.questions ?? [];
+        }
+        return [];
+    }, [batches, passageParticipant, previewBatch]);
 
-    const openScoring = (participant: any) => {
+    const passageBatch = passageParticipant
+        ? scoringParticipant?.id === passageParticipant.id && scoreBatch
+            ? Number(scoreBatch)
+            : passageParticipant.batchNumber ?? null
+        : previewBatch?.batchNumber ?? null;
+
+    const startScoring = (participant: any, batchNumber?: number | null) => {
         setNotice('');
+        setPreviewBatch(null);
+        const batch =
+            batchNumber ??
+            participant.batchNumber ??
+            (participant.id === liveState?.currentParticipantId ? liveState?.currentBatchNumber : null);
         setScoringParticipant(participant);
-        setScoreBatch(participant.batchNumber ? String(participant.batchNumber) : '');
+        setScoreBatch(batch ? String(batch) : '');
         const initial: Record<string, string> = {};
         for (const criterion of criteria) {
             const existing = participant.myScore?.criteria?.[criterion.key];
@@ -136,19 +214,78 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         setNotes(participant.myScore?.notes || '');
     };
 
-    const previewTotal = () => {
-        let total = 0;
-        const weightSum = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
-        for (const criterion of criteria) {
-            const value = Number(values[criterion.key] || 0);
-            if (!Number.isFinite(value)) continue;
-            if (pointsMode === 'PERCENT') {
-                total += value * (weightSum > 0 ? criterion.weight / weightSum : 1 / criteria.length);
-            } else {
-                total += value;
+    useEffect(() => {
+        if (!scoringParticipant) return;
+        const fresh = participants.find((participant) => participant.id === scoringParticipant.id);
+        if (fresh && fresh !== scoringParticipant) setScoringParticipant(fresh);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [participants]);
+
+    // Show the active participant in Score Control as soon as they are on stage.
+    useEffect(() => {
+        if (!activeParticipant) return;
+        if (scoringParticipant?.id === activeParticipant.id) return;
+        if (scoringParticipant && !scoringParticipant.judged) return;
+        startScoring(activeParticipant, activeParticipant.batchNumber ?? liveBatchNumber);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeParticipant?.id]);
+
+    // Follow the stage automatically once the participant picks a batch.
+    useEffect(() => {
+        if (!activeParticipant || liveStatus !== 'judging' || !liveBatchNumber) return;
+        if (scoringParticipant && scoringParticipant.id !== activeParticipant.id && !scoringParticipant.judged) return;
+        if (scoringParticipant?.id === activeParticipant.id && scoreBatch === String(liveBatchNumber)) return;
+        startScoring(activeParticipant, liveBatchNumber);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeParticipant?.id, liveStatus, liveBatchNumber, scoringParticipant?.id, scoringParticipant?.judged, scoreBatch]);
+
+    const chooseBatch = async (batch: any) => {
+        setError('');
+        setPreviewBatch(null);
+
+        if (activeParticipant && !activeParticipant.judged) {
+            startScoring(activeParticipant, batch.batchNumber);
+            if (liveStatus === 'waiting_batch') {
+                setBusy('batch');
+                setNotice('');
+                try {
+                    await post('/api/live', {
+                        competitionId,
+                        action: 'assign_batch',
+                        batchNumber: batch.batchNumber,
+                    });
+                    setNotice(`Batch #${batch.batchNumber} is now being judged.`);
+                    await loadWorkspace();
+                } catch (err) {
+                    setError(errorMessage(err));
+                } finally {
+                    setBusy('');
+                }
+            }
+            return;
+        }
+
+        if (scoringParticipant) {
+            setScoreBatch(String(batch.batchNumber));
+            return;
+        }
+
+        setPreviewBatch({ groupId: batch.groupId, batchNumber: batch.batchNumber });
+    };
+
+    const handleScoreBatchChange = (value: string) => {
+        if (!value) {
+            setScoreBatch('');
+            return;
+        }
+        if (displayTarget && activeParticipant && displayTarget.id === activeParticipant.id && liveStatus === 'waiting_batch') {
+            const batch = batchesFor(displayTarget).find((item) => String(item.batchNumber) === value);
+            if (batch && !batch.isUsed) {
+                void chooseBatch(batch);
+                return;
             }
         }
-        return Math.round(total * 100) / 100;
+        setScoreBatch(value);
     };
 
     const setActiveParticipant = async () => {
@@ -161,12 +298,16 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         try {
             await post('/api/live', {
                 competitionId,
+                action: 'activate',
                 currentParticipantId: nextParticipantId,
-                status: 'waiting_batch',
             });
             setNextParticipantId('');
-            setLiveBatch('');
-            setNotice('Active participant updated.');
+            setScoringParticipant(null);
+            setScoreBatch('');
+            setValues({});
+            setNotes('');
+            setPreviewBatch(null);
+            setNotice('Active participant updated. The internal stage now shows the batch numbers.');
             await loadWorkspace();
         } catch (err) {
             setError(errorMessage(err));
@@ -175,21 +316,24 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         }
     };
 
-    const assignBatch = async () => {
-        if (!liveBatch) {
-            setError('Choose a batch first.');
+    const closeStage = async () => {
+        if (!activeParticipant) {
+            setError('No participant is active on the stage.');
             return;
         }
-        setBusy('batch');
+        if (
+            !window.confirm(
+                `Close the stage and mark ${activeParticipant.name} as judged? Judges who have not submitted will be skipped.`,
+            )
+        ) {
+            return;
+        }
+        setBusy('close');
         setError('');
+        setNotice('');
         try {
-            await post('/api/live', {
-                competitionId,
-                currentBatchNumber: Number(liveBatch),
-                status: 'judging',
-            });
-            setLiveBatch('');
-            setNotice('Batch assigned to the active participant.');
+            await post('/api/live', { competitionId, action: 'close' });
+            setNotice(`${activeParticipant.name} is now judged.`);
             await loadWorkspace();
         } catch (err) {
             setError(errorMessage(err));
@@ -214,8 +358,7 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         }
     };
 
-    const submitScore = async (event: React.FormEvent) => {
-        event.preventDefault();
+    const submitScore = async () => {
         if (!scoringParticipant) return;
         setBusy('score');
         setError('');
@@ -242,6 +385,13 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         }
     };
 
+    const clearScore = () => {
+        const cleared: Record<string, string> = {};
+        for (const criterion of criteria) cleared[criterion.key] = '';
+        setValues(cleared);
+        setNotes('');
+    };
+
     const addParticipant = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!addForm.name.trim()) return;
@@ -253,9 +403,10 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
                 name: addForm.name,
                 identifier: addForm.identifier || undefined,
                 groupId: addForm.groupId || undefined,
-                batchNumber: addForm.batchNumber ? Number(addForm.batchNumber) : undefined,
+                surahNumber: addForm.surahNumber ? Number(addForm.surahNumber) : undefined,
+                surahName: addForm.surahNumber ? addForm.surahName || undefined : undefined,
             });
-            setAddForm({ name: '', identifier: '', groupId: '', batchNumber: '' });
+            setAddForm({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
             setShowAdd(false);
             setNotice('Participant added.');
             await loadWorkspace();
@@ -272,7 +423,12 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         setError('');
         try {
             await del(`/api/judge/participants?id=${participant.id}`);
-            if (scoringParticipant?.id === participant.id) setScoringParticipant(null);
+            if (scoringParticipant?.id === participant.id) {
+                setScoringParticipant(null);
+                setScoreBatch('');
+                setValues({});
+                setNotes('');
+            }
             setNotice(`${participant.name} deleted.`);
             await loadWorkspace();
         } catch (err) {
@@ -292,9 +448,11 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
         return <div className="flex min-h-screen items-center justify-center text-turquoise-400">Loading judge console...</div>;
     }
 
+    const judgeCount = workspace?.judgeCount ?? 0;
+
     return (
         <main className="min-h-screen p-4 md:p-8">
-            <div className="mx-auto max-w-7xl space-y-6">
+            <div className="mx-auto max-w-7xl space-y-5">
                 <header className="glass-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
                     <div className="flex flex-wrap items-center gap-4">
                         <Link href="/" className="gold-text flex items-center gap-2 font-bold">
@@ -303,13 +461,17 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
                         <div className="h-6 w-px bg-white/10" />
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Competition</span>
-                            <select
+                            <SearchableSelect
                                 value={competitionId}
                                 onChange={(event) => {
                                     setCompetitionId(event.target.value);
                                     setGroupId('');
                                     setWorkspace(null);
                                     setScoringParticipant(null);
+                                    setScoreBatch('');
+                                    setValues({});
+                                    setNotes('');
+                                    setPreviewBatch(null);
                                 }}
                                 className="cursor-pointer border-b border-gold-500/30 bg-transparent px-2 py-1 text-sm font-bold text-white focus:outline-none"
                             >
@@ -319,14 +481,21 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
                                         {item.name}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchableSelect>
                         </div>
                         {competition && (
                             <div className="flex items-center gap-2">
                                 <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Group</span>
-                                <select
+                                <SearchableSelect
                                     value={groupId}
-                                    onChange={(event) => setGroupId(event.target.value)}
+                                    onChange={(event) => {
+                                        setGroupId(event.target.value);
+                                        setScoringParticipant(null);
+                                        setScoreBatch('');
+                                        setValues({});
+                                        setNotes('');
+                                        setPreviewBatch(null);
+                                    }}
                                     className="cursor-pointer border-b border-turquoise-700/40 bg-transparent px-2 py-1 text-sm text-white focus:outline-none"
                                 >
                                     <option value="" className="bg-turquoise-950">
@@ -337,14 +506,25 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
                                             {group.name}
                                         </option>
                                     ))}
-                                </select>
+                                </SearchableSelect>
                             </div>
                         )}
                     </div>
                     <div className="flex items-center gap-4">
+                        {refreshing && <Loader2 size={14} className="animate-spin text-turquoise-500" />}
+                        {user.homeHref && (
+                            <Link
+                                href={user.homeHref}
+                                className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-turquoise-300 hover:bg-white/10 hover:text-white"
+                            >
+                                <ArrowLeft size={13} /> Dashboard
+                            </Link>
+                        )}
                         <div className="text-right">
                             <p className="text-xs font-bold text-white">{user.displayName || user.username}</p>
-                            <p className="text-[10px] uppercase tracking-widest text-turquoise-500">Judge</p>
+                            <p className="text-[10px] uppercase tracking-widest text-turquoise-500">
+                                {user.role === 'JUDGE' ? 'Judge' : user.role === 'ADMIN' ? 'Administrator' : 'Superadmin'}
+                            </p>
                         </div>
                         <button
                             onClick={logout}
@@ -365,327 +545,497 @@ export default function JudgeConsole({ user }: { user: { username: string; displ
                     </div>
                 ) : (
                     <>
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <div className="glass-card p-5">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Live status</p>
-                                <p className="mt-1 text-lg font-bold text-white">{statusLabel[liveState?.status || 'inactive']}</p>
-                                <p className="mt-1 text-xs text-turquoise-400">
-                                    {activeParticipant ? `Active: ${activeParticipant.name}` : 'No active participant'}
-                                </p>
-                            </div>
-                            <div className="glass-card p-5">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Judges scoring</p>
-                                <p className="mt-1 text-lg font-bold text-white">{workspace?.judgeCount ?? 0}</p>
-                                <p className="mt-1 text-xs text-turquoise-400">
-                                    {(workspace?.judges || []).map((judge: any) => judge.displayName || judge.username).join(', ') || '—'}
-                                </p>
-                            </div>
-                            <div className="glass-card p-5">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Scoring mode</p>
-                                <p className="mt-1 text-lg font-bold text-white">
-                                    {pointsMode === 'PERCENT' ? 'Percentage' : 'Fixed points'}
-                                </p>
-                                <p className="mt-1 text-xs text-turquoise-400">Maximum {maxPoints} pts</p>
-                            </div>
-                        </div>
-
-                        <div className="grid gap-6 xl:grid-cols-3">
-                            <div className="space-y-6 xl:col-span-2">
-                                <div className="glass-card p-6">
-                                    <div className="mb-4 flex items-center justify-between">
-                                        <h2 className="flex items-center gap-2 font-bold text-white">
-                                            <Users size={18} className="text-gold-400" /> Participants
+                        <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+                            <div className="space-y-5 lg:col-span-3">
+                                <div className="glass-card p-5">
+                                    <div className="mb-4 flex items-center justify-between gap-2">
+                                        <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                                            <ChevronRight size={16} className="text-gold-400" /> Turn Control
                                         </h2>
-                                        <button
-                                            onClick={() => setShowAdd((value) => !value)}
-                                            className="flex items-center gap-1 rounded-lg border border-gold-500/30 px-3 py-1.5 text-xs font-semibold text-gold-400 hover:bg-gold-500/10"
+                                        <span
+                                            className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${
+                                                statusTone[liveStatus] || statusTone.inactive
+                                            }`}
                                         >
-                                            {showAdd ? <X size={13} /> : <UserPlus size={13} />}
-                                            {showAdd ? 'Cancel' : 'Add participant'}
-                                        </button>
+                                            {statusLabel[liveStatus] || liveStatus}
+                                        </span>
                                     </div>
 
-                                    {showAdd && (
-                                        <form onSubmit={addParticipant} className="mb-5 grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2">
-                                            <input
-                                                required
-                                                placeholder="Full name"
-                                                value={addForm.name}
-                                                onChange={(event) => setAddForm({ ...addForm, name: event.target.value })}
-                                                className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                            />
-                                            <input
-                                                placeholder="Identifier (optional)"
-                                                value={addForm.identifier}
-                                                onChange={(event) => setAddForm({ ...addForm, identifier: event.target.value })}
-                                                className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                            />
-                                            <select
-                                                value={addForm.groupId}
-                                                onChange={(event) => setAddForm({ ...addForm, groupId: event.target.value, batchNumber: '' })}
-                                                className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                            >
-                                                <option value="">No group</option>
-                                                {competition?.groups?.map((group: any) => (
-                                                    <option key={group.id} value={group.id} className="bg-turquoise-950">
-                                                        {group.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <select
-                                                value={addForm.batchNumber}
-                                                onChange={(event) => setAddForm({ ...addForm, batchNumber: event.target.value })}
-                                                className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                            >
-                                                <option value="">No batch</option>
-                                                {batches
-                                                    .filter((batch) => !addForm.groupId || batch.groupId === addForm.groupId)
-                                                    .map((batch) => (
-                                                        <option key={`${batch.groupId}-${batch.batchNumber}`} value={batch.batchNumber} className="bg-turquoise-950">
-                                                            Batch #{batch.batchNumber} · {batch.groupName}
-                                                        </option>
-                                                    ))}
-                                            </select>
+                                    <label
+                                        htmlFor="next-participant"
+                                        className="mb-1 block text-[9px] font-bold uppercase tracking-widest text-turquoise-500"
+                                    >
+                                        Select participant
+                                    </label>
+                                    <SearchableSelect
+                                        id="next-participant"
+                                        value={nextParticipantId}
+                                        onChange={(event) => setNextParticipantId(event.target.value)}
+                                        className="mb-2 w-full rounded-xl border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    >
+                                        <option value="">-- Select participant --</option>
+                                        {selectableParticipants.map((participant) => (
+                                            <option key={participant.id} value={participant.id} className="bg-turquoise-950">
+                                                {participant.name}
+                                                {participant.group?.name ? ` · ${participant.group.name}` : ''}
+                                            </option>
+                                        ))}
+                                    </SearchableSelect>
+                                    <button
+                                        onClick={setActiveParticipant}
+                                        disabled={busy !== '' || !nextParticipantId}
+                                        className="btn-gold flex w-full items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
+                                    >
+                                        {busy === 'active' ? (
+                                            <Loader2 size={14} className="animate-spin" />
+                                        ) : (
+                                            <ChevronRight size={14} />
+                                        )}
+                                        Set active participant
+                                    </button>
+
+                                    <div className="mt-4 border-t border-white/10 pt-3">
+                                        <p className="text-[9px] font-bold uppercase tracking-widest text-turquoise-500">Judges scoring</p>
+                                        <p className="mt-1 text-xs text-turquoise-300">
+                                            {(workspace?.judges || [])
+                                                .map((judge: any) => judge.displayName || judge.username)
+                                                .join(', ') || '—'}
+                                        </p>
+                                    </div>
+
+                                    {user.role !== 'JUDGE' && (
+                                        <div className="mt-3 border-t border-white/10 pt-3">
                                             <button
-                                                type="submit"
-                                                disabled={busy !== ''}
-                                                className="btn-gold flex items-center justify-center gap-2 px-4 py-2 text-sm sm:col-span-2 disabled:opacity-50"
+                                                onClick={closeStage}
+                                                disabled={!activeParticipant || activeParticipant.judged || busy !== ''}
+                                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-gold-500/30 px-4 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10 disabled:opacity-40"
                                             >
-                                                {busy === 'add' && <Loader2 size={14} className="animate-spin" />} Add participant
+                                                {busy === 'close' ? (
+                                                    <Loader2 size={14} className="animate-spin" />
+                                                ) : (
+                                                    <XCircle size={14} />
+                                                )}
+                                                Close stage &amp; mark judged
                                             </button>
-                                        </form>
+                                            <p className="mt-2 text-[9px] text-turquoise-500">
+                                                Admin only. Judges who have not submitted are skipped.
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="glass-card p-5">
+                                    <div className="mb-3 flex items-center justify-between gap-2">
+                                        <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                                            <Layers size={16} className="text-gold-400" /> Batches
+                                        </h2>
+                                        <span className="text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
+                                            {displayTarget?.group?.name || 'All groups'}
+                                        </span>
+                                    </div>
+
+                                    {groupBatches.length === 0 ? (
+                                        <p className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-turquoise-500">
+                                            No batches are available for this group.
+                                        </p>
+                                    ) : (
+                                        <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+                                            {groupBatches.map((batch) => {
+                                                const isCurrent =
+                                                    liveState?.currentParticipantId === displayTarget?.id &&
+                                                    liveState?.currentBatchNumber === batch.batchNumber &&
+                                                    liveStatus !== 'inactive';
+                                                const isSelected = displayTarget
+                                                    ? scoreBatch === String(batch.batchNumber) &&
+                                                      (!displayTarget.groupId || displayTarget.groupId === batch.groupId)
+                                                    : previewBatch?.batchNumber === batch.batchNumber &&
+                                                      previewBatch?.groupId === batch.groupId;
+                                                const stageLocked = Boolean(
+                                                    displayTarget &&
+                                                        activeParticipant &&
+                                                        displayTarget.id === activeParticipant.id &&
+                                                        (liveStatus === 'judging' || activeParticipant.judged),
+                                                );
+                                                const disabled = batch.isUsed || (stageLocked && !isCurrent);
+                                                return (
+                                                    <button
+                                                        key={`${batch.groupId}-${batch.batchNumber}`}
+                                                        type="button"
+                                                        onClick={() => void chooseBatch(batch)}
+                                                        disabled={disabled || busy === 'batch'}
+                                                        className={`w-full rounded-xl border p-3 text-left transition ${
+                                                            disabled
+                                                                ? 'cursor-not-allowed border-turquoise-700/20 bg-white/[0.02] opacity-50'
+                                                                : isSelected
+                                                                  ? 'border-gold-500 bg-gold-500/10'
+                                                                  : isCurrent
+                                                                    ? 'border-emerald-500/60 bg-emerald-500/10'
+                                                                    : 'border-turquoise-700/20 bg-white/5 hover:bg-white/10'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="flex items-center gap-2 text-sm font-bold text-white">
+                                                                <Layers size={13} className="text-gold-400/60" /> Batch #{batch.batchNumber}
+                                                            </span>
+                                                            <span className="text-[9px] font-bold text-turquoise-500">
+                                                                {batch.questions.length}Q
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-1 text-[9px] font-bold uppercase tracking-widest">
+                                                            <span className={batch.isUsed ? 'text-turquoise-600' : 'text-turquoise-400'}>
+                                                                {batch.isUsed ? 'Used' : 'Available'}
+                                                            </span>
+                                                            {!displayTarget && <span className="text-turquoise-600">· {batch.groupName}</span>}
+                                                            {isCurrent && <span className="text-emerald-400">· Participant&apos;s choice</span>}
+                                                            {isSelected && <span className="text-gold-400">· Selected</span>}
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
                                     )}
 
-                                    <div className="max-h-[560px] space-y-2 overflow-y-auto pr-1">
-                                        {participants.length === 0 && (
-                                            <p className="rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-turquoise-500">
-                                                No participants in this view yet.
-                                            </p>
-                                        )}
-                                        {participants.map((participant) => (
-                                            <div
-                                                key={participant.id}
-                                                className={`rounded-xl border px-4 py-3 ${
-                                                    participant.id === liveState?.currentParticipantId
-                                                        ? 'border-emerald-500/40 bg-emerald-500/10'
-                                                        : 'border-white/10 bg-white/5'
-                                                }`}
-                                            >
-                                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                                    <div>
-                                                        <p className="font-semibold text-white">
-                                                            {participant.name}
-                                                            {participant.identifier && (
-                                                                <span className="ml-2 text-xs text-turquoise-500">({participant.identifier})</span>
-                                                            )}
-                                                        </p>
-                                                        <p className="mt-0.5 text-[11px] text-turquoise-500">
-                                                            {participant.group?.name || 'No group'} · {participant.status}
-                                                            {participant.id === liveState?.currentParticipantId ? ' · LIVE' : ''}
-                                                        </p>
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-turquoise-300">
-                                                            {participant.submittedCount}/{workspace?.judgeCount ?? 0} judges
-                                                        </span>
-                                                        {participant.myScore && (
-                                                            <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-1 text-[10px] font-bold text-gold-300">
-                                                                My score: {participant.myScore.points}
-                                                            </span>
-                                                        )}
-                                                        <select
-                                                            value={participant.batchNumber ?? ''}
-                                                            onChange={(event) => updateParticipantBatch(participant, event.target.value)}
-                                                            disabled={busy !== ''}
-                                                            className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-2 py-1 text-[11px] text-white focus:outline-none disabled:opacity-40"
-                                                            title="Assign batch"
-                                                        >
-                                                            <option value="">No batch</option>
-                                                            {batchesFor(participant).map((batch) => (
-                                                                <option key={`${batch.groupId}-${batch.batchNumber}`} value={batch.batchNumber} className="bg-turquoise-950">
-                                                                    #{batch.batchNumber}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <button
-                                                            onClick={() => openScoring(participant)}
-                                                            className="rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
-                                                        >
-                                                            Score
-                                                        </button>
-                                                        <button
-                                                            onClick={() => removeParticipant(participant)}
-                                                            disabled={busy !== ''}
-                                                            className="rounded-lg border border-red-500/30 p-1.5 text-red-300 hover:bg-red-500/10 disabled:opacity-40"
-                                                            title="Delete participant"
-                                                        >
-                                                            {busy === `delete-${participant.id}` ? (
-                                                                <Loader2 size={13} className="animate-spin" />
-                                                            ) : (
-                                                                <Trash2 size={13} />
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                {participant.complete && (
-                                                    <p className="mt-2 text-[11px] text-emerald-400">
-                                                        All judges submitted{participant.average !== null ? ` · average ${participant.average}` : ''}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
+                                    <p className="mt-3 text-[10px] leading-relaxed text-turquoise-500">
+                                        {displayTarget
+                                            ? liveStatus === 'waiting_batch'
+                                                ? 'Tap the batch the participant announces to start judging.'
+                                                : 'Tap a batch to show its passage and score sheet.'
+                                            : 'Tap a batch to preview its passage, then set an active participant to score.'}
+                                    </p>
                                 </div>
                             </div>
 
-                            <div className="space-y-6">
-                                <div className="glass-card p-6">
-                                    <h2 className="mb-4 flex items-center gap-2 font-bold text-white">
-                                        <ChevronRight size={18} className="text-gold-400" /> Turn control
+                            <div className="lg:col-span-5 xl:col-span-6">
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                    <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                                        <BookOpen size={16} className="text-gold-400" /> Current recitation
                                     </h2>
-                                    <div className="space-y-3">
-                                        <select
-                                            value={nextParticipantId}
-                                            onChange={(event) => setNextParticipantId(event.target.value)}
-                                            className="w-full rounded-xl border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                        >
-                                            <option value="">-- Select participant --</option>
-                                            {participants.map((participant) => (
-                                                <option key={participant.id} value={participant.id} className="bg-turquoise-950">
-                                                    {participant.name}
-                                                    {participant.group?.name ? ` · ${participant.group.name}` : ''}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <button
-                                            onClick={setActiveParticipant}
-                                            disabled={busy !== ''}
-                                            className="btn-gold w-full px-4 py-2 text-sm disabled:opacity-50"
-                                        >
-                                            {busy === 'active' && <Loader2 size={14} className="mr-2 inline animate-spin" />} Set active participant
-                                        </button>
-
-                                        <div className="border-t border-white/10 pt-3">
-                                            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Assign batch</p>
-                                            <select
-                                                value={liveBatch}
-                                                onChange={(event) => setLiveBatch(event.target.value)}
-                                                disabled={!activeParticipant}
-                                                className="mb-2 w-full rounded-xl border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-40"
-                                            >
-                                                <option value="">-- Select batch --</option>
-                                                {activeBatches.map((batch) => (
-                                                    <option key={`${batch.groupId}-${batch.batchNumber}`} value={batch.batchNumber} className="bg-turquoise-950">
-                                                        Batch #{batch.batchNumber} · {batch.groupName}
-                                                        {batch.isUsed ? ' (used)' : ''}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <button
-                                                onClick={assignBatch}
-                                                disabled={!activeParticipant || busy !== ''}
-                                                className="btn-turquoise w-full px-4 py-2 text-sm disabled:opacity-40"
-                                            >
-                                                {busy === 'batch' && <Loader2 size={14} className="mr-2 inline animate-spin" />} Assign batch
-                                            </button>
-                                        </div>
-                                    </div>
+                                    {passageParticipant ? (
+                                        <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
+                                            {passageParticipant.name} · {passageParticipant.group?.name || 'No group'} ·{' '}
+                                            {passageBatch ? `Batch #${passageBatch}` : 'Waiting for batch'}
+                                        </span>
+                                    ) : previewBatch ? (
+                                        <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
+                                            Batch #{previewBatch.batchNumber} preview
+                                        </span>
+                                    ) : null}
                                 </div>
 
-                                <div className="glass-card p-6">
-                                    <h2 className="mb-4 flex items-center gap-2 font-bold text-white">
-                                        <Trophy size={18} className="text-gold-400" /> Score participant
-                                    </h2>
-                                    {!scoringParticipant ? (
-                                        <p className="text-sm text-turquoise-500">Choose a participant from the list to enter your score.</p>
-                                    ) : (
-                                        <form onSubmit={submitScore} className="space-y-3">
-                                            <div>
-                                                <p className="font-semibold text-white">{scoringParticipant.name}</p>
-                                                <p className="text-[11px] text-turquoise-500">
-                                                    {scoringParticipant.group?.name || 'No group'} · submitted {scoringParticipant.submittedCount}/
-                                                    {workspace?.judgeCount ?? 0}
+                                {passageBatch !== null && passageQuestions.length > 0 ? (
+                                    <PassageViewer
+                                        questions={passageQuestions}
+                                        batchNumber={passageBatch}
+                                        className="min-h-[420px] lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
+                                    />
+                                ) : (
+                                    <div className="glass-card flex min-h-[420px] flex-col items-center justify-center border-2 border-dashed border-turquoise-500/20 p-8 text-center">
+                                        <BookOpen size={56} className="mb-4 text-turquoise-800" />
+                                        <h3 className="text-2xl font-black uppercase tracking-tight text-white">
+                                            {passageParticipant || activeParticipant ? 'Waiting for batch' : 'Session inactive'}
+                                        </h3>
+                                        <p className="mt-2 max-w-sm text-xs leading-relaxed text-turquoise-500">
+                                            {passageParticipant
+                                                ? 'Choose a batch in Score Control or tap one in Batches to display its passage.'
+                                                : activeParticipant
+                                                  ? `${activeParticipant.name} is waiting to pick a batch on the stage.`
+                                                  : 'Set an active participant, then tap a batch to display its passage.'}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="lg:col-span-4 xl:col-span-3">
+                                <div className="glass-card p-5 lg:sticky lg:top-6">
+                                    <div className="mb-3 flex items-start justify-between gap-2">
+                                        <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                                            <Trophy size={16} className="text-gold-400" /> Score Control
+                                        </h2>
+                                        <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-400">
+                                            {pointsMode === 'PERCENT' ? 'Percent' : 'Fixed'} · {maxPoints}
+                                        </span>
+                                    </div>
+
+                                    {displayTarget ? (
+                                        <>
+                                            <div className="mb-3 rounded-xl border border-gold-500/20 bg-gold-500/5 p-3">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <p className="text-sm font-bold text-white">{displayTarget.name}</p>
+                                                    {liveStatus === 'judging' && displayTarget.id === activeParticipant?.id && (
+                                                        <span className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-widest text-emerald-300">
+                                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-[10px] text-turquoise-400">
+                                                    {displayTarget.group?.name || 'No group'} · submitted{' '}
+                                                    {displayTarget.submittedCount}/{judgeCount}
                                                 </p>
+                                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                                    {displayTarget.judged && (
+                                                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-emerald-300">
+                                                            Judged
+                                                        </span>
+                                                    )}
+                                                    {displayTarget.myScore && (
+                                                        <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-gold-300">
+                                                            My score {displayTarget.myScore.points}
+                                                        </span>
+                                                    )}
+                                                    {typeof displayTarget.average === 'number' && (
+                                                        <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-turquoise-300">
+                                                            Avg {displayTarget.average}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
 
-                                            {criteria.map((criterion) => (
-                                                <div key={criterion.key}>
-                                                    <label className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-turquoise-400">
-                                                        <span>{criterion.label}</span>
-                                                        <span>{pointsMode === 'PERCENT' ? '%' : `max ${criterion.max}`}</span>
-                                                    </label>
-                                                    <input
-                                                        required
-                                                        type="number"
-                                                        min={0}
-                                                        max={pointsMode === 'PERCENT' ? 100 : criterion.max}
-                                                        step="0.01"
-                                                        value={values[criterion.key] ?? ''}
-                                                        onChange={(event) => setValues({ ...values, [criterion.key]: event.target.value })}
-                                                        className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                                    />
-                                                </div>
-                                            ))}
-
-                                            <div>
-                                                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-turquoise-400">
+                                            <div className="mb-3">
+                                                <label
+                                                    htmlFor="score-batch"
+                                                    className="mb-1 block text-[9px] font-bold uppercase tracking-widest text-turquoise-500"
+                                                >
                                                     Batch
                                                 </label>
-                                                <select
+                                                <SearchableSelect
+                                                    id="score-batch"
                                                     value={scoreBatch}
-                                                    onChange={(event) => setScoreBatch(event.target.value)}
-                                                    className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                                    onChange={(event) => handleScoreBatchChange(event.target.value)}
+                                                    disabled={!scoringParticipant}
+                                                    className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-40"
                                                 >
                                                     <option value="">No batch</option>
-                                                    {batchesFor(scoringParticipant).map((batch) => (
-                                                        <option key={`${batch.groupId}-${batch.batchNumber}`} value={batch.batchNumber} className="bg-turquoise-950">
-                                                            Batch #{batch.batchNumber} · {batch.groupName}
+                                                    {batchesFor(displayTarget).map((batch) => (
+                                                        <option
+                                                            key={`${batch.groupId}-${batch.batchNumber}`}
+                                                            value={batch.batchNumber}
+                                                            className="bg-turquoise-950"
+                                                        >
+                                                            Batch #{batch.batchNumber}
+                                                            {batch.isUsed ? ' (used)' : ''}
                                                         </option>
                                                     ))}
-                                                </select>
+                                                </SearchableSelect>
                                             </div>
-
-                                            <div>
-                                                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-turquoise-400">
-                                                    Notes
-                                                </label>
-                                                <textarea
-                                                    value={notes}
-                                                    onChange={(event) => setNotes(event.target.value)}
-                                                    rows={2}
-                                                    className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                                />
-                                            </div>
-
-                                            <div className="flex items-center justify-between rounded-lg border border-gold-500/20 bg-gold-500/10 px-3 py-2 text-sm">
-                                                <span className="text-turquoise-300">Calculated total</span>
-                                                <span className="font-bold text-gold-300">
-                                                    {previewTotal()} / {maxPoints}
-                                                </span>
-                                            </div>
-
-                                            <div className="flex gap-2">
-                                                <button
-                                                    type="submit"
-                                                    disabled={busy !== ''}
-                                                    className="btn-gold flex flex-1 items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
-                                                >
-                                                    {busy === 'score' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                                                    Submit score
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setScoringParticipant(null)}
-                                                    className="rounded-xl border border-white/15 px-3 py-2 text-xs text-white hover:bg-white/10"
-                                                >
-                                                    Close
-                                                </button>
-                                            </div>
-                                        </form>
+                                        </>
+                                    ) : (
+                                        <p className="mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-turquoise-500">
+                                            Select the participant on stage or from the list to score.
+                                        </p>
                                     )}
+
+                                    <ScoreControl
+                                        criteria={criteria}
+                                        pointsMode={pointsMode}
+                                        values={scoringParticipant ? values : EMPTY_VALUES}
+                                        notes={scoringParticipant ? notes : ''}
+                                        busy={busy === 'score'}
+                                        disabled={!scoringParticipant || !scoreBatch}
+                                        disabledHint={displayTarget ? 'Waiting for the participant to pick a batch.' : undefined}
+                                        submitLabel={scoringParticipant?.myScore ? 'Update score' : 'Submit score'}
+                                        onValueChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
+                                        onNotesChange={setNotes}
+                                        onSubmit={submitScore}
+                                        onClear={clearScore}
+                                    />
                                 </div>
                             </div>
                         </div>
+
+                        <div className="glass-card p-5">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                                    <Users size={16} className="text-gold-400" /> Participants
+                                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
+                                        {visibleParticipants.length}
+                                    </span>
+                                </h2>
+                                <button
+                                    onClick={() => setShowAdd((value) => !value)}
+                                    className="flex items-center gap-1 rounded-lg border border-gold-500/30 px-3 py-1.5 text-xs font-semibold text-gold-400 hover:bg-gold-500/10"
+                                >
+                                    {showAdd ? <X size={13} /> : <UserPlus size={13} />}
+                                    {showAdd ? 'Cancel' : 'Add participant'}
+                                </button>
+                            </div>
+
+                            {showAdd && (
+                                <form onSubmit={addParticipant} className="mb-5 grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 xl:grid-cols-5">
+                                    <input
+                                        required
+                                        placeholder="Full name"
+                                        value={addForm.name}
+                                        onChange={(event) => setAddForm({ ...addForm, name: event.target.value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
+                                    <input
+                                        placeholder="Identifier (optional)"
+                                        value={addForm.identifier}
+                                        onChange={(event) => setAddForm({ ...addForm, identifier: event.target.value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
+                                    <SearchableSelect
+                                        value={addForm.groupId}
+                                        onChange={(event) => setAddForm({ ...addForm, groupId: event.target.value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    >
+                                        <option value="">No group</option>
+                                        {competition?.groups?.map((group: any) => (
+                                            <option key={group.id} value={group.id} className="bg-turquoise-950">
+                                                {group.name}
+                                            </option>
+                                        ))}
+                                    </SearchableSelect>
+                                    <SearchableSelect
+                                        value={addForm.surahNumber}
+                                        aria-label="Level"
+                                        onChange={(event) => {
+                                            const value = event.target.value;
+                                            setAddForm({ ...addForm, surahNumber: value, surahName: surahNameFor(value) });
+                                        }}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    >
+                                        <option value="">{surahLoading ? 'Loading surahs…' : 'No level'}</option>
+                                        {surahs.map((surah, index) => (
+                                            <option key={index} value={index + 1}>
+                                                {index + 1}. {surah.surahName}
+                                                {surah.surahNameArabic ? ` — ${surah.surahNameArabic}` : ''}
+                                            </option>
+                                        ))}
+                                    </SearchableSelect>
+                                    <button
+                                        type="submit"
+                                        disabled={busy !== ''}
+                                        className="btn-gold flex items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
+                                    >
+                                        {busy === 'add' && <Loader2 size={14} className="animate-spin" />} Add participant
+                                    </button>
+                                </form>
+                            )}
+
+                            <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                                <div className="relative flex-1">
+                                    <label htmlFor="judge-participant-search" className="sr-only">
+                                        Search participants
+                                    </label>
+                                    <Search
+                                        size={14}
+                                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-turquoise-500"
+                                    />
+                                    <input
+                                        id="judge-participant-search"
+                                        value={participantSearch}
+                                        onChange={(event) => setParticipantSearch(event.target.value)}
+                                        placeholder="Search participants…"
+                                        type="search"
+                                        className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 py-2 pl-9 pr-3 text-sm text-white focus:outline-none"
+                                    />
+                                </div>
+                                <SearchableSelect
+                                    value={judgedFilter}
+                                    onChange={(event) => setJudgedFilter(event.target.value as 'all' | 'no' | 'yes')}
+                                    className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                >
+                                    <option value="all" className="bg-turquoise-950">All participants</option>
+                                    <option value="no" className="bg-turquoise-950">Not judged</option>
+                                    <option value="yes" className="bg-turquoise-950">Judged</option>
+                                </SearchableSelect>
+                            </div>
+
+                            <div className="grid max-h-[560px] gap-2 overflow-y-auto pr-1 xl:grid-cols-2">
+                                {visibleParticipants.length === 0 && (
+                                    <p className="rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-turquoise-500 xl:col-span-2">
+                                        No participants match this view.
+                                    </p>
+                                )}
+                                {visibleParticipants.map((participant) => (
+                                    <div
+                                        key={participant.id}
+                                        className={`rounded-xl border px-4 py-3 ${
+                                            participant.id === liveState?.currentParticipantId
+                                                ? 'border-emerald-500/40 bg-emerald-500/10'
+                                                : 'border-white/10 bg-white/5'
+                                        }`}
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-white">
+                                                    {participant.name}
+                                                    {participant.identifier && (
+                                                        <span className="ml-2 text-xs text-turquoise-500">({participant.identifier})</span>
+                                                    )}
+                                                    {participant.judged && (
+                                                        <span className="ml-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-emerald-300">
+                                                            Judged
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                <p className="mt-0.5 text-[11px] text-turquoise-500">
+                                                    {participant.group?.name || 'No group'} · {participant.status}
+                                                    {participant.surahName || participant.surahNumber
+                                                        ? ` · Level ${participant.surahName || `#${participant.surahNumber}`}`
+                                                        : ''}
+                                                    {participant.id === liveState?.currentParticipantId ? ' · LIVE' : ''}
+                                                </p>
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-turquoise-300">
+                                                    {participant.submittedCount}/{judgeCount} judges
+                                                </span>
+                                                {participant.myScore && (
+                                                    <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-1 text-[10px] font-bold text-gold-300">
+                                                        My score: {participant.myScore.points}
+                                                    </span>
+                                                )}
+                                                <SearchableSelect
+                                                    value={participant.batchNumber ?? ''}
+                                                    onChange={(event) => updateParticipantBatch(participant, event.target.value)}
+                                                    disabled={busy !== ''}
+                                                    className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-2 py-1 text-[11px] text-white focus:outline-none disabled:opacity-40"
+                                                    title="Assign batch"
+                                                >
+                                                    <option value="">No batch</option>
+                                                    {batchesFor(participant).map((batch) => (
+                                                        <option
+                                                            key={`${batch.groupId}-${batch.batchNumber}`}
+                                                            value={batch.batchNumber}
+                                                            className="bg-turquoise-950"
+                                                        >
+                                                            #{batch.batchNumber}
+                                                        </option>
+                                                    ))}
+                                                </SearchableSelect>
+                                                <button
+                                                    onClick={() => startScoring(participant)}
+                                                    className="rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
+                                                >
+                                                    Score
+                                                </button>
+                                                <button
+                                                    onClick={() => removeParticipant(participant)}
+                                                    disabled={busy !== ''}
+                                                    className="rounded-lg border border-red-500/30 p-1.5 text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+                                                    title="Delete participant"
+                                                >
+                                                    {busy === `delete-${participant.id}` ? (
+                                                        <Loader2 size={13} className="animate-spin" />
+                                                    ) : (
+                                                        <Trash2 size={13} />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {participant.complete && (
+                                            <p className="mt-2 text-[11px] text-emerald-400">
+                                                All judges submitted
+                                                {typeof participant.average === 'number' ? ` · average ${participant.average}` : ''}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
                     </>
                 )}
             </div>

@@ -8,14 +8,14 @@ import {
     readJson,
     requiredString,
 } from '@/lib/http';
-import { requireScoringJudge } from '@/lib/access';
+import { requireScoringAccess } from '@/lib/access';
 import { createParticipant, deleteParticipant, updateParticipant, type ParticipantInput } from '@/lib/participants';
 
 export async function POST(request: Request) {
     return handleRoute(async () => {
         const body = await readJson(request);
         const competitionId = requiredString(body.competitionId, 'competitionId');
-        await requireScoringJudge(competitionId);
+        await requireScoringAccess(competitionId);
 
         const participant = await createParticipant(competitionId, {
             name: requiredString(body.name, 'name', { min: 1, max: 120 }),
@@ -26,6 +26,8 @@ export async function POST(request: Request) {
             phone: optionalString(body.phone, 'phone', { max: 40 }),
             groupId: optionalString(body.groupId, 'groupId'),
             batchNumber: optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 }),
+            surahNumber: optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 }),
+            surahName: optionalString(body.surahName, 'surahName', { max: 80 }),
             status: 'APPROVED',
         });
         return NextResponse.json(participant, { status: 201 });
@@ -41,7 +43,7 @@ export async function PUT(request: Request) {
             select: { competitionId: true },
         });
         if (!existing) throw new HttpError(404, 'Participant not found');
-        await requireScoringJudge(existing.competitionId);
+        await requireScoringAccess(existing.competitionId);
 
         const input: Partial<ParticipantInput> = {};
         if (body.name !== undefined) input.name = requiredString(body.name, 'name', { min: 1, max: 120 });
@@ -54,6 +56,10 @@ export async function PUT(request: Request) {
         if (body.batchNumber !== undefined) {
             input.batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 });
         }
+        if (body.surahNumber !== undefined) {
+            input.surahNumber = optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 });
+        }
+        if (body.surahName !== undefined) input.surahName = optionalString(body.surahName, 'surahName', { max: 80 });
 
         const participant = await updateParticipant(id, input);
         return NextResponse.json(participant);
@@ -71,7 +77,7 @@ export async function DELETE(request: Request) {
             select: { competitionId: true },
         });
         if (!participant) throw new HttpError(404, 'Participant not found');
-        await requireScoringJudge(participant.competitionId);
+        await requireScoringAccess(participant.competitionId);
 
         await deleteParticipant(id);
         return NextResponse.json({ ok: true });

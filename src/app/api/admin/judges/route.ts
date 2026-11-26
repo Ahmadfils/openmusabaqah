@@ -13,34 +13,73 @@ import { requireOrganizationAdmin } from '@/lib/access';
 import { generatePassword, hashPassword } from '@/lib/auth';
 import { uniqueUsername } from '@/lib/identifiers';
 import { sendJudgeInviteEmail } from '@/lib/email';
+import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
 
-export async function GET() {
+export async function GET(request: Request) {
     return handleRoute(async () => {
         const admin = await requireOrganizationAdmin();
+        const { searchParams } = new URL(request.url);
+        const { page, pageSize, skip, take } = parsePagination(searchParams);
+        const search = parseSearch(searchParams);
+        const active = parseBooleanFilter(searchParams, 'active');
+        const assignedTo = searchParams.get('assignedTo');
+        const assigned = parseBooleanFilter(searchParams, 'assigned');
 
-        const judges = await prisma.user.findMany({
-            where: { organizationId: admin.organizationId, role: 'JUDGE' },
-            select: {
-                id: true,
-                username: true,
-                displayName: true,
-                email: true,
-                phone: true,
-                isActive: true,
-                createdAt: true,
-                judgeAssignments: {
-                    select: {
-                        id: true,
-                        isActive: true,
-                        competition: { select: { id: true, name: true, slug: true, status: true } },
+        if (assignedTo) {
+            const competition = await prisma.competition.count({
+                where: { id: assignedTo, organizationId: admin.organizationId },
+            });
+            if (!competition) throw new HttpError(400, 'The selected competition does not belong to your organization');
+        }
+
+        const where = {
+            organizationId: admin.organizationId,
+            role: 'JUDGE' as const,
+            ...(active !== null ? { isActive: active } : {}),
+            ...(assignedTo && assigned !== null
+                ? assigned
+                    ? { judgeAssignments: { some: { competitionId: assignedTo, isActive: true } } }
+                    : { judgeAssignments: { none: { competitionId: assignedTo, isActive: true } } }
+                : {}),
+            ...(search
+                ? {
+                      OR: [
+                          { displayName: { contains: search, mode: 'insensitive' as const } },
+                          { username: { contains: search, mode: 'insensitive' as const } },
+                          { email: { contains: search, mode: 'insensitive' as const } },
+                      ],
+                  }
+                : {}),
+        };
+
+        const [judges, total] = await Promise.all([
+            prisma.user.findMany({
+                where,
+                select: {
+                    id: true,
+                    username: true,
+                    displayName: true,
+                    email: true,
+                    phone: true,
+                    isActive: true,
+                    createdAt: true,
+                    judgeAssignments: {
+                        select: {
+                            id: true,
+                            isActive: true,
+                            competition: { select: { id: true, name: true, slug: true, status: true } },
+                        },
+                        orderBy: { createdAt: 'asc' },
                     },
-                    orderBy: { createdAt: 'asc' },
                 },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
+                orderBy: { createdAt: 'desc' },
+                skip,
+                take,
+            }),
+            prisma.user.count({ where }),
+        ]);
 
-        return NextResponse.json(judges);
+        return NextResponse.json(paged(judges, total, page, pageSize));
     });
 }
 

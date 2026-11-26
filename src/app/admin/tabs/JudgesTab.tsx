@@ -1,9 +1,15 @@
 'use client';
 
+import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
 import { Copy, KeyRound, Loader2, Plus, Power, ShieldCheck, ShieldOff, UserPlus, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import ListToolbar from '@/components/admin/ListToolbar';
+import Pagination from '@/components/admin/Pagination';
+
+const PAGE_SIZE = 20;
 
 export default function JudgesTab({
     competition,
@@ -13,6 +19,13 @@ export default function JudgesTab({
     onChanged: () => Promise<void> | void;
 }) {
     const [judges, setJudges] = useState<any[]>([]);
+    const [total, setTotal] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
+    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState('');
+    const debouncedSearch = useDebouncedValue(search, 300);
+    const [activeFilter, setActiveFilter] = useState('');
+    const [assignedFilter, setAssignedFilter] = useState('');
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -31,22 +44,43 @@ export default function JudgesTab({
     const fetchJudges = useCallback(async () => {
         setLoading(true);
         try {
-            const data = await fetch('/api/admin/judges', { credentials: 'same-origin' }).then(async (res) => {
+            const params = new URLSearchParams({
+                page: String(page),
+                pageSize: String(PAGE_SIZE),
+            });
+            if (debouncedSearch) params.set('q', debouncedSearch);
+            if (activeFilter) params.set('active', activeFilter);
+            if (assignedFilter) {
+                params.set('assignedTo', competition.id);
+                params.set('assigned', assignedFilter === 'assigned' ? 'true' : 'false');
+            }
+
+            const data = await fetch(`/api/admin/judges?${params.toString()}`, { credentials: 'same-origin' }).then(async (res) => {
                 const payload = await res.json();
                 if (!res.ok) throw new Error(payload.error || 'Unable to load judges');
-                return payload as any[];
+                return payload as { items: any[]; total: number; totalPages: number };
             });
-            setJudges(data);
+            if (data.totalPages && page > data.totalPages) {
+                setPage(data.totalPages);
+                return;
+            }
+            setJudges(data.items ?? []);
+            setTotal(data.total ?? 0);
+            setTotalPages(data.totalPages ?? 1);
             setError('');
         } catch (err) {
             setError(errorMessage(err));
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [page, debouncedSearch, activeFilter, assignedFilter, competition.id]);
 
     useEffect(() => {
-        fetchJudges();
+        setPage(1);
+    }, [debouncedSearch, activeFilter, assignedFilter]);
+
+    useEffect(() => {
+        void fetchJudges();
     }, [fetchJudges]);
 
     const isAssigned = (judge: any) =>
@@ -216,10 +250,29 @@ export default function JudgesTab({
 
             {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}
 
+            <ListToolbar
+                search={search}
+                onSearchChange={setSearch}
+                placeholder="Search by name, username or email…"
+                count={total}
+                countLabel="judge"
+            >
+                <SearchableSelect value={activeFilter} onChange={(event) => setActiveFilter(event.target.value)} className="admin-input w-40">
+                    <option value="">All access</option>
+                    <option value="true">Active</option>
+                    <option value="false">Disabled</option>
+                </SearchableSelect>
+                <SearchableSelect value={assignedFilter} onChange={(event) => setAssignedFilter(event.target.value)} className="admin-input w-56">
+                    <option value="">Any assignment</option>
+                    <option value="assigned">Assigned to this competition</option>
+                    <option value="unassigned">Not assigned here</option>
+                </SearchableSelect>
+            </ListToolbar>
+
             {loading ? (
                 <div className="glass-card p-12 flex justify-center"><Loader2 className="animate-spin text-gold-500" size={28} /></div>
             ) : judges.length === 0 ? (
-                <div className="glass-card p-12 text-center text-turquoise-600">No judges in this organization yet.</div>
+                <div className="glass-card p-12 text-center text-turquoise-600">No judges match these filters.</div>
             ) : (
                 <div className="space-y-3">
                     {judges.map((judge) => {
@@ -269,6 +322,7 @@ export default function JudgesTab({
                             </div>
                         );
                     })}
+                    <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
                 </div>
             )}
 

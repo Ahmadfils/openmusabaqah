@@ -1,16 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute, HttpError, optionalInt, optionalString, readJson, requiredString } from '@/lib/http';
-import { requireScoringJudge } from '@/lib/access';
+import { requireScoringAccess } from '@/lib/access';
 import { activeJudgeCount } from '@/lib/participants';
-import { averagePoints, calculateScore, normalizeCriteria, participantProgress } from '@/lib/scoring';
+import { calculateScore, normalizeCriteria, summarizeScores } from '@/lib/scoring';
+import { closeTurn } from '@/lib/live';
 
 export async function POST(request: Request) {
     return handleRoute(async () => {
         const body = await readJson(request);
         const competitionId = requiredString(body.competitionId, 'competitionId');
         const participantId = requiredString(body.participantId, 'participantId');
-        const user = await requireScoringJudge(competitionId);
+        const user = await requireScoringAccess(competitionId);
 
         const competition = await prisma.competition.findUnique({
             where: { id: competitionId },
@@ -20,7 +21,16 @@ export async function POST(request: Request) {
 
         const participant = await prisma.participant.findUnique({
             where: { id: participantId },
-            select: { id: true, competitionId: true, name: true, groupId: true, batchNumber: true, status: true },
+            select: {
+                id: true,
+                competitionId: true,
+                name: true,
+                groupId: true,
+                batchNumber: true,
+                status: true,
+                isJudged: true,
+                reopenedAt: true,
+            },
         });
         if (!participant || participant.competitionId !== competitionId) {
             throw new HttpError(404, 'Participant not found in this competition');
@@ -43,8 +53,6 @@ export async function POST(request: Request) {
 
         const batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 }) ?? participant.batchNumber;
         const notes = optionalString(body.notes, 'notes', { max: 2000 });
-
-        const beforeCount = await prisma.judgeScore.count({ where: { participantId } });
 
         const score = await prisma.judgeScore.upsert({
             where: { participantId_judgeId: { participantId, judgeId: user.id } },
@@ -77,37 +85,42 @@ export async function POST(request: Request) {
             },
         });
 
-        const [judgeCount, afterCount, scores] = await Promise.all([
+        const [judgeCount, allScores] = await Promise.all([
             activeJudgeCount(competitionId),
-            prisma.judgeScore.count({ where: { participantId } }),
-            prisma.judgeScore.findMany({ where: { participantId }, select: { points: true } }),
+            prisma.judgeScore.findMany({
+                where: { participantId },
+                select: {
+                    judgeId: true,
+                    points: true,
+                    updatedAt: true,
+                    judge: { select: { role: true } },
+                },
+            }),
         ]);
 
-        const progress = participantProgress(afterCount, judgeCount);
-        const completedNow = progress.complete && beforeCount < judgeCount;
+        const summary = summarizeScores(allScores, {
+            reopenedAt: participant.reopenedAt,
+            judgeCount,
+            judged: participant.isJudged,
+        });
+        const progress = {
+            submittedCount: summary.submittedCount,
+            judgeCount: summary.judgeCount,
+            complete: summary.complete,
+        };
+        const completedNow = summary.complete && !participant.isJudged;
 
-        if (progress.complete) {
-            if (batchNumber && participant.groupId) {
-                await prisma.question.updateMany({
-                    where: { competitionId, groupId: participant.groupId, number: batchNumber },
-                    data: { isUsed: true },
-                });
-            }
-            await prisma.liveState.updateMany({
-                where: { competitionId, currentParticipantId: participantId },
-                data: {
-                    status: 'completed',
-                    ...(batchNumber ? { currentBatchNumber: batchNumber } : {}),
-                },
-            });
+        if (completedNow) {
+            await closeTurn(competitionId, participantId, batchNumber);
         }
 
         return NextResponse.json({
             score,
             progress,
             completedNow,
+            judged: participant.isJudged || completedNow,
             maxPoints: calculated.maxPoints,
-            average: progress.complete ? averagePoints(scores.map((item) => item.points)) : null,
+            average: summary.average,
         });
     });
 }

@@ -63,7 +63,7 @@ export function CompetitionsSection({ competitions }: { competitions: PublicComp
                                     {competition.publicLiveStage && (
                                         <Link
                                             href={`/live/${competition.slug}`}
-                                            className="flex items-center gap-1.5 rounded-xl border border-turquoise-500/40 bg-turquoise-500/10 px-4 py-2 text-xs font-semibold text-turquoise-200 hover:bg-turquoise-500/20"
+                                            className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10"
                                         >
                                             <Radio size={13} /> Live stage
                                         </Link>
@@ -107,6 +107,11 @@ export function LeaderboardsSection({ previews }: { previews: LeaderboardPreview
                         <article key={preview.id} className="glass-card flex h-full flex-col p-6">
                             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-turquoise-500">{preview.organizationName}</p>
                             <h3 className="mt-1 text-lg font-bold text-white">{preview.name}</h3>
+                            {preview.groupName && (
+                                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-gold-500">
+                                    {preview.groupName}
+                                </p>
+                            )}
 
                             {preview.rows.length === 0 ? (
                                 <p className=" mt-5 flex-1 rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-turquoise-500">

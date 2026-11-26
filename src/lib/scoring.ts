@@ -119,3 +119,43 @@ export function participantProgress(submittedCount: number, judgeCount: number) 
         complete: judgeCount > 0 && submittedCount >= judgeCount,
     };
 }
+
+type AttemptScore = { points: number; updatedAt: Date; judge?: { role: string } | null };
+
+/**
+ * Scores submitted before a participant was reopened belong to a previous attempt.
+ * `JudgeScore.updatedAt` changes on every resubmission, so this also treats a
+ * re-scored row as part of the current attempt.
+ */
+export function scoresSince<T extends { updatedAt: Date }>(scores: T[], reopenedAt: Date | null): T[] {
+    if (!reopenedAt) return scores;
+    const since = reopenedAt.getTime();
+    return scores.filter((score) => score.updatedAt.getTime() >= since);
+}
+
+/** Only assigned judges drive automatic completion; admin scores are official but optional. */
+export function judgeSubmissions(scores: { judge?: { role: string } | null }[]): number {
+    return scores.filter((score) => !score.judge || score.judge.role === 'JUDGE').length;
+}
+
+export function summarizeScores<T extends AttemptScore>(
+    scores: T[],
+    options: { reopenedAt: Date | null; judgeCount: number; judged: boolean },
+) {
+    const currentScores = scoresSince(scores, options.reopenedAt);
+    const submittedCount = judgeSubmissions(currentScores);
+    const progress = participantProgress(submittedCount, options.judgeCount);
+    const average =
+        options.judged || progress.complete
+            ? averagePoints(currentScores.map((score) => score.points))
+            : null;
+
+    return {
+        currentScores,
+        submittedCount,
+        judgeCount: options.judgeCount,
+        complete: progress.complete,
+        judged: options.judged,
+        average,
+    };
+}

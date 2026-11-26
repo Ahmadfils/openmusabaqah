@@ -5,9 +5,10 @@ import { getSession } from '@/lib/auth';
 import { canViewLeaderboard } from '@/lib/access';
 import { buildLeaderboard } from '@/lib/leaderboard';
 
-export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ slug: string }> }) {
     return handleRoute(async () => {
         const { slug } = await context.params;
+        const groupId = new URL(request.url).searchParams.get('groupId');
 
         const competition = await prisma.competition.findUnique({
             where: { slug },
@@ -32,6 +33,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
         const leaderboard = await buildLeaderboard(competition.id, {
             pointsVisible: competition.leaderboardVisibility !== 'HIDDEN_POINTS',
+            groupId,
         });
         return NextResponse.json(leaderboard);
     });

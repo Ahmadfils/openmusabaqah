@@ -78,6 +78,7 @@ export type LeaderboardPreview = {
     slug: string;
     organizationName: string;
     status: string;
+    groupName: string | null;
     rows: { id: string; name: string; groupName: string | null; average: number | null; rank: number | null }[];
 };
 
@@ -142,14 +143,16 @@ export async function getFeaturedLeaderboards(limit = 3): Promise<LeaderboardPre
         const previews = await Promise.all(
             competitions.map(async (competition) => {
                 const leaderboard = await buildLeaderboard(competition.id, { pointsVisible: true });
+                const group = leaderboard.groups.find((item) => item.id === leaderboard.selectedGroupId) ?? null;
                 return {
                     id: competition.id,
                     name: competition.name,
                     slug: competition.slug,
                     organizationName: competition.organization.name,
                     status: competition.status,
+                    groupName: group?.name ?? null,
                     rows: leaderboard.rows
-                        .filter((row) => row.complete && row.rank !== null)
+                        .filter((row) => row.judged && row.rank !== null)
                         .slice(0, 3)
                         .map((row) => ({
                             id: row.id,

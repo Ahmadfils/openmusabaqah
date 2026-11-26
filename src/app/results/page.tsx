@@ -96,7 +96,7 @@ export default function ResultsPage() {
                                         {competition.publicLiveStage && (
                                             <Link
                                                 href={`/live/${competition.slug}`}
-                                                className="flex items-center gap-2 rounded-xl border border-turquoise-500/40 bg-turquoise-500/10 px-4 py-2 text-xs font-semibold text-turquoise-200 hover:bg-turquoise-500/20"
+                                                className="flex items-center gap-2 rounded-xl border border-emerald-500/30 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10"
                                             >
                                                 <Radio size={13} /> Live stage
                                             </Link>

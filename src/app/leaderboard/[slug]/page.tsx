@@ -4,47 +4,64 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, EyeOff, Loader2, Lock, Medal, Radio, UserPlus } from 'lucide-react';
+import GroupTabs from '@/components/GroupTabs';
+import { usePolling } from '@/hooks/usePolling';
 
 export default function LeaderboardPage() {
     const params = useParams<{ slug: string }>();
     const slug = params.slug;
     const [data, setData] = useState<any>(null);
     const [competition, setCompetition] = useState<any>(null);
+    const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [denied, setDenied] = useState(false);
     const [error, setError] = useState('');
 
     const load = useCallback(async () => {
         try {
-            const res = await fetch(`/api/public/competitions/${slug}/leaderboard`, { credentials: 'same-origin' });
+            const query = selectedGroupId ? `?groupId=${encodeURIComponent(selectedGroupId)}` : '';
+            const res = await fetch(`/api/public/competitions/${slug}/leaderboard${query}`, {
+                credentials: 'same-origin',
+            });
             const payload = await res.json();
             if (res.status === 401 || res.status === 403) {
                 setDenied(true);
                 setError(payload.error || 'This leaderboard is private');
                 return;
             }
+            if (res.status === 400 && selectedGroupId) {
+                setSelectedGroupId(null);
+                return;
+            }
             if (!res.ok) throw new Error(payload.error || 'Unable to load leaderboard');
             setDenied(false);
             setData(payload);
+            if (selectedGroupId === null && payload.selectedGroupId) {
+                setSelectedGroupId(payload.selectedGroupId);
+            }
             setError('');
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Unable to load leaderboard');
         } finally {
             setLoading(false);
         }
-    }, [slug]);
+    }, [slug, selectedGroupId]);
 
     useEffect(() => {
-        load();
+        void load();
+    }, [load]);
+
+    usePolling(load, 5000, { immediate: false });
+
+    useEffect(() => {
         fetch(`/api/public/competitions/${slug}`)
             .then((res) => (res.ok ? res.json() : null))
             .then(setCompetition)
             .catch(() => undefined);
-        const interval = setInterval(load, 5000);
-        return () => clearInterval(interval);
-    }, [slug, load]);
+    }, [slug]);
 
     const hidden = data?.competition?.leaderboardVisibility === 'HIDDEN_POINTS';
+    const selectedGroup = (data?.groups ?? []).find((group: any) => group.id === data?.selectedGroupId) ?? null;
 
     return (
         <main className="min-h-screen p-6 md:p-10">
@@ -57,7 +74,7 @@ export default function LeaderboardPage() {
                         {competition?.publicLiveStage && (
                             <Link
                                 href={`/live/${slug}`}
-                                className="flex items-center gap-2 rounded-lg border border-turquoise-500/30 px-3 py-1.5 text-xs text-turquoise-300 hover:bg-turquoise-500/10"
+                                className="flex items-center gap-2 rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/10"
                             >
                                 <Radio size={13} /> Live stage
                             </Link>
@@ -96,8 +113,6 @@ export default function LeaderboardPage() {
                             </p>
                             <h1 className="mt-1 text-4xl font-black text-white">{data.competition.name}</h1>
                             <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs text-turquoise-400">
-                                <span>{data.rows.length} participants</span>
-                                <span>·</span>
                                 <span>{data.judgeCount} active judges</span>
                                 {hidden && (
                                     <span className="flex items-center gap-1 rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-0.5 text-gold-300">
@@ -107,9 +122,15 @@ export default function LeaderboardPage() {
                             </div>
                         </div>
 
+                        <GroupTabs
+                            groups={data.groups ?? []}
+                            selectedId={selectedGroupId ?? data.selectedGroupId}
+                            onChange={setSelectedGroupId}
+                        />
+
                         {data.rows.length === 0 ? (
                             <div className="glass-card p-12 text-center text-sm text-turquoise-500">
-                                No approved participants yet.
+                                No approved participants in this group yet.
                             </div>
                         ) : (
                             <div className="glass-card overflow-hidden">
@@ -118,7 +139,6 @@ export default function LeaderboardPage() {
                                         <tr>
                                             {!hidden && <th className="px-4 py-3">Rank</th>}
                                             <th className="px-4 py-3">Participant</th>
-                                            <th className="px-4 py-3">Group</th>
                                             <th className="px-4 py-3">Participation</th>
                                             {!hidden && <th className="px-4 py-3 text-right">Average</th>}
                                         </tr>
@@ -151,9 +171,8 @@ export default function LeaderboardPage() {
                                                     <p className="font-semibold text-white">{row.name}</p>
                                                     <p className="font-mono text-[10px] text-turquoise-600">{row.registrationCode}</p>
                                                 </td>
-                                                <td className="px-4 py-3 text-turquoise-300">{row.groupName || '—'}</td>
                                                 <td className="px-4 py-3">
-                                                    {row.complete ? (
+                                                    {row.judged ? (
                                                         <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
                                                             Judged
                                                         </span>
@@ -186,7 +205,9 @@ export default function LeaderboardPage() {
                         )}
 
                         <p className="text-center text-[10px] uppercase tracking-widest text-turquoise-700">
-                            Updates every 5 seconds · Last refresh {new Date(data.updatedAt).toLocaleTimeString('en-GB')}
+                            {selectedGroup ? `${selectedGroup.name} · ${selectedGroup.count} participant${selectedGroup.count === 1 ? '' : 's'}` : ''}
+                            {selectedGroup ? ' · ' : ''}Updates every 5 seconds · Last refresh{' '}
+                            {new Date(data.updatedAt).toLocaleTimeString('en-GB')}
                         </p>
                     </>
                 ) : null}

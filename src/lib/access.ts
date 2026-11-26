@@ -23,6 +23,19 @@ export async function requireOrganizationAdmin(): Promise<SessionUser & { organi
     return user as SessionUser & { organizationId: string };
 }
 
+export async function hasCompetitionAccess(
+    user: SessionUser,
+    competition: { id: string; organizationId: string },
+): Promise<boolean> {
+    if (user.role === 'SUPERADMIN') return true;
+    if (user.role === 'ADMIN') return competition.organizationId === user.organizationId;
+    const assignment = await prisma.judgeAssignment.findUnique({
+        where: { userId_competitionId: { userId: user.id, competitionId: competition.id } },
+        select: { isActive: true },
+    });
+    return Boolean(assignment?.isActive);
+}
+
 export async function requireCompetitionAccess(competitionId: string) {
     const user = await requireUser();
     const competition = await prisma.competition.findUnique({
@@ -31,17 +44,7 @@ export async function requireCompetitionAccess(competitionId: string) {
     });
     if (!competition) throw new HttpError(404, 'Competition not found');
 
-    if (user.role === 'SUPERADMIN') return { user, competition };
-    if (user.role === 'ADMIN' && competition.organizationId === user.organizationId) {
-        return { user, competition };
-    }
-    if (user.role === 'JUDGE') {
-        const assignment = await prisma.judgeAssignment.findUnique({
-            where: { userId_competitionId: { userId: user.id, competitionId } },
-            select: { isActive: true },
-        });
-        if (assignment?.isActive) return { user, competition };
-    }
+    if (await hasCompetitionAccess(user, competition)) return { user, competition };
     throw new HttpError(403, 'You do not have access to this competition');
 }
 
@@ -58,8 +61,28 @@ export async function requireCompetitionManager(competitionId: string) {
     return { user, competition };
 }
 
-export async function requireScoringJudge(competitionId: string): Promise<SessionUser> {
-    const user = await requireRole('JUDGE');
+/**
+ * Scoring surfaces are shared by assigned judges and organization admins.
+ * Admins submit official scores, but only assigned judges count toward
+ * automatic turn completion.
+ */
+export async function requireScoringAccess(competitionId: string): Promise<SessionUser> {
+    const user = await requireUser();
+    if (user.role === 'SUPERADMIN') return user;
+
+    const competition = await prisma.competition.findUnique({
+        where: { id: competitionId },
+        select: { organizationId: true },
+    });
+    if (!competition) throw new HttpError(404, 'Competition not found');
+
+    if (user.role === 'ADMIN') {
+        if (competition.organizationId !== user.organizationId) {
+            throw new HttpError(403, 'You do not have access to this competition');
+        }
+        return user;
+    }
+
     const assignment = await prisma.judgeAssignment.findUnique({
         where: { userId_competitionId: { userId: user.id, competitionId } },
         select: { isActive: true },

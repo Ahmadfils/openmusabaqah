@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute, HttpError, optionalString } from '@/lib/http';
-import { requireScoringJudge } from '@/lib/access';
+import { requireScoringAccess } from '@/lib/access';
 import { activeJudgeCount } from '@/lib/participants';
-import { averagePoints, normalizeCriteria, participantProgress } from '@/lib/scoring';
+import { normalizeCriteria, summarizeScores } from '@/lib/scoring';
+import { questionRefSelect } from '@/lib/live';
 
 export async function GET(request: Request) {
     return handleRoute(async () => {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
         const groupId = searchParams.get('groupId');
         if (!competitionId) throw new HttpError(400, 'competitionId is required');
 
-        const user = await requireScoringJudge(competitionId);
+        const user = await requireScoringAccess(competitionId);
 
         const competition = await prisma.competition.findUnique({
             where: { id: competitionId },
@@ -56,31 +57,57 @@ export async function GET(request: Request) {
                     desiredGroupIds: true,
                     groupId: true,
                     batchNumber: true,
+                    surahNumber: true,
+                    surahName: true,
                     status: true,
                     source: true,
+                    isJudged: true,
+                    judgedAt: true,
+                    reopenedAt: true,
                     group: { select: { id: true, name: true } },
                     judgeScores: {
-                        select: { judgeId: true, points: true, submittedAt: true, criteria: true, notes: true, batchNumber: true },
+                        select: {
+                            judgeId: true,
+                            points: true,
+                            submittedAt: true,
+                            updatedAt: true,
+                            criteria: true,
+                            notes: true,
+                            batchNumber: true,
+                            judge: { select: { role: true } },
+                        },
                     },
                 },
                 orderBy: { name: 'asc' },
             }),
             prisma.question.findMany({
                 where: { competitionId, ...(selectedGroupId ? { groupId: selectedGroupId } : {}) },
-                include: { group: { select: { id: true, name: true } } },
+                select: {
+                    ...questionRefSelect,
+                    groupId: true,
+                    group: { select: { id: true, name: true } },
+                },
                 orderBy: [{ groupId: 'asc' }, { number: 'asc' }, { createdAt: 'asc' }],
             }),
             prisma.liveState.findUnique({ where: { competitionId } }),
             prisma.judgeAssignment.findMany({
                 where: { competitionId, isActive: true, user: { isActive: true } },
                 select: {
-                    user: { select: { id: true, username: true, displayName: true } },
+                    user: { select: { id: true, username: true, displayName: true, role: true } },
                 },
                 orderBy: { createdAt: 'asc' },
             }),
         ]);
 
-        const batchMap = new Map<string, { batchNumber: number; groupId: string; groupName: string; questions: typeof questions; isUsed: boolean }>();
+        type Batch = {
+            batchNumber: number;
+            groupId: string;
+            groupName: string;
+            questions: typeof questions;
+            isUsed: boolean;
+        };
+
+        const batchMap = new Map<string, Batch>();
         for (const question of questions) {
             const key = `${question.groupId}:${question.number}`;
             const existing = batchMap.get(key);
@@ -106,21 +133,32 @@ export async function GET(request: Request) {
             groupId: selectedGroupId,
             judgeCount,
             participants: participants.map((participant) => {
-                const myScore = participant.judgeScores.find((score) => score.judgeId === user.id) ?? null;
-                const progress = participantProgress(participant.judgeScores.length, judgeCount);
+                const summary = summarizeScores(participant.judgeScores, {
+                    reopenedAt: participant.reopenedAt,
+                    judgeCount,
+                    judged: participant.isJudged,
+                });
+                const myScore = summary.currentScores.find((score) => score.judgeId === user.id) ?? null;
                 const { judgeScores, ...rest } = participant;
                 return {
                     ...rest,
-                    submittedCount: progress.submittedCount,
-                    complete: progress.complete,
-                    average: progress.complete ? averagePoints(judgeScores.map((score) => score.points)) : null,
+                    submittedCount: summary.submittedCount,
+                    complete: summary.complete,
+                    judged: participant.isJudged,
+                    average: summary.average,
                     myScore,
                 };
             }),
-            batches: Array.from(batchMap.values()).sort((left, right) =>
-                left.groupName.localeCompare(right.groupName) || left.batchNumber - right.batchNumber,
+            batches: Array.from(batchMap.values()).sort(
+                (left, right) =>
+                    left.groupName.localeCompare(right.groupName) || left.batchNumber - right.batchNumber,
             ),
-            liveState,
+            liveState: liveState
+                ? {
+                      ...liveState,
+                      status: liveState.status === 'batch_selected' ? 'judging' : liveState.status,
+                  }
+                : null,
             judges: assignments.map((assignment) => assignment.user),
             updatedAt: new Date().toISOString(),
         });
