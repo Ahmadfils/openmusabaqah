@@ -5,6 +5,7 @@ import { requireScoringAccess } from '@/lib/access';
 import { activeJudgeCount } from '@/lib/participants';
 import { normalizeCriteria, summarizeScores } from '@/lib/scoring';
 import { questionRefSelect } from '@/lib/live';
+import { computeLiveRevision } from '@/lib/live-revision';
 
 export async function GET(request: Request) {
     return handleRoute(async () => {
@@ -107,6 +108,15 @@ export async function GET(request: Request) {
             isUsed: boolean;
         };
 
+        const activeParticipant =
+            liveState?.currentParticipantId
+                ? participants.find((participant) => participant.id === liveState.currentParticipantId) ?? null
+                : null;
+        const revision = computeLiveRevision({
+            liveStateUpdatedAt: liveState?.updatedAt ?? null,
+            participant: activeParticipant,
+        });
+
         const batchMap = new Map<string, Batch>();
         for (const question of questions) {
             const key = `${question.groupId}:${question.number}`;
@@ -160,6 +170,7 @@ export async function GET(request: Request) {
                   }
                 : null,
             judges: assignments.map((assignment) => assignment.user),
+            revision,
             updatedAt: new Date().toISOString(),
         });
     });

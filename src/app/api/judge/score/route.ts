@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute, HttpError, optionalInt, optionalString, readJson, requiredString } from '@/lib/http';
 import { requireScoringAccess } from '@/lib/access';
 import { activeJudgeCount } from '@/lib/participants';
 import { calculateScore, normalizeCriteria, summarizeScores } from '@/lib/scoring';
-import { closeTurn } from '@/lib/live';
+import { closeTurn, statePayload } from '@/lib/live';
+import { publishLive } from '@/lib/realtime-publish';
 
 export async function POST(request: Request) {
     return handleRoute(async () => {
@@ -113,6 +114,15 @@ export async function POST(request: Request) {
         if (completedNow) {
             await closeTurn(competitionId, participantId, batchNumber);
         }
+
+        after(async () => {
+            try {
+                const payload = await statePayload(competitionId);
+                await publishLive(competitionId, payload);
+            } catch (error) {
+                console.warn('[realtime] score publish failed', error);
+            }
+        });
 
         return NextResponse.json({
             score,

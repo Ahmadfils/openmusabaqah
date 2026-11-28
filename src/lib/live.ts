@@ -3,6 +3,9 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { HttpError } from '@/lib/http';
 import { generateLiveStageCode } from '@/lib/live-access';
+import { activeJudgeCount } from '@/lib/participants';
+import { summarizeScores } from '@/lib/scoring';
+import { computeLiveRevision } from '@/lib/live-revision';
 
 export type LiveBatch = { batchNumber: number; isUsed: boolean };
 
@@ -230,4 +233,165 @@ export async function generateUniqueLiveStageCode(): Promise<string> {
         if (!existing) return code;
     }
     throw new HttpError(500, 'Unable to generate a unique live stage code');
+}
+
+/** Legacy turns can still be in `batch_selected`; treat them as judging. */
+function normalizeStatus(status: string | undefined): string {
+    if (!status) return 'inactive';
+    return status === 'batch_selected' ? 'judging' : status;
+}
+
+export async function statePayload(competitionId: string) {
+    const [state, judgeCount, assignments] = await Promise.all([
+        prisma.liveState.findUnique({ where: { competitionId } }),
+        activeJudgeCount(competitionId),
+        prisma.judgeAssignment.findMany({
+            where: { competitionId, isActive: true, user: { isActive: true } },
+            select: { user: { select: { id: true, username: true, displayName: true } } },
+            orderBy: { createdAt: 'asc' },
+        }),
+    ]);
+
+    const participantId = state?.currentParticipantId ?? null;
+    const groupId = state?.currentGroupId ?? null;
+    const batchNumber = state?.currentBatchNumber ?? null;
+
+    const [participant, batches, questions] = await Promise.all([
+        participantId
+            ? prisma.participant.findUnique({
+                  where: { id: participantId },
+                  select: {
+                      id: true,
+                      name: true,
+                      identifier: true,
+                      status: true,
+                      isJudged: true,
+                      judgedAt: true,
+                      reopenedAt: true,
+                      updatedAt: true,
+                      groupId: true,
+                      batchNumber: true,
+                      group: { select: { name: true } },
+                      judgeScores: {
+                          select: {
+                              judgeId: true,
+                              points: true,
+                              updatedAt: true,
+                              judge: { select: { role: true } },
+                          },
+                          orderBy: { updatedAt: 'asc' },
+                      },
+                  },
+              })
+            : null,
+        getAvailableBatches(competitionId, groupId),
+        batchNumber && groupId
+            ? getBatchQuestions(competitionId, groupId, batchNumber)
+            : Promise.resolve([]),
+    ]);
+
+    const summary = participant
+        ? summarizeScores(participant.judgeScores, {
+              reopenedAt: participant.reopenedAt,
+              judgeCount,
+              judged: participant.isJudged,
+          })
+        : null;
+
+    const revision = computeLiveRevision({
+        liveStateUpdatedAt: state?.updatedAt ?? null,
+        participant,
+    });
+
+    return {
+        competitionId,
+        state: state
+            ? { ...state, status: normalizeStatus(state.status) }
+            : {
+                  competitionId,
+                  currentGroupId: null,
+                  currentParticipantId: null,
+                  currentBatchNumber: null,
+                  status: 'inactive',
+                  updatedAt: new Date().toISOString(),
+              },
+        judgeCount,
+        judges: assignments.map((assignment) => assignment.user),
+        participant:
+            participant && summary
+                ? {
+                      id: participant.id,
+                      name: participant.name,
+                      identifier: participant.identifier,
+                      status: participant.status,
+                      groupId: participant.groupId,
+                      batchNumber: participant.batchNumber,
+                      group: participant.group,
+                      isJudged: summary.judged,
+                      judgedAt: participant.judgedAt?.toISOString() ?? null,
+                      reopenedAt: participant.reopenedAt?.toISOString() ?? null,
+                      submittedCount: summary.submittedCount,
+                      complete: summary.complete,
+                      average: summary.average,
+                  }
+                : null,
+        batches,
+        questions,
+        revision,
+        updatedAt: new Date().toISOString(),
+    };
+}
+
+export type LiveStatePayload = Awaited<ReturnType<typeof statePayload>>;
+
+export type StageLivePayload = {
+    competitionId: string;
+    state: LiveStatePayload['state'];
+    judgeCount: number;
+    participant: {
+        id: string;
+        name: string;
+        identifier: string | null;
+        status: string;
+        groupId: string | null;
+        batchNumber: number | null;
+        group: { name: string } | null;
+        isJudged: boolean;
+        submittedCount: number;
+        complete: boolean;
+    } | null;
+    batches: LiveStatePayload['batches'];
+    revision: string;
+    updatedAt: string;
+};
+
+/**
+ * The venue payload never carries judge identities, passage rows, or points.
+ * Filtering is applied on both the HTTP snapshot (code holders) and the stage
+ * topic, so omitting a query parameter cannot widen access.
+ */
+export function filterStagePayload(payload: LiveStatePayload): StageLivePayload {
+    const participant = payload.participant;
+    return {
+        competitionId: payload.competitionId,
+        state: payload.state,
+        judgeCount: payload.judgeCount,
+        participant: participant
+            ? {
+                  id: participant.id,
+                  name: participant.name,
+                  identifier: participant.identifier,
+                  status: participant.status,
+                  groupId: participant.groupId,
+                  batchNumber: participant.batchNumber,
+                  group: participant.group,
+                  isJudged: participant.isJudged,
+                  submittedCount: participant.submittedCount,
+                  complete: participant.complete,
+              }
+            : null,
+        batches: payload.batches,
+        revision: payload.revision,
+        updatedAt: payload.updatedAt,
+    };
 }
