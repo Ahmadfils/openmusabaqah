@@ -1,12 +1,16 @@
 'use client';
 
 import SearchableSelect from '@/components/SearchableSelect';
-import { useCallback, useEffect, useState } from 'react';
+import RealtimeBadge from '@/components/RealtimeBadge';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, ExternalLink, KeyRound, Loader2, Lock, Radio, RotateCcw, UserCheck, XCircle } from 'lucide-react';
 import { errorMessage, post } from '@/lib/client-api';
 import { usePolling } from '@/hooks/usePolling';
+import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
+import { isRevisionCurrent } from '@/lib/live-revision';
 
 type LivePayload = {
+    revision: string;
     state: {
         currentParticipantId: string | null;
         currentGroupId: string | null;
@@ -49,17 +53,24 @@ export default function LiveTab({ competition, onChanged }: { competition: any; 
 
     const competitionId = competition.id;
     const base = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+    const lastRevisionRef = useRef('');
+
+    const applyPayload = useCallback((payload: LivePayload) => {
+        if (!isRevisionCurrent(payload.revision, lastRevisionRef.current)) return;
+        lastRevisionRef.current = payload.revision;
+        setLive(payload);
+    }, []);
 
     const loadLive = useCallback(async () => {
         try {
             const res = await fetch(`/api/live?competitionId=${competitionId}`, { credentials: 'same-origin' });
             const payload = await res.json();
             if (!res.ok) throw new Error(payload.error || 'Unable to load live state');
-            setLive(payload);
+            applyPayload(payload);
         } catch (err) {
             setError(errorMessage(err));
         }
-    }, [competitionId]);
+    }, [competitionId, applyPayload]);
 
     const loadParticipants = useCallback(async () => {
         try {
@@ -78,6 +89,7 @@ export default function LiveTab({ competition, onChanged }: { competition: any; 
     useEffect(() => {
         setLive(null);
         setParticipants([]);
+        lastRevisionRef.current = '';
     }, [competitionId]);
 
     useEffect(() => {
@@ -93,7 +105,16 @@ export default function LiveTab({ competition, onChanged }: { competition: any; 
         if (activeJudged) void loadParticipants();
     }, [activeJudged, loadParticipants]);
 
-    usePolling(loadLive, 3000);
+    const { status } = useRealtimeChannel<LivePayload>({
+        competitionId,
+        surface: 'staff',
+        onPatch: (patch) => applyPayload(patch.payload),
+        onResync: () => {
+            void loadLive();
+        },
+    });
+
+    usePolling(loadLive, status === 'live' ? 15_000 : 3_000);
 
     const active = live?.participant || null;
 
@@ -103,7 +124,7 @@ export default function LiveTab({ competition, onChanged }: { competition: any; 
         setNotice('');
         try {
             const result = await post<LivePayload>('/api/live', { competitionId, action, ...payload });
-            setLive(result);
+            applyPayload(result);
             await loadParticipants();
             return result;
         } catch (err) {
@@ -193,8 +214,8 @@ export default function LiveTab({ competition, onChanged }: { competition: any; 
 
             <div className="grid gap-6 lg:grid-cols-5">
                 <div className="glass-card p-6 lg:col-span-2">
-                    <h2 className="mb-4 flex items-center gap-2 font-bold text-white">
-                        <Radio size={18} className="text-gold-400" /> Live stage
+                    <h2 className="mb-4 flex flex-wrap items-center gap-2 font-bold text-white">
+                        <Radio size={18} className="text-gold-400" /> Live stage <RealtimeBadge status={status} />
                     </h2>
                     <div className="space-y-4 text-sm">
                         <div className="rounded-xl border border-white/10 bg-white/5 p-4">

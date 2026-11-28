@@ -1,7 +1,8 @@
 'use client';
 
 import SearchableSelect from '@/components/SearchableSelect';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import RealtimeBadge from '@/components/RealtimeBadge';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -21,7 +22,14 @@ import {
 } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
 import { usePolling } from '@/hooks/usePolling';
+import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
 import { useSurahs } from '@/hooks/useSurahs';
+import { isRevisionCurrent } from '@/lib/live-revision';
+import {
+    applyJudgeWorkspacePatch,
+    type JudgeLivePatch,
+    type JudgeLivePatchPayload,
+} from '@/lib/realtime-patch';
 import PassageViewer, { type PassageQuestion } from '@/components/PassageViewer';
 import ScoreControl, { type ScoreCriterion } from './ScoreControl';
 
@@ -80,6 +88,8 @@ export default function JudgeConsole({
     const [participantSearch, setParticipantSearch] = useState('');
     const [judgedFilter, setJudgedFilter] = useState<'all' | 'no' | 'yes'>('all');
     const { surahs, loading: surahLoading } = useSurahs();
+    const lastRevisionRef = useRef('');
+    const lastPatchRef = useRef<JudgeLivePatch | null>(null);
 
     const surahNameFor = (value: string) => {
         const index = Number(value);
@@ -114,7 +124,14 @@ export default function JudgeConsole({
                 });
                 const payload = await res.json();
                 if (!res.ok) throw new Error(payload.error || 'Unable to load workspace');
-                setWorkspace(payload);
+                const revision = typeof payload.revision === 'string' ? payload.revision : '';
+                const stale = !isRevisionCurrent(revision, lastRevisionRef.current);
+                const next =
+                    stale && lastPatchRef.current
+                        ? applyJudgeWorkspacePatch(payload, lastPatchRef.current)
+                        : payload;
+                if (!stale) lastRevisionRef.current = revision;
+                setWorkspace(next);
                 setError('');
             } catch (err) {
                 if (!quiet) setError(errorMessage(err));
@@ -130,7 +147,29 @@ export default function JudgeConsole({
         void loadWorkspace();
     }, [competitionId, groupId, loadWorkspace]);
 
-    usePolling(() => loadWorkspace(true), 3000, {
+    useEffect(() => {
+        lastRevisionRef.current = '';
+        lastPatchRef.current = null;
+    }, [competitionId]);
+
+    const applyPatch = useCallback((patch: JudgeLivePatch) => {
+        if (!isRevisionCurrent(patch.revision, lastRevisionRef.current)) return;
+        lastRevisionRef.current = patch.revision;
+        lastPatchRef.current = patch;
+        setWorkspace((current: any) => applyJudgeWorkspacePatch(current, patch));
+    }, []);
+
+    const { status } = useRealtimeChannel<JudgeLivePatchPayload>({
+        competitionId,
+        surface: 'staff',
+        enabled: Boolean(competitionId),
+        onPatch: applyPatch,
+        onResync: () => {
+            void loadWorkspace(true);
+        },
+    });
+
+    usePolling(() => loadWorkspace(true), status === 'live' ? 15_000 : 3_000, {
         enabled: Boolean(competitionId),
         immediate: false,
     });
@@ -511,6 +550,7 @@ export default function JudgeConsole({
                         )}
                     </div>
                     <div className="flex items-center gap-4">
+                        <RealtimeBadge status={status} />
                         {refreshing && <Loader2 size={14} className="animate-spin text-turquoise-500" />}
                         {user.homeHref && (
                             <Link
