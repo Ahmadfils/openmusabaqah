@@ -36,6 +36,9 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [BREVO_CONFIGURATION.md](./BREVO_CONFIGURATION.md) | Brevo API key, sender domain, SPF/DKIM/DMARC, newsletter list, unsubscribe |
 | [decisions.md](./decisions.md) | Architectural decisions and trade-offs |
 | [live-stage-upgrade.md](./live-stage-upgrade.md) | Internal stage, judged/reopen semantics, admin scoring, per-group boards, list APIs |
+| [realtime-cloudflare.md](./realtime-cloudflare.md) | Proposed Cloudflare realtime gateway: Durable Objects architecture, protocol, security, phased implementation, testing, rollout and costs |
+| [realtime-vercel-supabase.md](./realtime-vercel-supabase.md) | Implemented (flag-gated) Supabase Realtime design: Broadcast, custom JWT/RLS authorization, publish helper, client hook, limits and comparison with Durable Objects |
+| [realtime-runbook.md](./realtime-runbook.md) | Enabling Supabase Realtime: signing choice, env vars, applying the RLS policies, smoke test, rollback, Free-plan limits, troubleshooting |
 | [seo.md](./seo.md) | Metadata, canonicals, Google Search Console and indexing checks |
 
 ## Quick start
@@ -67,7 +70,8 @@ Change both passwords after first sign-in.
 
 ## Important constraints
 
-- **Near-real-time uses polling**, not WebSockets/SSE. Intervals are documented in [architecture.md](./architecture.md). The database is the single source of truth, so multiple app instances stay consistent.
+- **Live surfaces use Supabase Realtime when enabled, with polling as the snapshot and fallback.** Set `NEXT_PUBLIC_REALTIME_ENABLED=true` only after applying `supabase/realtime-policies.sql` and passing the staging smoke test. The flag defaults to `false`, no Prisma migration is involved, and 3 s polling remains authoritative whenever the socket or token fails. See [realtime-runbook.md](./realtime-runbook.md).
+- **Supabase RLS is enabled only on `realtime.messages`.** Browsers never reach PostgREST; domain tables stay Prisma-only behind `src/lib/access.ts`. Custom JWTs minted by the app authorize the private channels (ADR-020).
 - **No external auth provider.** Sessions are HMAC-signed cookies backed by database checks; there are no new runtime dependencies for auth.
 - **Email delivery** uses Brevo (transactional and newsletter), with Resend/SMTP alternatives and a console fallback for local development. See [BREVO_CONFIGURATION.md](./BREVO_CONFIGURATION.md).
 - **Legacy databases need an explicit upgrade.** The old single-tenant tables contain data that cannot be backfilled automatically into the multi-tenant schema. See [Existing single-tenant database](./setup-and-seed.md#existing-single-tenant-database) before running `db push` against an existing installation.

@@ -56,16 +56,25 @@ Admin routes never accept an `organizationId` from the client except for superad
 
 ## Real-time strategy
 
-The platform uses polling because the database is the source of truth and the app may run behind a load balancer without sticky sessions.
+When `NEXT_PUBLIC_REALTIME_ENABLED=true`, live surfaces use Supabase Realtime Broadcast on private channels, with polling as the snapshot and fallback source. With the flag off (the default), the app is polling-only exactly as before.
 
-| Surface | Interval | Endpoint |
+| Surface | Connected | Fallback / resync |
 | --- | --- | --- |
-| Internal live stage | 3 s | `GET /api/live?competitionId=...` |
-| Admin live tab | 3 s | `GET /api/live?competitionId=...` |
-| Judge console | 4 s | `GET /api/judge/workspace?competitionId=...` |
-| Public leaderboard | 5 s | `GET /api/public/competitions/[slug]/leaderboard?groupId=...` |
+| Internal live stage | `competition:<id>:stage` + 15 s safety poll | 3 s `GET /api/live` |
+| Admin live tab | `competition:<id>:staff` (full payload) + 15 s | 3 s `GET /api/live` |
+| Judge console | `competition:<id>:staff` (aggregate slice) + 15 s | 3 s `GET /api/judge/workspace` |
+| Public leaderboard | — | 5 s HTTP cache/poll |
 
-All pollers use `src/hooks/usePolling.ts`: requests never overlap and pause while the document is hidden. Errors are ignored during quiet refreshes so a temporary network failure does not clear the screen. Server-sent events or WebSockets can replace polling later without changing the data model; the write APIs already return the updated state.
+- `GET /api/realtime/token` mints a 10-minute JWT only after the normal `getSession` + `hasCompetitionAccess` guard (or, for `surface=stage`, `publicLiveStage` + a non-null code + the stage cookie). Tokens carry `app_role` and `competition_id`; RLS on `realtime.messages` scopes them to one competition topic. Supabase Auth is not used.
+- After each committed mutation, the route publishes the already-computed payload to `:staff` (full) and `:stage` (filtered) with `after()`. Vercel functions are not held open per viewer; browsers connect directly to Supabase.
+- Stage payloads never include judge identities, passage rows, or points. Filtering is derived from the resolved access path, so a code-only viewer cannot widen it with a query parameter.
+- Each payload/patch carries a database-derived `revision` (newest `LiveState`, participant, or score timestamp). Clients always load an HTTP snapshot first and ignore older snapshots/patches.
+- Sockets, token refresh, and quota failures degrade to 3 s polling automatically. Rollback is setting the flag to `false`.
+- No Prisma migration is involved. Realtime policies are applied manually from `supabase/realtime-policies.sql`. Setup and acceptance: [realtime-runbook.md](./realtime-runbook.md).
+
+All pollers use `src/hooks/usePolling.ts`: requests never overlap and pause while the document is hidden. Errors are ignored during quiet refreshes so a temporary network failure does not clear the screen.
+
+A proposed Cloudflare implementation — a WebSocket gateway with one Durable Object per competition, short-lived tickets, signed publishes, and polling fallback — remains specified in [realtime-cloudflare.md](./realtime-cloudflare.md) but is not implemented. The Supabase alternative is now in the codebase behind the flag; see [realtime-vercel-supabase.md](./realtime-vercel-supabase.md).
 
 ## Live turn state machine
 
