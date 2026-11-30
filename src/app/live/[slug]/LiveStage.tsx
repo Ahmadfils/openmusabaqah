@@ -3,6 +3,8 @@
 import { useCallback, useState } from 'react';
 import { CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { usePolling } from '@/hooks/usePolling';
+import { formatMessage } from '@/i18n/format';
+import { useI18n } from '@/i18n/client';
 
 type LivePayload = {
     state: {
@@ -33,6 +35,7 @@ export default function LiveStage({
     competition: { id: string; name: string; slug: string; status: string; organizationName: string };
     canControl: boolean;
 }) {
+    const { dict } = useI18n();
     const [data, setData] = useState<LivePayload | null>(null);
     const [error, setError] = useState('');
     const [selecting, setSelecting] = useState<number | null>(null);
@@ -43,13 +46,13 @@ export default function LiveStage({
                 credentials: 'same-origin',
             });
             const payload = await res.json();
-            if (!res.ok) throw new Error(payload.error || 'Unable to load the live stage');
+            if (!res.ok) throw new Error(payload.error || dict.live.unable);
             setData(payload);
             setError('');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unable to load the live stage');
+            setError(err instanceof Error ? err.message : dict.live.unable);
         }
-    }, [competition.id]);
+    }, [competition.id, dict]);
 
     usePolling(load, 3000);
 
@@ -64,10 +67,10 @@ export default function LiveStage({
                 body: JSON.stringify({ competitionId: competition.id, action: 'select_batch', batchNumber }),
             });
             const payload = await res.json();
-            if (!res.ok) throw new Error(payload.error || 'Unable to select this batch');
+            if (!res.ok) throw new Error(payload.error || dict.live.selectError);
             setData(payload);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unable to select this batch');
+            setError(err instanceof Error ? err.message : dict.live.selectError);
             await load();
         } finally {
             setSelecting(null);
@@ -109,7 +112,7 @@ export default function LiveStage({
                             <Clock size={64} className="text-gold-400" />
                         </div>
                         <h1 className="text-5xl font-black uppercase tracking-tight text-white md:text-7xl">
-                            Waiting <span className="gold-text">Questions</span>
+                            {dict.live.waitingPrefix} <span className="gold-text">{dict.live.waitingHighlight}</span>
                         </h1>
                     </section>
                 ) : selectedBatch !== null ? (
@@ -123,7 +126,7 @@ export default function LiveStage({
                         </h1>
                         {pendingJudges > 0 && (
                             <p className="mt-10 text-sm font-bold uppercase tracking-[0.25em] text-turquoise-400">
-                                Waiting for {pendingJudges} judge{pendingJudges === 1 ? '' : 's'} to submit
+                                {formatMessage(dict.live.waitingJudges, { count: pendingJudges })}
                             </p>
                         )}
                     </section>
@@ -131,7 +134,7 @@ export default function LiveStage({
                     <section className="animate-fade-in">
                         {availableBatches.length === 0 ? (
                             <p className="text-xs font-bold uppercase tracking-[0.3em] text-turquoise-600">
-                                No batches available
+                                {dict.live.noBatches}
                             </p>
                         ) : (
                             <div className="flex flex-wrap items-center justify-center gap-4">
@@ -142,7 +145,7 @@ export default function LiveStage({
                                             onClick={() => selectBatch(batch.batchNumber)}
                                             disabled={selecting !== null}
                                             className="number-tile-available !h-24 !w-24 !rounded-2xl !text-3xl sm:!h-28 sm:!w-28 sm:!text-4xl"
-                                            aria-label={`Batch ${batch.batchNumber}`}
+                                            aria-label={formatMessage(dict.live.batchLabel, { number: batch.batchNumber })}
                                         >
                                             {selecting === batch.batchNumber ? (
                                                 <Loader2 size={28} className="animate-spin" />
@@ -154,7 +157,7 @@ export default function LiveStage({
                                         <div
                                             key={batch.batchNumber}
                                             className="number-tile-available !h-24 !w-24 cursor-default !rounded-2xl !text-3xl sm:!h-28 sm:!w-28 sm:!text-4xl"
-                                            aria-label={`Batch ${batch.batchNumber}`}
+                                            aria-label={formatMessage(dict.live.batchLabel, { number: batch.batchNumber })}
                                         >
                                             {batch.batchNumber}
                                         </div>

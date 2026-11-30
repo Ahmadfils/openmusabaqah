@@ -3,24 +3,25 @@ import { BookOpen, Building2, Sparkles, Star, Trophy, Users } from 'lucide-react
 import SectionHeading from './SectionHeading';
 import StatCounter from './StatCounter';
 import type { CmsMilestoneItem, CmsStatItem, CmsTeamMemberItem, CmsTestimonialItem } from '@/lib/cms-types';
+import type { Dictionary } from '@/i18n/types';
 
-export function VisionSection({ milestones }: { milestones: CmsMilestoneItem[] }) {
+export function VisionSection({ milestones, dict }: { milestones: CmsMilestoneItem[]; dict: Dictionary }) {
     return (
         <section id="about" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
                 <div>
                     <SectionHeading
-                        eyebrow="Vision & milestones"
-                        title="Built for fair, dignified Quran competitions"
-                        description="We believe every reciter deserves transparent judging and every organizer deserves reliable tools. OpenMusabaqa replaces paper tallies and spreadsheets with one calm, auditable workflow."
+                        eyebrow={dict.vision.eyebrow}
+                        title={dict.vision.title}
+                        description={dict.vision.description}
                     />
                     <div className="mt-8 grid gap-3 sm:grid-cols-2">
                         {[
-                            ['Independent judging', 'Each judge submits from their own device. Scores are reconciled automatically.'],
-                            ['Tenant isolation', 'Every organization owns its competitions, judges and participants.'],
-                            ['Public trust', 'Verified organizations publish live leaderboards anyone can inspect.'],
-                            ['Email communications', 'Verification, judge invitations and announcements in one place.'],
-                        ].map(([title, text]) => (
+                            dict.vision.pillars.judging,
+                            dict.vision.pillars.isolation,
+                            dict.vision.pillars.trust,
+                            dict.vision.pillars.email,
+                        ].map(({ title, text }) => (
                             <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-4">
                                 <p className="text-sm font-bold text-white">{title}</p>
                                 <p className="mt-1 text-xs leading-relaxed text-turquoise-400">{text}</p>
@@ -78,13 +79,19 @@ export function StatsSection({ stats }: { stats: CmsStatItem[] }) {
     );
 }
 
-export function TestimonialsSection({ testimonials }: { testimonials: CmsTestimonialItem[] }) {
+export function TestimonialsSection({
+    testimonials,
+    dict,
+}: {
+    testimonials: CmsTestimonialItem[];
+    dict: Dictionary;
+}) {
     return (
         <section id="stories" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-                eyebrow="Testimonies"
-                title="Trusted on and off the stage"
-                description="Judges, organizers and reciters describe what changes when the process is transparent."
+                eyebrow={dict.testimonials.eyebrow}
+                title={dict.testimonials.title}
+                description={dict.testimonials.description}
                 center
             />
             <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -112,13 +119,13 @@ export function TestimonialsSection({ testimonials }: { testimonials: CmsTestimo
     );
 }
 
-export function TeamSection({ team }: { team: CmsTeamMemberItem[] }) {
+export function TeamSection({ team, dict }: { team: CmsTeamMemberItem[]; dict: Dictionary }) {
     return (
         <section id="team" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-                eyebrow="The team"
-                title="Three founders, one mission"
-                description="A small team with deep roots in Quran education, software engineering and competition operations."
+                eyebrow={dict.team.eyebrow}
+                title={dict.team.title}
+                description={dict.team.description}
             />
             <div className="mt-10 grid gap-6 md:grid-cols-3">
                 {team.map((member) => (

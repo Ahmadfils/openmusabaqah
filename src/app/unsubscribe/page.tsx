@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 import UnsubscribeClient from './UnsubscribeClient';
+import { getI18n } from '@/i18n/server';
 
-export const metadata: Metadata = {
-    title: 'Unsubscribe',
-    robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const { dict } = await getI18n();
+    return {
+        title: dict.meta.unsubscribeTitle,
+        robots: { index: false, follow: false },
+    };
+}
 
 export default async function UnsubscribePage({
     searchParams,

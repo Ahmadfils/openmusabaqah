@@ -27,6 +27,14 @@ body {
   color: #e2e8f0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 @layer components {
   .glass-card {
     @apply backdrop-blur-md bg-white/5 border border-turquoise-700/30 rounded-2xl;

@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 type Option = { value: string; label: string };
 
@@ -44,7 +45,7 @@ export default function SearchableSelect({
     disabled = false,
     id,
     title,
-    placeholder = 'Select…',
+    placeholder,
     'aria-label': ariaLabel,
 }: {
     value?: string | number;
@@ -57,6 +58,8 @@ export default function SearchableSelect({
     placeholder?: string;
     'aria-label'?: string;
 }) {
+    const { dict } = useI18n();
+    const placeholderText = placeholder ?? dict.searchable.select;
     const options = useMemo(() => extractOptions(children), [children]);
     const currentValue = String(value ?? '');
     const selected = options.find((option) => option.value === currentValue) ?? null;
@@ -152,7 +155,7 @@ export default function SearchableSelect({
         }
     };
 
-    const label = selected?.label || (currentValue ? currentValue : placeholder);
+    const label = selected?.label || (currentValue ? currentValue : placeholderText);
 
     return (
         <>
@@ -203,14 +206,14 @@ export default function SearchableSelect({
                                     setHighlight(0);
                                 }}
                                 onKeyDown={onSearchKeyDown}
-                                placeholder="Search…"
-                                aria-label="Search options"
+                                placeholder={dict.searchable.search}
+                                aria-label={dict.searchable.search}
                                 className="w-full rounded-lg border border-turquoise-700/40 bg-turquoise-900/40 py-1.5 pl-8 pr-2 text-sm text-white focus:outline-none"
                             />
                         </div>
                         <ul role="listbox" className="overflow-y-auto p-1" style={{ maxHeight: Math.max(120, rect.maxHeight - 52) }}>
                             {filtered.length === 0 && (
-                                <li className="px-3 py-2 text-xs text-turquoise-500">No results</li>
+                                <li className="px-3 py-2 text-xs text-turquoise-500">{dict.searchable.noResults}</li>
                             )}
                             {filtered.map((option, index) => {
                                 const isSelected = option.value === currentValue;

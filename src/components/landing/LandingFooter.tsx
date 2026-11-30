@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Facebook, Instagram, Linkedin, Mail, Phone, Twitter, Youtube } from 'lucide-react';
 import type { CmsContactContent } from '@/lib/cms-types';
+import type { Dictionary } from '@/i18n/types';
 
 function TikTokIcon({ size = 16 }: { size?: number }) {
     return (
@@ -11,7 +12,7 @@ function TikTokIcon({ size = 16 }: { size?: number }) {
     );
 }
 
-export default function LandingFooter({ contact }: { contact: CmsContactContent }) {
+export default function LandingFooter({ contact, dict }: { contact: CmsContactContent; dict: Dictionary }) {
     const socialLinks = [
         { label: 'LinkedIn', href: contact.linkedin, Icon: Linkedin },
         { label: 'Facebook', href: contact.facebook, Icon: Facebook },
@@ -35,12 +36,11 @@ export default function LandingFooter({ contact }: { contact: CmsContactContent 
                             <span className="text-sm font-black uppercase tracking-[0.18em] text-white">OpenMusabaqa</span>
                         </div>
                         <p className="mt-3 text-xs leading-relaxed text-turquoise-400">
-                            A multi-organization platform for Quran competitions: independent judging, live stages, public registration and
-                            verified leaderboards.
+                            {dict.footer.description}
                         </p>
                         {socialLinks.length > 0 && (
                             <div className="mt-5">
-                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Follow us</p>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">{dict.footer.follow}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                     {socialLinks.map(({ label, href, Icon }) => (
                                         <a
@@ -61,25 +61,25 @@ export default function LandingFooter({ contact }: { contact: CmsContactContent 
 
                     <div className="grid grid-cols-2 gap-8 text-xs sm:grid-cols-3">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Platform</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">{dict.footer.platform}</p>
                             <ul className="mt-3 space-y-2 text-turquoise-300">
-                                <li><Link href="/results" className="hover:text-gold-300">Competitions</Link></li>
-                                <li><a href="#leaderboards" className="hover:text-gold-300">Leaderboards</a></li>
-                                <li><a href="#newsletter" className="hover:text-gold-300">Newsletter</a></li>
-                                <li><Link href="/unsubscribe" className="hover:text-gold-300">Unsubscribe</Link></li>
-                                <li><a href="#gallery" className="hover:text-gold-300">Gallery</a></li>
+                                <li><Link href="/results" className="hover:text-gold-300">{dict.nav.competitions}</Link></li>
+                                <li><a href="#leaderboards" className="hover:text-gold-300">{dict.nav.leaderboards}</a></li>
+                                <li><a href="#newsletter" className="hover:text-gold-300">{dict.nav.newsletter}</a></li>
+                                <li><Link href="/unsubscribe" className="hover:text-gold-300">{dict.newsletter.unsubscribe}</Link></li>
+                                <li><a href="#gallery" className="hover:text-gold-300">{dict.nav.gallery}</a></li>
                             </ul>
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Organizations</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">{dict.footer.organizations}</p>
                             <ul className="mt-3 space-y-2 text-turquoise-300">
-                                <li><Link href="/signup" className="hover:text-gold-300">Start Musabaqa</Link></li>
-                                <li><Link href="/login" className="hover:text-gold-300">Sign in</Link></li>
+                                <li><Link href="/signup" className="hover:text-gold-300">{dict.common.start}</Link></li>
+                                <li><Link href="/login" className="hover:text-gold-300">{dict.common.signIn}</Link></li>
                             </ul>
                         </div>
                         {hasContact && (
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Contact</p>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">{dict.footer.contact}</p>
                                 <ul className="mt-3 space-y-2 text-turquoise-300">
                                     {contact.partnerEmail && (
                                         <li>
@@ -109,8 +109,8 @@ export default function LandingFooter({ contact }: { contact: CmsContactContent 
                 </div>
 
                 <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11px] text-turquoise-600 sm:flex-row">
-                    <p>© {new Date().getFullYear()} OpenMusabaqa. All rights reserved.</p>
-                    <p>Built for fair, dignified Quran competitions.</p>
+                    <p>© {new Date().getFullYear()} OpenMusabaqa. {dict.footer.rights}</p>
+                    <p>{dict.footer.builtFor}</p>
                 </div>
             </div>
         </footer>
