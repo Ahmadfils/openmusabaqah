@@ -85,28 +85,60 @@ function relabelLanguages(root: HTMLElement | null): void {
     });
 }
 
-function hasActiveTranslation(): boolean {
-    if (typeof document === 'undefined') return false;
+function translationTarget(): string | null {
+    if (typeof document === 'undefined') return null;
     const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-    if (!match) return false;
-    const target = decodeURIComponent(match[1]).split('/').filter(Boolean).pop();
+    if (!match) return null;
+    return decodeURIComponent(match[1]).split('/').filter(Boolean).pop() ?? null;
+}
+
+function hasActiveTranslation(): boolean {
+    const target = translationTarget();
     return Boolean(target && target !== 'en');
+}
+
+function isConsolePath(pathname: string): boolean {
+    return ['/admin', '/judge', '/superadmin'].some(
+        (path) => pathname === path || pathname.startsWith(`${path}/`),
+    );
+}
+
+function isDocumentTranslated(): boolean {
+    const html = document.documentElement;
+    const body = document.body;
+    return (
+        html.classList.contains('translated-ltr') ||
+        html.classList.contains('translated-rtl') ||
+        body.classList.contains('translated-ltr') ||
+        body.classList.contains('translated-rtl') ||
+        Boolean(document.querySelector('body > .skiptranslate'))
+    );
+}
+
+function forceEnglishTranslation(): void {
+    const { hostname } = window.location;
+    document.cookie = 'googtrans=/en/en; path=/';
+    document.cookie = `googtrans=/en/en; path=/; domain=${hostname}`;
+    document.cookie = `googtrans=/en/en; path=/; domain=.${hostname}`;
 }
 
 export default function GoogleTranslate() {
     const pathname = usePathname();
-    const hidden =
-        pathname === '/admin' ||
-        pathname.startsWith('/admin/') ||
-        pathname === '/judge' ||
-        pathname.startsWith('/judge/') ||
-        pathname === '/superadmin' ||
-        pathname.startsWith('/superadmin/');
+    const hidden = isConsolePath(pathname);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const [active, setActive] = useState(false);
     const [mounted, setMounted] = useState(false);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+    useEffect(() => {
+        if (!hidden) return;
+        const translated = isDocumentTranslated();
+        const target = translationTarget();
+        if (!translated && (!target || target === 'en')) return;
+        forceEnglishTranslation();
+        if (translated) window.location.reload();
+    }, [hidden]);
 
     useEffect(() => {
         if (hidden || !hasActiveTranslation()) return;
