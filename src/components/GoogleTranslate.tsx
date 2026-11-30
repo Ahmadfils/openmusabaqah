@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Languages, Loader2 } from 'lucide-react';
+import { Languages, Loader2, X } from 'lucide-react';
 
 type TranslateOptions = {
     pageLanguage: string;
@@ -60,7 +60,9 @@ function loadScript(): Promise<void> {
 function initializeWidget(): boolean {
     const win = googleWindow();
     const TranslateElement = win.google?.translate?.TranslateElement;
-    if (!TranslateElement || !document.getElementById(CONTAINER_ID)) return false;
+    const container = document.getElementById(CONTAINER_ID);
+    if (!TranslateElement || !container) return false;
+    if (container.childElementCount > 0) return true;
 
     new TranslateElement(
         {
@@ -91,19 +93,30 @@ export default function GoogleTranslate() {
         pathname === '/superadmin' ||
         pathname.startsWith('/superadmin/');
 
+    const containerRef = useRef<HTMLDivElement>(null);
     const [active, setActive] = useState(false);
+    const [mounted, setMounted] = useState(false);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
     useEffect(() => {
         if (hidden || !hasActiveTranslation()) return;
-        const timer = window.setTimeout(() => setActive(true), 0);
+        const timer = window.setTimeout(() => setMounted(true), 0);
         return () => window.clearTimeout(timer);
     }, [hidden]);
 
     useEffect(() => {
-        if (hidden || !active) return;
+        if (hidden || !mounted) return;
 
         let cancelled = false;
+        let closeTimer: number | null = null;
+        const container = containerRef.current;
+        const onLanguageChange = (event: Event) => {
+            if (!(event.target as HTMLElement)?.classList?.contains('goog-te-combo')) return;
+            if (closeTimer) window.clearTimeout(closeTimer);
+            closeTimer = window.setTimeout(() => setActive(false), 600);
+        };
+        container?.addEventListener('change', onLanguageChange);
+
         const timer = window.setTimeout(() => {
             loadScript()
                 .then(() => {
@@ -116,26 +129,51 @@ export default function GoogleTranslate() {
         }, 0);
 
         return () => {
+            container?.removeEventListener('change', onLanguageChange);
+            if (closeTimer) window.clearTimeout(closeTimer);
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [active, hidden]);
+    }, [mounted, hidden]);
 
     if (hidden) return null;
 
     return (
         <div className="fixed bottom-5 left-5 z-40 print:hidden">
-            {!active ? (
+            {!active && (
                 <button
                     type="button"
-                    onClick={() => setActive(true)}
+                    onClick={() => {
+                        setMounted(true);
+                        setActive(true);
+                    }}
+                    aria-label="Translate page"
+                    title="Translate page"
+                    translate="no"
+                    data-testid="google-translate-toggle"
                     className="flex items-center gap-2 rounded-full border border-white/10 bg-[#042f2e]/90 px-3.5 py-2 text-xs font-semibold text-turquoise-200 shadow-lg shadow-black/20 backdrop-blur transition-colors hover:border-gold-500/40 hover:text-gold-300"
                 >
                     <Languages size={15} /> Translate
                 </button>
-            ) : (
-                <div className="rounded-xl border border-white/10 bg-[#042f2e]/95 px-3 py-2 shadow-xl shadow-black/30 backdrop-blur">
-                    <div id={CONTAINER_ID} />
+            )}
+            {mounted && (
+                <div
+                    className={`relative rounded-xl border border-white/10 bg-[#042f2e]/95 px-3 py-2 shadow-xl shadow-black/30 backdrop-blur ${
+                        active ? '' : 'invisible pointer-events-none'
+                    }`}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setActive(false)}
+                        aria-label="Close translator"
+                        title="Close translator"
+                        translate="no"
+                        data-testid="google-translate-close"
+                        className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#042f2e] text-turquoise-300 shadow-md transition-colors hover:border-gold-500/40 hover:text-gold-300"
+                    >
+                        <X size={12} />
+                    </button>
+                    <div id={CONTAINER_ID} ref={containerRef} />
                     {status === 'loading' && (
                         <span className="mt-1 flex items-center gap-1.5 text-[10px] text-turquoise-400">
                             <Loader2 size={11} className="animate-spin" /> Loading…

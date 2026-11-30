@@ -36,7 +36,10 @@ section[id] {
 }
 
 /* Google Translate: hide the top banner and keep the floating widget compact. */
-.goog-te-banner-frame.skiptranslate {
+body > .skiptranslate,
+body > .skiptranslate > iframe,
+.goog-te-banner-frame.skiptranslate,
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd {
   display: none !important;
 }
 
