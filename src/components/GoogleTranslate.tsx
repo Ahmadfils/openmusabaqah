@@ -23,7 +23,7 @@ type GoogleTranslateWindow = Window & {
 
 const SCRIPT_ID = 'google-translate-script';
 const CONTAINER_ID = 'google_translate_element';
-const INCLUDED_LANGUAGES = 'en,fr,rn,sw';
+const INCLUDED_LANGUAGES = 'en,fr,ar,rn,sw';
 let scriptPromise: Promise<void> | null = null;
 
 function googleWindow(): GoogleTranslateWindow {
@@ -75,6 +75,16 @@ function initializeWidget(): boolean {
     return true;
 }
 
+// Google labels the rn option "Rundi"; keep the app's preferred name.
+function relabelLanguages(root: HTMLElement | null): void {
+    if (!root) return;
+    root.querySelectorAll<HTMLOptionElement>('select.goog-te-combo option').forEach((option) => {
+        if (option.value === 'rn' && option.textContent !== 'Kirundi') {
+            option.textContent = 'Kirundi';
+        }
+    });
+}
+
 function hasActiveTranslation(): boolean {
     if (typeof document === 'undefined') return false;
     const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
@@ -109,6 +119,7 @@ export default function GoogleTranslate() {
 
         let cancelled = false;
         let closeTimer: number | null = null;
+        let labelObserver: MutationObserver | null = null;
         const container = containerRef.current;
         const onLanguageChange = (event: Event) => {
             if (!(event.target as HTMLElement)?.classList?.contains('goog-te-combo')) return;
@@ -122,6 +133,11 @@ export default function GoogleTranslate() {
                 .then(() => {
                     if (cancelled) return;
                     setStatus(initializeWidget() ? 'ready' : 'error');
+                    relabelLanguages(container);
+                    if (container) {
+                        labelObserver = new MutationObserver(() => relabelLanguages(container));
+                        labelObserver.observe(container, { childList: true, subtree: true, characterData: true });
+                    }
                 })
                 .catch(() => {
                     if (!cancelled) setStatus('error');
@@ -129,6 +145,7 @@ export default function GoogleTranslate() {
         }, 0);
 
         return () => {
+            labelObserver?.disconnect();
             container?.removeEventListener('change', onLanguageChange);
             if (closeTimer) window.clearTimeout(closeTimer);
             cancelled = true;
