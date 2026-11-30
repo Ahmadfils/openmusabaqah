@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import {
     handleRoute,
@@ -17,7 +17,8 @@ import {
     updateParticipant,
     type ParticipantInput,
 } from '@/lib/participants';
-import { markParticipantJudged, reopenParticipant } from '@/lib/live';
+import { markParticipantJudged, reopenParticipant, statePayload } from '@/lib/live';
+import { publishLive } from '@/lib/realtime-publish';
 import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
@@ -192,6 +193,28 @@ export async function PUT(request: Request) {
             participant = await prisma.participant.findUnique({
                 where: { id },
                 include: { group: { select: { id: true, name: true } } },
+            });
+        }
+
+        if (body.isJudged !== undefined && participant) {
+            const changed = participant;
+            const competitionId = existing.competitionId;
+            after(async () => {
+                try {
+                    const payload = await statePayload(competitionId);
+                    await publishLive(competitionId, payload, {
+                        participantChange: {
+                            id: changed.id,
+                            isJudged: changed.isJudged,
+                            judgedAt: changed.judgedAt?.toISOString() ?? null,
+                            reopenedAt: changed.reopenedAt?.toISOString() ?? null,
+                            batchNumber: changed.batchNumber,
+                            updatedAt: changed.updatedAt.toISOString(),
+                        },
+                    });
+                } catch (error) {
+                    console.warn('[realtime] participant publish failed', error);
+                }
             });
         }
 

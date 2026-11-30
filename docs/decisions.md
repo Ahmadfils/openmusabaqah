@@ -143,3 +143,23 @@
 **Why:** Landing stats and previews are not personalized; querying them on every visit dominated read load. Idle dashboards and projector tabs should not poll invisibly.
 
 **Trade-off:** Landing statistics can be up to 30 seconds stale, and a hidden tab resumes with one immediate refresh when it becomes visible.
+
+## ADR-019 — Proposed: Cloudflare Durable Objects gateway for realtime
+
+**Status:** Proposed, not implemented. ADR-005 polling remains current until rollout.
+
+**Decision:** Replace 3–5 s polling on staff live surfaces with a Cloudflare Worker WebSocket gateway backed by one Durable Object per competition. Next.js keeps PostgreSQL as the source of truth, mints 60-second connection tickets, and publishes the already-computed `statePayload` after each committed mutation over an HMAC-signed endpoint. Public leaderboards stay HTTP and are edge-cached for ~3 seconds; polling remains as fallback and resync.
+
+**Why:** Polling generates roughly 200 database queries per second at 100 live viewers and cannot deliver sub-second state. Durable Objects provide ordered per-room fan-out with hibernating sockets, so idle stages cost no duration and no reads. The hybrid keeps the existing Next.js/Prisma deployment and authentication model intact, unlike a full OpenNext migration.
+
+**Trade-off:** A second deploy target, a new signed publish path, role-filtered payloads to protect judge data, and two code paths during the bake period. A single room is single-threaded, which is ample for staff screens but means anonymous crowds must use cached HTTP rather than sockets. Full design, protocol, testing, and cost model: [realtime-cloudflare.md](./realtime-cloudflare.md). If the deployment must stay on Vercel + Supabase, the alternative using Supabase Realtime Broadcast with private channels, custom JWT/RLS authorization, and server-side HTTP publishes is specified in [realtime-vercel-supabase.md](./realtime-vercel-supabase.md).
+
+## ADR-020 — Supabase Realtime Broadcast with custom-JWT RLS
+
+**Status:** Implemented 2026-11-28 behind `NEXT_PUBLIC_REALTIME_ENABLED` (default `false`). Polling remains the snapshot and fallback transport. Supersedes ADR-019 for the current Vercel + Supabase deployment; the Cloudflare design remains proposed.
+
+**Decision:** Keep Next.js as the only writer and PostgreSQL as the source of truth. After a mutation commits, publish the already-computed live payload over HTTP to two private Supabase Realtime topics per competition: `:staff` (full payload) and `:stage` (filtered). Browsers subscribe directly to Supabase. Because the app keeps its own HMAC session cookie (ADR-002) and does not use Supabase Auth, `GET /api/realtime/token` mints a 10-minute Supabase-compatible JWT after the normal access guard, carrying `role=authenticated`, `app_role`, and `competition_id`. RLS on `realtime.messages` (the only surface a browser reaches directly) authorizes the topic from those claims. The judge console subscribes to the shared `staff` topic and applies only the active participant's aggregate slice; it never receives other judges' points. Payloads carry a database-derived `revision`, and the live stage is filtered by the resolved access path, not by a client query parameter.
+
+**Why:** The live surfaces polled every 3 s, which produced roughly 200 database queries per second at 100 stage viewers. Broadcast moves reads to mutation time, avoids per-connection Vercel function time, and keeps the existing deployment. Private channels plus custom claims give realtime authorization without adopting Supabase Auth or duplicating domain RLS. The shared judge topic avoids per-judge channels and per-judge payload fan-out while still delivering sub-second progress.
+
+**Trade-off:** Broadcast is at-most-once, so every client still loads an HTTP snapshot and keeps a 15 s safety poll; polling at 3 s resumes on failure. RLS decisions are cached until the token refreshes, so revocation lags by up to the 10-minute TTL (new tokens are blocked immediately by `sessionVersion`). The Free plan caps 200 concurrent connections and 100 messages/s, so a very large public stage audience degrades to polling. The Realtime policies are applied manually, not as a Prisma migration; domain tables intentionally keep no RLS because browsers never reach PostgREST and Prisma is the only client. Rollback is a flag change. Setup and acceptance: [realtime-runbook.md](./realtime-runbook.md).

@@ -1,10 +1,13 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { usePolling } from '@/hooks/usePolling';
+import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
+import { isRevisionCurrent } from '@/lib/live-revision';
 
 type LivePayload = {
+    revision: string;
     state: {
         status: string;
         currentGroupId: string | null;
@@ -20,7 +23,6 @@ type LivePayload = {
         isJudged: boolean;
         submittedCount: number;
         complete: boolean;
-        average: number | null;
     } | null;
     judgeCount: number;
     batches: { batchNumber: number; isUsed: boolean }[];
@@ -36,6 +38,19 @@ export default function LiveStage({
     const [data, setData] = useState<LivePayload | null>(null);
     const [error, setError] = useState('');
     const [selecting, setSelecting] = useState<number | null>(null);
+    const lastRevisionRef = useRef('');
+
+    const applyPayload = useCallback((payload: LivePayload) => {
+        if (!isRevisionCurrent(payload.revision, lastRevisionRef.current)) return;
+        lastRevisionRef.current = payload.revision;
+        setData(payload);
+        setError('');
+    }, []);
+
+    useEffect(() => {
+        lastRevisionRef.current = '';
+        setData(null);
+    }, [competition.id]);
 
     const load = useCallback(async () => {
         try {
@@ -44,14 +59,22 @@ export default function LiveStage({
             });
             const payload = await res.json();
             if (!res.ok) throw new Error(payload.error || 'Unable to load the live stage');
-            setData(payload);
-            setError('');
+            applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Unable to load the live stage');
         }
-    }, [competition.id]);
+    }, [competition.id, applyPayload]);
 
-    usePolling(load, 3000);
+    const { status } = useRealtimeChannel<LivePayload>({
+        competitionId: competition.id,
+        surface: 'stage',
+        onPatch: (patch) => applyPayload(patch.payload),
+        onResync: () => {
+            void load();
+        },
+    });
+
+    usePolling(load, status === 'live' ? 15_000 : 3_000);
 
     const selectBatch = async (batchNumber: number) => {
         setSelecting(batchNumber);
@@ -65,7 +88,7 @@ export default function LiveStage({
             });
             const payload = await res.json();
             if (!res.ok) throw new Error(payload.error || 'Unable to select this batch');
-            setData(payload);
+            applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Unable to select this batch');
             await load();

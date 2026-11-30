@@ -1,7 +1,21 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute, HttpError, readJson, requiredString } from '@/lib/http';
 import { requireCompetitionManager } from '@/lib/access';
+import { statePayload } from '@/lib/live';
+import { publishLive } from '@/lib/realtime-publish';
+
+/** judgeCount drives the stage's "waiting for N judges" line. */
+function publishJudgeCount(competitionId: string) {
+    after(async () => {
+        try {
+            const payload = await statePayload(competitionId);
+            await publishLive(competitionId, payload);
+        } catch (error) {
+            console.warn('[realtime] assignment publish failed', error);
+        }
+    });
+}
 
 export async function GET(request: Request) {
     return handleRoute(async () => {
@@ -56,6 +70,7 @@ export async function POST(request: Request) {
             },
         });
 
+        publishJudgeCount(competitionId);
         return NextResponse.json(assignment);
     });
 }
@@ -69,6 +84,7 @@ export async function DELETE(request: Request) {
         await requireCompetitionManager(competitionId);
 
         await prisma.judgeAssignment.deleteMany({ where: { competitionId, userId: judgeId } });
+        publishJudgeCount(competitionId);
         return NextResponse.json({ ok: true });
     });
 }

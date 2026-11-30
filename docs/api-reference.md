@@ -290,19 +290,20 @@ Manager. Deletes the assignment.
 
 Staff control the stage; viewers can watch it read-only after entering the competition's live stage code (issued by `POST /api/live/access`). All mutating actions still require competition access.
 
-### `GET /api/live?competitionId=...`
+### `GET /api/live?competitionId=...&stage=1`
 
-Competition access or a valid live stage cookie (when `publicLiveStage` is enabled). Returns:
+Staff competition access returns the full payload below. A valid live stage cookie (when `publicLiveStage` is enabled and a code was accepted) returns the **stage-filtered** payload: `judges`, `questions`, and `participant.average` are omitted, even if `stage=1` is left off. Staff may add `stage=1` to request the same lean shape for the venue screen.
 
 ```json
 {
   "competitionId": "...",
+  "revision": "2026-01-01T00:00:00.000Z",
   "state": { "competitionId": "...", "currentGroupId": null, "currentParticipantId": null, "currentBatchNumber": null, "status": "inactive", "updatedAt": "..." },
   "judgeCount": 2,
   "judges": [{ "id": "...", "username": "...", "displayName": "..." }],
   "participant": {
     "id": "...", "name": "...", "identifier": null, "groupId": "...", "batchNumber": 1,
-    "group": { "name": "..." }, "isJudged": false,
+    "group": { "name": "..." }, "isJudged": false, "judgedAt": null, "reopenedAt": null,
     "submittedCount": 1, "complete": false, "average": null
   },
   "batches": [{ "batchNumber": 1, "isUsed": false }],
@@ -312,7 +313,7 @@ Competition access or a valid live stage cookie (when `publicLiveStage` is enabl
 }
 ```
 
-`participant` is `null` when nobody is active. `batches` are for the active group; `questions` are the active batch's passage rows. Legacy `batch_selected` states are returned as `judging`.
+`revision` is the newest database timestamp that can change the payload (live state, active participant, or active scores). Clients ignore snapshots and patches older than the last applied revision. `participant` is `null` when nobody is active. `batches` are for the active group; `questions` are the active batch's passage rows. Legacy `batch_selected` states are returned as `judging`.
 
 ### `POST /api/live/access`
 
@@ -330,7 +331,16 @@ Body: `{ competitionId, action, ... }`.
 | `close` | Manager | — | Marks the active participant judged, marks the batch used, status `completed`. Used when judges are not scoring. |
 | `reset` | Competition access | — | Clears participant/group/batch; status `inactive`. |
 
-All actions return the full `GET` payload. `activate` rejects judged participants and participants without a group.
+All actions return the staff payload (including `revision`) and schedule a best-effort Realtime publish after the response. `activate` rejects judged participants and participants without a group.
+
+### `GET /api/realtime/token?competitionId=...&surface=staff|stage`
+
+Mints a 10-minute Supabase Realtime JWT for private channels. `surface` defaults to `staff`.
+
+- `staff` requires competition access (`ADMIN` for the owning organization, `JUDGE` with an active assignment, or `SUPERADMIN`).
+- `stage` also accepts a code holder, but only when the competition has `publicLiveStage`, a non-null `liveStageCode`, and the `om_live_<competitionId>` cookie. Code holders receive a stage-scoped token.
+- Claims: `role` and `aud` are `authenticated`, `sub` is the user id (or `stage:<competitionId>`), plus `app_role` (`admin|judge|superadmin|stage`) and `competition_id`. Policies on `realtime.messages` compare those claims with the topic.
+- Returns `{ "token": "...", "expiresIn": 600 }` with `Cache-Control: no-store`. Returns `500` when no signing method is configured.
 
 ---
 
@@ -350,7 +360,9 @@ Scoring access. Returns:
 - `batches` grouped by group with `isUsed` and the full passage questions (`surah`, `surahArabic`, `surahNumber`, `startAyah`, `endAyah`, `difficulty`);
 - `liveState` (legacy `batch_selected` normalized to `judging`);
 - `judges` (id, username, displayName, role) of active assignments;
-- `updatedAt`.
+- `revision` (newest live-state/active-participant/score timestamp) and `updatedAt`.
+
+The judge console subscribes to the `competition:<id>:staff` Realtime topic and applies the active participant's aggregate progress locally. `revision` lets it ignore a workspace snapshot that is older than the last applied patch.
 
 ### `POST /api/judge/score`
 
