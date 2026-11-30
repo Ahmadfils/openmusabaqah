@@ -38,7 +38,7 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [live-stage-upgrade.md](./live-stage-upgrade.md) | Internal stage, judged/reopen semantics, admin scoring, per-group boards, list APIs |
 | [realtime-cloudflare.md](./realtime-cloudflare.md) | Proposed Cloudflare realtime gateway: Durable Objects architecture, protocol, security, phased implementation, testing, rollout and costs |
 | [realtime-vercel-supabase.md](./realtime-vercel-supabase.md) | Implemented (flag-gated) Supabase Realtime design: Broadcast, custom JWT/RLS authorization, publish helper, client hook, limits and comparison with Durable Objects |
-| [realtime-runbook.md](./realtime-runbook.md) | Enabling Supabase Realtime: signing choice, env vars, applying the RLS policies, smoke test, rollback, Free-plan limits, troubleshooting |
+| [realtime-runbook.md](./realtime-runbook.md) | Realtime operations: Supabase signing-key import and rotation, P-256/ES256 troubleshooting, RLS policies, smoke test, rollback and limits |
 | [seo.md](./seo.md) | Metadata, canonicals, Google Search Console and indexing checks |
 
 ## Quick start

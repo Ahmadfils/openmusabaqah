@@ -4,6 +4,8 @@ Status: implemented behind `NEXT_PUBLIC_REALTIME_ENABLED` (default `false`) on 2
 
 Design: [realtime-vercel-supabase.md](./realtime-vercel-supabase.md). Decision: ADR-020 in [decisions.md](./decisions.md).
 
+> Checkout note: this runbook retains the original links to the design, ADR, policy SQL, smoke script, and route files. If those files are absent from the current branch, restore the realtime implementation before running the smoke test. The signing-key troubleshooting is standalone and can be used immediately.
+
 ## What moves onto Realtime
 
 | Surface | Channel | While connected | Fallback |
@@ -30,14 +32,87 @@ Supabase must trust the tokens minted by `GET /api/realtime/token`. Pick **one**
 1. Generate a P-256 private JWK:
 
    ```bash
-   node -e "const {generateKeyPairSync}=require('node:crypto');const {privateKey}=generateKeyPairSync('ec',{namedCurve:'P-256'});console.log(JSON.stringify({...privateKey.export({format:'jwk'}),kid:'openmusabaqa-realtime'}))"
+   npx supabase gen signing-key --algorithm ES256
    ```
 
-   (`supabase gen signing-key --algorithm ES256` is equivalent when the CLI is installed.)
+   Or use the repository generator, which always sets a UUID v4 `kid`:
 
-2. Dashboard → Project Settings → **JWT Signing Keys** → add a **standby key** by importing that JWK, using the same `kid`.
-3. **Rotate** to the imported key so the project trusts it. Keep the previous key until the smoke test passes.
-4. Set `SUPABASE_JWT_PRIVATE_JWK` to the JSON (single line) and `SUPABASE_JWT_KID` to the same `kid` in Vercel. Never expose either value to the browser.
+   ```bash
+   node scripts/generate-supabase-jwt-key.mjs
+   ```
+
+   The result has this shape. Save it before importing; Supabase cannot export an imported private key.
+
+   ```json
+   {
+     "kty": "EC",
+     "kid": "3a18cfe2-7226-43b0-bbb4-7c5242f2406e",
+     "d": "...",
+     "crv": "P-256",
+     "x": "...",
+     "y": "..."
+   }
+   ```
+
+   **`kid` must be a UUID v4.** A readable value such as `"openmusabaqa-realtime"` — used by an earlier version of this runbook — is rejected with `private_jwk.kid: Invalid UUID`.
+
+   If you already generated a key and only the `kid` is wrong, repair it without changing the key material:
+
+   ```bash
+   node -e "
+   const fs = require('fs');
+   const { randomUUID } = require('crypto');
+   const path = process.argv[1];
+   const jwk = JSON.parse(fs.readFileSync(path, 'utf8'));
+   jwk.kid = randomUUID();
+   fs.writeFileSync(path, JSON.stringify(jwk, null, 2) + '\n');
+   console.log('kid =', jwk.kid);
+   " .secrets/private.jwk.json
+   ```
+
+2. Validate before importing:
+
+   ```bash
+   node -e "
+   const fs = require('fs');
+   const jwk = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+   const required = ['kty', 'kid', 'd', 'crv', 'x', 'y'];
+   const missing = required.filter((key) => !jwk[key]);
+   if (jwk.keys) throw new Error('This is a JWKS. Paste one private JWK, not a keys array.');
+   if (missing.length) throw new Error('Missing fields: ' + missing.join(', '));
+   if (jwk.kty !== 'EC') throw new Error('kty must be EC');
+   if (jwk.crv !== 'P-256') throw new Error('crv must be P-256');
+   if (!uuid.test(jwk.kid)) throw new Error('kid is not a UUID v4: ' + jwk.kid);
+   for (const field of ['d', 'x', 'y']) {
+     if (typeof jwk[field] !== 'string' || jwk[field].length !== 43) {
+       throw new Error(field + ' must be a 43-character base64url string');
+     }
+   }
+   console.log('OK', { kid: jwk.kid, kty: jwk.kty, crv: jwk.crv });
+   " .secrets/private.jwk.json
+   ```
+
+3. Dashboard → Project Settings → **JWT Signing Keys** → **Create standby key** → **Import an existing private key**. Paste the full JWK including the outer `{}` and the `d` field. Do not paste a `{"keys":[...]}` JWKS.
+4. Wait about **5 minutes**. Supabase throttles signing-key state changes.
+5. **Rotate** to the imported key. The previous key becomes **Previously used** and still validates existing tokens.
+6. Set `SUPABASE_JWT_PRIVATE_JWK` to the JSON (single line) and `SUPABASE_JWT_KID` to the same `kid` in Vercel. Never expose either value to the browser.
+7. Keep the previous key until the staging smoke test passes and every token signed by it has expired (access-token lifetime plus 15 minutes), then revoke it.
+
+Verify the project publishes the key:
+
+```bash
+curl -s https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json \
+  | jq '.keys[] | {kid, alg, kty, crv}'
+```
+
+The JWT header must carry the same values:
+
+```json
+{ "alg": "ES256", "kid": "<same-uuid>", "typ": "JWT" }
+```
+
+If the app signs with Node's `crypto.sign`, pass `dsaEncoding: 'ieee-p1363'`. The default DER encoding is not valid JWS ES256 and will fail verification.
 
 ## 2. Environment
 
@@ -48,8 +123,8 @@ NEXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 SUPABASE_SECRET_KEY="sb_secret_..."          # server only
 SUPABASE_JWT_SECRET="..."                    # or the ES256 pair below
-SUPABASE_JWT_PRIVATE_JWK="..."
-SUPABASE_JWT_KID="..."
+SUPABASE_JWT_PRIVATE_JWK="..."               # single-line private JWK
+SUPABASE_JWT_KID="..."                       # must equal the JWK kid
 NEXT_PUBLIC_REALTIME_ENABLED="false"         # flip to true only after step 5
 ```
 
@@ -153,14 +228,48 @@ Manual checks that remain:
 | Publish 401/403 | Use the secret key (`sb_secret_...`), not the publishable key. |
 | Stage shows stale state | Check that the stage topic receives patches; the stage is always filtered and staff does not replace it. |
 | Too many connections | The Free plan cap; clients fall back to polling. Upgrade or reduce open staff tabs. |
+| `private_jwk.kid: Invalid UUID` | `kid` is missing or not a UUID. Set it to `crypto.randomUUID()` and re-import; see below. |
+| Import JSON parse error | The JSON was quoted or escaped by the shell. Paste raw JSON including the outer braces. |
+| `Create standby key` succeeds but rotation is greyed out | Supabase throttles signing-key state changes for about 5 minutes. Wait, then rotate. |
+| `Missing fields: d` or "unexpected token" | A public JWK or a JWKS was pasted. Paste one private JWK with `d`, `x`, and `y`. |
+| `signing method HS256 is invalid` | Tokens are still HS256 after the legacy secret was revoked. Sign ES256 with the imported key. |
+| `invalid JWT: unable to parse or verify signature` | Header `kid` does not match an advertised key, the wrong private key is configured, or the JWKS cache is stale. |
+| `auth.uid()` is null | `sub` is not a UUID. Use a UUID subject or read a custom claim instead. |
+| `Invalid key usage` when signing with jose/Deno | Add `use: "sig"` and `key_ops: ["sign"]` before `importJWK`. |
+| Private key lost | Supabase cannot export an imported key. Create a new standby key, rotate, and let old tokens expire. |
+
+### Fixing `private_jwk.kid: Invalid UUID`
+
+The P-256 key material is fine; Supabase validates the JWK's `kid` as a UUID before import. The earlier runbook's one-liner used `kid: "openmusabaqa-realtime"`, which fails this check.
+
+1. Generate a new compliant key with `npx supabase gen signing-key --algorithm ES256` or `node scripts/generate-supabase-jwt-key.mjs`.
+2. Or repair the existing JWK's `kid` with the `randomUUID()` command in section 1. Do not change `d`, `x`, `y`, `crv`, or `kty`.
+3. Validate the JSON with the command in section 1.
+4. Import the single private JWK, wait 5 minutes, then rotate.
+5. Confirm the `kid` is present in `/auth/v1/.well-known/jwks.json` and use the same `kid` in the JWT header.
+
+If the key was already imported under a non-UUID `kid`, do not attempt to edit it in place. Create a new standby key with the corrected JWK and keep the old key until it is revoked.
+
+JWKS caching is about 10 minutes at Supabase's edge, plus up to 10 minutes in the JS client. Allow that window before diagnosing a freshly rotated key as broken.
 
 ## Security checklist
 
 - `SUPABASE_SECRET_KEY` and the JWT signing material exist only in server env, never `NEXT_PUBLIC_*`.
+- The private JWK is a signing key. Do not log it, commit it, or paste it into tickets or chat. `.secrets/` and `*.jwk.json` are gitignored; back it up in a secret manager.
+- The JWK `kid` is a UUID v4 and matches the JWT header.
+- Import one private JWK with `d`; never paste a JWKS or a public-only key.
 - Token route reuses `getSession` + `hasCompetitionAccess`; stage tokens also require `publicLiveStage`, a non-null code, and the code cookie.
 - Stage tokens carry `app_role: stage` and can read only `:stage`.
 - Stage payloads are filtered server-side (no judges, questions, or average) on both the HTTP snapshot and the broadcast.
 - No authenticated insert policy; publishing uses the secret key only.
 - Token TTL ≤ 15 minutes; refresh before expiry.
 - Publish is non-throwing and time-bounded (1.5 s).
+- Rotate signing keys at least annually and outside live events.
 - Unit tests cover signing and the judge reducer; the staging smoke test covers the RLS matrix.
+
+## References
+
+- [Supabase JWT Signing Keys](https://supabase.com/docs/guides/auth/signing-keys)
+- [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization)
+- [Supabase Realtime Broadcast](https://supabase.com/docs/guides/realtime/broadcast)
+- [Supabase CLI reference](https://supabase.com/docs/reference/cli/introduction)
