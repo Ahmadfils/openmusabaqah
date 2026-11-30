@@ -1,7 +1,6 @@
 'use client';
 
 import type { LeaderboardGroup } from '@/lib/types';
-import { useI18n } from '@/i18n/client';
 
 export default function GroupTabs({
     groups,
@@ -12,13 +11,12 @@ export default function GroupTabs({
     selectedId: string | null;
     onChange: (groupId: string) => void;
 }) {
-    const { dict } = useI18n();
     if (groups.length === 0) return null;
 
     return (
         <div
             role="tablist"
-            aria-label={dict.groupTabs.ariaLabel}
+            aria-label="Competition groups"
             className="flex flex-wrap gap-2"
         >
             {groups.map((group) => {

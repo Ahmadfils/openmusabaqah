@@ -3,19 +3,18 @@ import Link from 'next/link';
 import { ArrowRight, Camera, ExternalLink, Handshake, ImageIcon } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import type { CmsCtaContent, CmsGalleryItem, CmsPartnerItem } from '@/lib/cms-types';
-import type { Dictionary } from '@/i18n/types';
 
-export function GallerySection({ items, dict }: { items: CmsGalleryItem[]; dict: Dictionary }) {
+export function GallerySection({ items }: { items: CmsGalleryItem[] }) {
     return (
         <section id="gallery" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <SectionHeading
-                    eyebrow={dict.gallery.eyebrow}
-                    title={dict.gallery.title}
-                    description={dict.gallery.description}
+                    eyebrow="Gallery"
+                    title="Moments from the competition floor"
+                    description="Ceremonies, judging rooms, live stages and the people who make each musabaqa memorable."
                 />
                 <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
-                    <Camera size={14} /> {dict.gallery.curated}
+                    <Camera size={14} /> Curated by the community
                 </span>
             </div>
 
@@ -51,13 +50,13 @@ const tierStyles: Record<string, string> = {
     partner: 'border-turquoise-500/30 bg-turquoise-500/[0.06] text-turquoise-200',
 };
 
-export function PartnersSection({ partners, dict }: { partners: CmsPartnerItem[]; dict: Dictionary }) {
+export function PartnersSection({ partners }: { partners: CmsPartnerItem[] }) {
     return (
         <section id="partners" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-                eyebrow={dict.partners.eyebrow}
-                title={dict.partners.title}
-                description={dict.partners.description}
+                eyebrow="Partners & sponsors"
+                title="Institutions standing behind the platform"
+                description="Mosques, academies, universities and media partners who help competitions reach more reciters."
                 center
             />
             <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -85,7 +84,7 @@ export function PartnersSection({ partners, dict }: { partners: CmsPartnerItem[]
                         <a key={partner.id} href={partner.website} target="_blank" rel="noreferrer" className={className}>
                             {content}
                             <span className="mt-2 inline-flex items-center gap-1 text-[10px] opacity-70">
-                                {dict.partners.visit} <ExternalLink size={10} />
+                                Visit <ExternalLink size={10} />
                             </span>
                         </a>
                     ) : (
@@ -99,7 +98,7 @@ export function PartnersSection({ partners, dict }: { partners: CmsPartnerItem[]
     );
 }
 
-export function CtaSection({ cta, dict }: { cta: CmsCtaContent; dict: Dictionary }) {
+export function CtaSection({ cta }: { cta: CmsCtaContent }) {
     return (
         <section id="sponsors" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <div className="relative overflow-hidden rounded-3xl border border-gold-500/25 bg-gradient-to-br from-turquoise-900/80 via-[#053b38] to-[#1c1917] p-8 md:p-12">
@@ -108,7 +107,7 @@ export function CtaSection({ cta, dict }: { cta: CmsCtaContent; dict: Dictionary
                 <div className="relative grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
                     <div>
                         <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.32em] text-gold-400">
-                            <Handshake size={14} /> {dict.cta.eyebrow}
+                            <Handshake size={14} /> Call to action
                         </p>
                         <h2 className="mt-3 max-w-2xl text-3xl font-black text-white md:text-4xl">{cta.title}</h2>
                         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-turquoise-200/80">{cta.description}</p>

@@ -1,0 +1,153 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Languages, Loader2 } from 'lucide-react';
+
+type TranslateOptions = {
+    pageLanguage: string;
+    includedLanguages?: string;
+    autoDisplay?: boolean;
+};
+
+type TranslateElementConstructor = new (options: TranslateOptions, elementId: string) => unknown;
+
+type GoogleTranslateWindow = Window & {
+    google?: {
+        translate?: {
+            TranslateElement?: TranslateElementConstructor;
+        };
+    };
+    googleTranslateElementInit?: () => void;
+};
+
+const SCRIPT_ID = 'google-translate-script';
+const CONTAINER_ID = 'google_translate_element';
+const INCLUDED_LANGUAGES = 'en,fr,rn,sw';
+let scriptPromise: Promise<void> | null = null;
+
+function googleWindow(): GoogleTranslateWindow {
+    return window as GoogleTranslateWindow;
+}
+
+function loadScript(): Promise<void> {
+    if (typeof window === 'undefined') return Promise.resolve();
+
+    const win = googleWindow();
+    if (win.google?.translate?.TranslateElement) return Promise.resolve();
+    if (scriptPromise) return scriptPromise;
+
+    scriptPromise = new Promise<void>((resolve, reject) => {
+        win.googleTranslateElementInit = () => resolve();
+
+        if (document.getElementById(SCRIPT_ID)) return;
+
+        const script = document.createElement('script');
+        script.id = SCRIPT_ID;
+        script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        script.async = true;
+        script.onerror = () => {
+            scriptPromise = null;
+            script.remove();
+            reject(new Error('Unable to load Google Translate'));
+        };
+        document.body.appendChild(script);
+    });
+
+    return scriptPromise;
+}
+
+function initializeWidget(): boolean {
+    const win = googleWindow();
+    const TranslateElement = win.google?.translate?.TranslateElement;
+    if (!TranslateElement || !document.getElementById(CONTAINER_ID)) return false;
+
+    new TranslateElement(
+        {
+            pageLanguage: 'en',
+            includedLanguages: INCLUDED_LANGUAGES,
+            autoDisplay: false,
+        },
+        CONTAINER_ID,
+    );
+    return true;
+}
+
+function hasActiveTranslation(): boolean {
+    if (typeof document === 'undefined') return false;
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+    if (!match) return false;
+    const target = decodeURIComponent(match[1]).split('/').filter(Boolean).pop();
+    return Boolean(target && target !== 'en');
+}
+
+export default function GoogleTranslate() {
+    const pathname = usePathname();
+    const hidden =
+        pathname === '/admin' ||
+        pathname.startsWith('/admin/') ||
+        pathname === '/judge' ||
+        pathname.startsWith('/judge/') ||
+        pathname === '/superadmin' ||
+        pathname.startsWith('/superadmin/');
+
+    const [active, setActive] = useState(false);
+    const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+    useEffect(() => {
+        if (hidden || !hasActiveTranslation()) return;
+        const timer = window.setTimeout(() => setActive(true), 0);
+        return () => window.clearTimeout(timer);
+    }, [hidden]);
+
+    useEffect(() => {
+        if (hidden || !active) return;
+
+        let cancelled = false;
+        const timer = window.setTimeout(() => {
+            loadScript()
+                .then(() => {
+                    if (cancelled) return;
+                    setStatus(initializeWidget() ? 'ready' : 'error');
+                })
+                .catch(() => {
+                    if (!cancelled) setStatus('error');
+                });
+        }, 0);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [active, hidden]);
+
+    if (hidden) return null;
+
+    return (
+        <div className="fixed bottom-5 left-5 z-40 print:hidden">
+            {!active ? (
+                <button
+                    type="button"
+                    onClick={() => setActive(true)}
+                    className="flex items-center gap-2 rounded-full border border-white/10 bg-[#042f2e]/90 px-3.5 py-2 text-xs font-semibold text-turquoise-200 shadow-lg shadow-black/20 backdrop-blur transition-colors hover:border-gold-500/40 hover:text-gold-300"
+                >
+                    <Languages size={15} /> Translate
+                </button>
+            ) : (
+                <div className="rounded-xl border border-white/10 bg-[#042f2e]/95 px-3 py-2 shadow-xl shadow-black/30 backdrop-blur">
+                    <div id={CONTAINER_ID} />
+                    {status === 'loading' && (
+                        <span className="mt-1 flex items-center gap-1.5 text-[10px] text-turquoise-400">
+                            <Loader2 size={11} className="animate-spin" /> Loading…
+                        </span>
+                    )}
+                    {status === 'error' && (
+                        <span className="block max-w-[180px] text-[10px] leading-snug text-amber-300">
+                            Translation unavailable. Check your connection and reload.
+                        </span>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}

@@ -5,12 +5,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, MapPin, Phone, UserRound, ArrowLeft } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { formatMessage } from '@/i18n/format';
-import { useI18n } from '@/i18n/client';
 
 export default function OrganizationSignupPage() {
-    const { dict } = useI18n();
     const [form, setForm] = useState({
         organizationName: '',
         organizationEmail: '',
@@ -35,7 +31,7 @@ export default function OrganizationSignupPage() {
         event.preventDefault();
         setError('');
         if (form.password !== form.confirmPassword) {
-            setError(dict.signup.passwordsMismatch);
+            setError('Passwords do not match');
             return;
         }
         setLoading(true);
@@ -46,7 +42,7 @@ export default function OrganizationSignupPage() {
                 body: JSON.stringify(form),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || dict.signup.unable);
+            if (!res.ok) throw new Error(data.error || 'Unable to create the organization');
             setSuccess({
                 email: form.organizationEmail,
                 sent: Boolean(data.verificationSent),
@@ -54,7 +50,7 @@ export default function OrganizationSignupPage() {
                 verificationUrl: data.verificationUrl,
             });
         } catch (err) {
-            setError(err instanceof Error ? err.message : dict.signup.unable);
+            setError(err instanceof Error ? err.message : 'Unable to create the organization');
         } finally {
             setLoading(false);
         }
@@ -62,7 +58,6 @@ export default function OrganizationSignupPage() {
 
     return (
         <main className="min-h-screen flex items-center justify-center p-6 py-12">
-            <LanguageSwitcher className="fixed right-4 top-4 z-50" />
             <div className="w-full max-w-3xl">
                 <Link href="/" className="flex items-center justify-center gap-3 mb-8 group">
                     <img
@@ -72,7 +67,7 @@ export default function OrganizationSignupPage() {
                     />
                     <div>
                         <p className="gold-text text-2xl font-black">OpenMusabaqa</p>
-                        <p className="text-turquoise-500 text-[10px] uppercase tracking-[0.25em]">{dict.signup.badge}</p>
+                        <p className="text-turquoise-500 text-[10px] uppercase tracking-[0.25em]">Organization onboarding</p>
                     </div>
                 </Link>
 
@@ -80,20 +75,20 @@ export default function OrganizationSignupPage() {
                     {success ? (
                         <div className="text-center">
                             <CheckCircle2 className="mx-auto text-emerald-400" size={48} />
-                            <h1 className="mt-5 text-3xl font-black text-white">{dict.signup.successTitle}</h1>
+                            <h1 className="mt-5 text-3xl font-black text-white">Organization created</h1>
                             <p className="mx-auto mt-3 max-w-lg text-sm text-turquoise-400">
-                                {success.username
-                                    ? formatMessage(dict.signup.successBody, {
-                                          email: success.email,
-                                          username: success.username,
-                                      })
-                                    : formatMessage(dict.signup.successBodyNoUsername, {
-                                          email: success.email,
-                                      })}
+                                We sent a verification link to <strong className="text-white">{success.email}</strong>. Confirm it to
+                                activate your workspace, then sign in{' '}
+                                {success.username ? (
+                                    <>with your admin username <strong className="text-white">{success.username}</strong>.</>
+                                ) : (
+                                    'with your admin username.'
+                                )}
                             </p>
                             {!success.sent && (
                                 <p className="mx-auto mt-4 max-w-lg rounded-xl border border-gold-500/20 bg-gold-500/10 px-4 py-3 text-xs text-gold-200">
-                                    {dict.signup.emailFallback}
+                                    We could not send the verification email automatically. Use the link below or contact support if it
+                                    does not arrive.
                                 </p>
                             )}
                             {success.verificationUrl && (
@@ -103,81 +98,81 @@ export default function OrganizationSignupPage() {
                             )}
                             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                                 <Link href="/verify-email" className="btn-gold px-5 py-2.5 text-sm">
-                                    {dict.signup.verificationHelp}
+                                    Verification help
                                 </Link>
                                 <Link href="/login" className="rounded-xl border border-white/10 px-5 py-2.5 text-sm text-turquoise-300 hover:text-white">
-                                    {dict.signup.goToSignIn}
+                                    Go to sign in
                                 </Link>
                             </div>
                         </div>
                     ) : (
                     <>
                     <div className="mb-8">
-                        <h1 className="text-3xl font-black text-white uppercase tracking-tight">{dict.signup.title}</h1>
+                        <h1 className="text-3xl font-black text-white uppercase tracking-tight">Create your organization</h1>
                         <p className="text-turquoise-400 text-sm mt-2">
-                            {dict.signup.subtitle}
+                            You will become the administrator of this workspace. Judges and competitions are managed from your dashboard.
                         </p>
                     </div>
 
                     <form onSubmit={submit} className="space-y-8">
                         <section className="space-y-4">
-                            <h2 className="text-xs font-black uppercase tracking-[0.25em] text-gold-400">{dict.signup.organizationSection}</h2>
+                            <h2 className="text-xs font-black uppercase tracking-[0.25em] text-gold-400">Organization</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="admin-label">{dict.signup.organizationName}</label>
+                                    <label className="admin-label">Organization name *</label>
                                     <div className="relative">
                                         <Building2 size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required value={form.organizationName} onChange={update('organizationName')} className="admin-input pl-11" placeholder={dict.signup.organizationNamePlaceholder} />
+                                        <input required value={form.organizationName} onChange={update('organizationName')} className="admin-input pl-11" placeholder="Al-Noor Quran Institute" />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.organizationEmail}</label>
+                                    <label className="admin-label">Organization email *</label>
                                     <div className="relative">
                                         <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required type="email" value={form.organizationEmail} onChange={update('organizationEmail')} className="admin-input pl-11" placeholder={dict.signup.organizationEmailPlaceholder} />
+                                        <input required type="email" value={form.organizationEmail} onChange={update('organizationEmail')} className="admin-input pl-11" placeholder="contact@example.org" />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.phone}</label>
+                                    <label className="admin-label">Phone</label>
                                     <div className="relative">
                                         <Phone size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.organizationPhone} onChange={update('organizationPhone')} className="admin-input pl-11" placeholder={dict.signup.phonePlaceholder} />
+                                        <input value={form.organizationPhone} onChange={update('organizationPhone')} className="admin-input pl-11" placeholder="+257 79 123 456" />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.address}</label>
-                                    <input value={form.address} onChange={update('address')} className="admin-input" placeholder={dict.signup.addressPlaceholder} />
+                                    <label className="admin-label">Address</label>
+                                    <input value={form.address} onChange={update('address')} className="admin-input" placeholder="Street / district" />
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.country}</label>
+                                    <label className="admin-label">Country</label>
                                     <div className="relative">
                                         <MapPin size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.country} onChange={update('country')} className="admin-input pl-11" placeholder={dict.signup.countryPlaceholder} />
+                                        <input value={form.country} onChange={update('country')} className="admin-input pl-11" placeholder="Djibouti" />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.city}</label>
-                                    <input value={form.city} onChange={update('city')} className="admin-input" placeholder={dict.signup.cityPlaceholder} />
+                                    <label className="admin-label">City</label>
+                                    <input value={form.city} onChange={update('city')} className="admin-input" placeholder="Djibouti City" />
                                 </div>
                             </div>
                         </section>
 
                         <section className="space-y-4 pt-2">
-                            <h2 className="text-xs font-black uppercase tracking-[0.25em] text-gold-400">{dict.signup.adminSection}</h2>
+                            <h2 className="text-xs font-black uppercase tracking-[0.25em] text-gold-400">Administrator account</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="admin-label">{dict.signup.displayName}</label>
+                                    <label className="admin-label">Display name</label>
                                     <div className="relative">
                                         <UserRound size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.displayName} onChange={update('displayName')} className="admin-input pl-11" placeholder={dict.signup.displayNamePlaceholder} />
+                                        <input value={form.displayName} onChange={update('displayName')} className="admin-input pl-11" placeholder="Your name" />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.username}</label>
-                                    <input value={form.username} onChange={update('username')} className="admin-input" placeholder={dict.signup.usernamePlaceholder} />
+                                    <label className="admin-label">Username (optional — auto-generated)</label>
+                                    <input value={form.username} onChange={update('username')} className="admin-input" placeholder="admin.org" />
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.password}</label>
+                                    <label className="admin-label">Password *</label>
                                     <PasswordInput
                                         required
                                         minLength={6}
@@ -185,18 +180,18 @@ export default function OrganizationSignupPage() {
                                         onChange={update('password')}
                                         leftIcon={<LockKeyhole size={15} />}
                                         className="admin-input"
-                                        placeholder={dict.signup.passwordPlaceholder}
+                                        placeholder="At least 6 characters"
                                     />
                                 </div>
                                 <div>
-                                    <label className="admin-label">{dict.signup.confirmPassword}</label>
+                                    <label className="admin-label">Confirm password *</label>
                                     <PasswordInput
                                         required
                                         minLength={6}
                                         value={form.confirmPassword}
                                         onChange={update('confirmPassword')}
                                         className="admin-input"
-                                        placeholder={dict.signup.confirmPasswordPlaceholder}
+                                        placeholder="Repeat password"
                                     />
                                 </div>
                             </div>
@@ -205,20 +200,20 @@ export default function OrganizationSignupPage() {
                         {error && <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{error}</p>}
 
                         <button type="submit" disabled={loading} className="btn-gold w-full py-3 flex items-center justify-center gap-2">
-                            {loading ? <Loader2 className="animate-spin" size={18} /> : dict.signup.submit}
+                            {loading ? <Loader2 className="animate-spin" size={18} /> : 'Create organization'}
                         </button>
                     </form>
 
                     <p className="mt-8 pt-6 border-t border-white/10 text-center text-sm text-turquoise-400">
-                        {dict.signup.already}{' '}
-                        <Link href="/login" className="text-gold-400 hover:text-gold-300 font-semibold">{dict.signup.signIn}</Link>
+                        Already have an account?{' '}
+                        <Link href="/login" className="text-gold-400 hover:text-gold-300 font-semibold">Sign in</Link>
                     </p>
                     </>
                     )}
                 </div>
 
                 <Link href="/" className="mt-6 flex items-center justify-center gap-2 text-xs text-turquoise-500 hover:text-gold-300">
-                    <ArrowLeft size={13} /> {dict.common.backHome}
+                    <ArrowLeft size={13} /> Back to home
                 </Link>
             </div>
         </main>

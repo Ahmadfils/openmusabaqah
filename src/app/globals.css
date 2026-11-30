@@ -35,6 +35,52 @@ section[id] {
   scroll-margin-top: 5.5rem;
 }
 
+/* Google Translate: hide the top banner and keep the floating widget compact. */
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
+html {
+  margin-top: 0 !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+#google_translate_element {
+  max-width: 210px;
+}
+
+#google_translate_element .goog-te-gadget {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 10px !important;
+  line-height: 1.5;
+  color: #99f6e4 !important;
+}
+
+#google_translate_element .goog-te-gadget .goog-te-combo {
+  width: 100%;
+  margin: 0 !important;
+  padding: 0.4rem 1.5rem 0.4rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ccfbf1;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+#google_translate_element .goog-te-gadget .goog-te-combo option {
+  background: #ffffff;
+  color: #042f2e;
+}
+
+#google_translate_element .goog-te-gadget a {
+  color: #5eead4 !important;
+}
+
 @layer components {
   .glass-card {
     @apply backdrop-blur-md bg-white/5 border border-turquoise-700/30 rounded-2xl;

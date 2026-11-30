@@ -4,20 +4,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LogIn, Menu, UserPlus, X } from 'lucide-react';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { useI18n } from '@/i18n/client';
 
 const links = [
-    { href: '#competitions', key: 'competitions' },
-    { href: '#leaderboards', key: 'leaderboards' },
-    { href: '#about', key: 'vision' },
-    { href: '#team', key: 'team' },
-    { href: '#gallery', key: 'gallery' },
-    { href: '#partners', key: 'partners' },
-] as const;
+    { href: '#competitions', label: 'Competitions' },
+    { href: '#leaderboards', label: 'Leaderboards' },
+    { href: '#about', label: 'Vision' },
+    { href: '#team', label: 'Team' },
+    { href: '#gallery', label: 'Gallery' },
+    { href: '#partners', label: 'Partners' },
+];
 
 export default function LandingHeader() {
-    const { dict } = useI18n();
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
@@ -36,36 +33,35 @@ export default function LandingHeader() {
                     <img src="/icons/openMusabaqa-logo.svg" alt="OpenMusabaqa logo" className="h-10 w-10 shrink-0 rounded-xl shadow-lg" />
                     <span className="min-w-0">
                         <span className="block truncate text-sm font-black uppercase tracking-[0.18em] text-white">OpenMusabaqa</span>
-                        <span className="hidden truncate text-[11px] text-gold-400/80 sm:block">{dict.header.tagline}</span>
+                        <span className="hidden truncate text-[11px] text-gold-400/80 sm:block">Quran competition platform</span>
                     </span>
                 </Link>
 
-                <nav className="hidden items-center gap-6 lg:flex" aria-label={dict.common.navigation}>
+                <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary navigation">
                     {links.map((link) => (
                         <a key={link.href} href={link.href} className="text-sm text-turquoise-300 transition-colors hover:text-gold-300">
-                            {dict.nav[link.key]}
+                            {link.label}
                         </a>
                     ))}
                 </nav>
 
                 <div className="flex items-center gap-2">
-                    <LanguageSwitcher className="hidden sm:inline-flex" />
                     <Link
                         href="/login"
                         className="hidden items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-turquoise-300 transition-colors hover:bg-white/10 hover:text-white sm:flex"
                     >
-                        <LogIn size={13} /> <span className="hidden md:inline">{dict.common.signIn}</span>
+                        <LogIn size={13} /> <span className="hidden md:inline">Sign in</span>
                     </Link>
                     <Link href="/signup" className="btn-gold flex items-center gap-1.5 px-3 py-2 text-xs">
-                        <UserPlus size={13} /> <span className="hidden md:inline">{dict.common.start}</span>
-                        <span className="md:hidden">{dict.common.startShort}</span>
+                        <UserPlus size={13} /> <span className="hidden md:inline">Start Musabaqa</span>
+                        <span className="md:hidden">Start</span>
                     </Link>
                     <button
                         type="button"
                         onClick={() => setOpen((current) => !current)}
                         aria-expanded={open}
                         aria-controls="mobile-navigation"
-                        aria-label={open ? dict.common.closeMenu : dict.common.openMenu}
+                        aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
                         className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-turquoise-200 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
                     >
                         {open ? <X size={18} /> : <Menu size={18} />}
@@ -77,7 +73,7 @@ export default function LandingHeader() {
                 id="mobile-navigation"
                 className={`${open ? 'block' : 'hidden'} border-t border-white/10 bg-[#042f2e] lg:hidden`}
             >
-                <nav className="mx-auto w-full max-w-7xl px-5 py-3 md:px-8" aria-label={dict.common.navigation}>
+                <nav className="mx-auto w-full max-w-7xl px-5 py-3 md:px-8" aria-label="Primary navigation">
                     <ul className="grid gap-1">
                         {links.map((link) => (
                             <li key={link.href}>
@@ -86,20 +82,19 @@ export default function LandingHeader() {
                                     onClick={() => setOpen(false)}
                                     className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-turquoise-200 transition-colors hover:bg-white/10 hover:text-gold-300"
                                 >
-                                    {dict.nav[link.key]}
+                                    {link.label}
                                     <span aria-hidden="true" className="text-turquoise-600">→</span>
                                 </a>
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-                        <LanguageSwitcher />
+                    <div className="mt-3 flex items-center justify-end border-t border-white/10 pt-3">
                         <Link
                             href="/login"
                             onClick={() => setOpen(false)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-turquoise-200 transition-colors hover:bg-white/10 hover:text-white"
                         >
-                            <LogIn size={13} /> {dict.common.signIn}
+                            <LogIn size={13} /> Sign in
                         </Link>
                     </div>
                 </nav>

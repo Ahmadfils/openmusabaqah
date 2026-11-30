@@ -5,14 +5,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, EyeOff, Loader2, Lock, Medal, Radio, UserPlus } from 'lucide-react';
 import GroupTabs from '@/components/GroupTabs';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { usePolling } from '@/hooks/usePolling';
-import { formatMessage } from '@/i18n/format';
-import { LOCALE_TAGS } from '@/i18n/config';
-import { useI18n } from '@/i18n/client';
 
 export default function LeaderboardPage() {
-    const { locale, dict } = useI18n();
     const params = useParams<{ slug: string }>();
     const slug = params.slug;
     const [data, setData] = useState<any>(null);
@@ -31,14 +26,14 @@ export default function LeaderboardPage() {
             const payload = await res.json();
             if (res.status === 401 || res.status === 403) {
                 setDenied(true);
-                setError(payload.error || dict.leaderboardPage.privateError);
+                setError(payload.error || 'This leaderboard is private');
                 return;
             }
             if (res.status === 400 && selectedGroupId) {
                 setSelectedGroupId(null);
                 return;
             }
-            if (!res.ok) throw new Error(payload.error || dict.leaderboardPage.unable);
+            if (!res.ok) throw new Error(payload.error || 'Unable to load leaderboard');
             setDenied(false);
             setData(payload);
             if (selectedGroupId === null && payload.selectedGroupId) {
@@ -46,11 +41,11 @@ export default function LeaderboardPage() {
             }
             setError('');
         } catch (err) {
-            setError(err instanceof Error ? err.message : dict.leaderboardPage.unable);
+            setError(err instanceof Error ? err.message : 'Unable to load leaderboard');
         } finally {
             setLoading(false);
         }
-    }, [slug, selectedGroupId, dict]);
+    }, [slug, selectedGroupId]);
 
     useEffect(() => {
         void load();
@@ -73,16 +68,15 @@ export default function LeaderboardPage() {
             <div className="mx-auto max-w-4xl space-y-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <Link href="/results" className="flex items-center gap-2 text-sm text-turquoise-400 hover:text-gold-300">
-                        <ArrowLeft size={16} /> {dict.leaderboardPage.allCompetitions}
+                        <ArrowLeft size={16} /> All competitions
                     </Link>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <LanguageSwitcher />
+                    <div className="flex items-center gap-2">
                         {competition?.publicLiveStage && (
                             <Link
                                 href={`/live/${slug}`}
                                 className="flex items-center gap-2 rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/10"
                             >
-                                <Radio size={13} /> {dict.leaderboardPage.liveStage}
+                                <Radio size={13} /> Live stage
                             </Link>
                         )}
                         {competition?.publicRegistration && competition?.registrationOpen && (
@@ -90,7 +84,7 @@ export default function LeaderboardPage() {
                                 href={`/register/${slug}`}
                                 className="flex items-center gap-2 rounded-lg border border-gold-500/30 px-3 py-1.5 text-xs text-gold-300 hover:bg-gold-500/10"
                             >
-                                <UserPlus size={13} /> {dict.leaderboardPage.register}
+                                <UserPlus size={13} /> Register
                             </Link>
                         )}
                     </div>
@@ -103,10 +97,10 @@ export default function LeaderboardPage() {
                 ) : denied ? (
                     <div className="glass-card mx-auto max-w-md p-10 text-center">
                         <Lock size={36} className="mx-auto text-gold-500" />
-                        <h1 className="mt-4 text-2xl font-bold text-white">{dict.leaderboardPage.privateTitle}</h1>
-                        <p className="mt-2 text-sm text-turquoise-400">{dict.leaderboardPage.privateDescription}</p>
+                        <h1 className="mt-4 text-2xl font-bold text-white">Private leaderboard</h1>
+                        <p className="mt-2 text-sm text-turquoise-400">Sign in with an account from this organization to view the standings.</p>
                         <Link href="/login" className="btn-gold mt-6 inline-block px-6 py-2 text-sm">
-                            {dict.leaderboardPage.signIn}
+                            Sign in
                         </Link>
                     </div>
                 ) : error && !data ? (
@@ -119,10 +113,10 @@ export default function LeaderboardPage() {
                             </p>
                             <h1 className="mt-1 text-4xl font-black text-white">{data.competition.name}</h1>
                             <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs text-turquoise-400">
-                                <span>{formatMessage(dict.leaderboardPage.activeJudges, { count: data.judgeCount })}</span>
+                                <span>{data.judgeCount} active judges</span>
                                 {hidden && (
                                     <span className="flex items-center gap-1 rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-0.5 text-gold-300">
-                                        <EyeOff size={11} /> {dict.leaderboardPage.pointsHidden}
+                                        <EyeOff size={11} /> Points are hidden
                                     </span>
                                 )}
                             </div>
@@ -136,17 +130,17 @@ export default function LeaderboardPage() {
 
                         {data.rows.length === 0 ? (
                             <div className="glass-card p-12 text-center text-sm text-turquoise-500">
-                                {dict.leaderboardPage.noParticipants}
+                                No approved participants in this group yet.
                             </div>
                         ) : (
                             <div className="glass-card overflow-hidden">
                                 <table className="w-full text-left text-sm">
                                     <thead className="border-b border-white/10 bg-white/5 text-[10px] uppercase tracking-widest text-turquoise-500">
                                         <tr>
-                                            {!hidden && <th className="px-4 py-3">{dict.leaderboardPage.rank}</th>}
-                                            <th className="px-4 py-3">{dict.leaderboardPage.participant}</th>
-                                            <th className="px-4 py-3">{dict.leaderboardPage.participation}</th>
-                                            {!hidden && <th className="px-4 py-3 text-right">{dict.leaderboardPage.average}</th>}
+                                            {!hidden && <th className="px-4 py-3">Rank</th>}
+                                            <th className="px-4 py-3">Participant</th>
+                                            <th className="px-4 py-3">Participation</th>
+                                            {!hidden && <th className="px-4 py-3 text-right">Average</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -180,15 +174,15 @@ export default function LeaderboardPage() {
                                                 <td className="px-4 py-3">
                                                     {row.judged ? (
                                                         <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
-                                                            {dict.leaderboardPage.judged}
+                                                            Judged
                                                         </span>
                                                     ) : row.submittedCount > 0 ? (
                                                         <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-1 text-[10px] font-bold text-gold-300">
-                                                            {dict.leaderboardPage.inProgress} {row.submittedCount}/{row.judgeCount}
+                                                            In progress {row.submittedCount}/{row.judgeCount}
                                                         </span>
                                                     ) : (
                                                         <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-turquoise-500">
-                                                            {dict.leaderboardPage.notYet}
+                                                            Not yet
                                                         </span>
                                                     )}
                                                 </td>
@@ -211,15 +205,9 @@ export default function LeaderboardPage() {
                         )}
 
                         <p className="text-center text-[10px] uppercase tracking-widest text-turquoise-700">
-                            {selectedGroup
-                                ? formatMessage(dict.leaderboardPage.groupSummary, {
-                                      name: selectedGroup.name,
-                                      count: selectedGroup.count,
-                                  })
-                                : ''}
-                            {selectedGroup ? ' · ' : ''}
-                            {dict.leaderboardPage.updates} · {dict.leaderboardPage.lastRefresh}{' '}
-                            {new Date(data.updatedAt).toLocaleTimeString(LOCALE_TAGS[locale])}
+                            {selectedGroup ? `${selectedGroup.name} · ${selectedGroup.count} participant${selectedGroup.count === 1 ? '' : 's'}` : ''}
+                            {selectedGroup ? ' · ' : ''}Updates every 5 seconds · Last refresh{' '}
+                            {new Date(data.updatedAt).toLocaleTimeString('en-GB')}
                         </p>
                     </>
                 ) : null}

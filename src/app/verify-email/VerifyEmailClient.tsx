@@ -4,13 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Loader2, Mail, RefreshCw, XCircle } from 'lucide-react';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { useI18n } from '@/i18n/client';
 
 type Status = 'verifying' | 'success' | 'error' | 'missing';
 
 export default function VerifyEmailClient() {
-    const { dict } = useI18n();
     const router = useRouter();
     const params = useSearchParams();
     const token = params.get('token');
@@ -31,13 +28,13 @@ export default function VerifyEmailClient() {
                 body: JSON.stringify({ token: value }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || dict.verify.unable);
+            if (!res.ok) throw new Error(data.error || 'Unable to verify this link');
             setStatus('success');
         } catch (error) {
             setStatus('error');
-            setMessage(error instanceof Error ? error.message : dict.verify.unable);
+            setMessage(error instanceof Error ? error.message : 'Unable to verify this link');
         }
-    }, [dict]);
+    }, []);
 
     useEffect(() => {
         if (!token || attempted.current === token) return;
@@ -57,15 +54,15 @@ export default function VerifyEmailClient() {
                 body: JSON.stringify({ email }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || dict.verify.unableResend);
+            if (!res.ok) throw new Error(data.error || 'Unable to resend the verification email');
             setResent(
                 data.verificationUrl
-                    ? dict.verify.resentWithLink
-                    : dict.verify.resentGeneric,
+                    ? 'Email delivery is not available here. Use the verification link below:'
+                    : 'If this email belongs to an unverified organization, a new link is on its way.',
             );
             setResentUrl(data.verificationUrl || '');
         } catch (error) {
-            setResent(error instanceof Error ? error.message : dict.verify.unableResend);
+            setResent(error instanceof Error ? error.message : 'Unable to resend the verification email');
         } finally {
             setResending(false);
         }
@@ -73,30 +70,29 @@ export default function VerifyEmailClient() {
 
     return (
         <main className="min-h-screen flex items-center justify-center p-6">
-            <LanguageSwitcher className="fixed right-4 top-4 z-50" />
             <div className="w-full max-w-lg">
                 <Link href="/" className="mb-8 flex items-center justify-center gap-2 text-sm text-turquoise-400 hover:text-gold-300">
-                    <ArrowLeft size={15} /> {dict.verify.backHome}
+                    <ArrowLeft size={15} /> Back to OpenMusabaqa
                 </Link>
 
                 <div className="glass-card p-8 text-center">
                     {status === 'verifying' && (
                         <>
                             <Loader2 className="mx-auto animate-spin text-gold-500" size={40} />
-                            <h1 className="mt-5 text-2xl font-black text-white">{dict.verify.verifyingTitle}</h1>
-                            <p className="mt-2 text-sm text-turquoise-400">{dict.verify.verifyingBody}</p>
+                            <h1 className="mt-5 text-2xl font-black text-white">Verifying your organization</h1>
+                            <p className="mt-2 text-sm text-turquoise-400">This will only take a moment.</p>
                         </>
                     )}
 
                     {status === 'success' && (
                         <>
                             <CheckCircle2 className="mx-auto text-emerald-400" size={48} />
-                            <h1 className="mt-5 text-2xl font-black text-white">{dict.verify.successTitle}</h1>
+                            <h1 className="mt-5 text-2xl font-black text-white">Email verified</h1>
                             <p className="mt-2 text-sm text-turquoise-400">
-                                {dict.verify.successBody}
+                                Your organization is active. Sign in with the admin username you chose during registration.
                             </p>
                             <button onClick={() => router.push('/login?verified=1')} className="btn-gold mt-6 px-6 py-3 text-sm">
-                                {dict.verify.continue}
+                                Continue to sign in
                             </button>
                         </>
                     )}
@@ -104,40 +100,40 @@ export default function VerifyEmailClient() {
                     {status === 'error' && (
                         <>
                             <XCircle className="mx-auto text-red-400" size={48} />
-                            <h1 className="mt-5 text-2xl font-black text-white">{dict.verify.invalidTitle}</h1>
+                            <h1 className="mt-5 text-2xl font-black text-white">Link not valid</h1>
                             <p className="mt-2 text-sm text-red-300">{message}</p>
-                            <p className="mt-4 text-sm text-turquoise-400">{dict.verify.invalidBody}</p>
+                            <p className="mt-4 text-sm text-turquoise-400">You can request a fresh verification link below.</p>
                         </>
                     )}
 
                     {status === 'missing' && (
                         <>
                             <Mail className="mx-auto text-gold-400" size={44} />
-                            <h1 className="mt-5 text-2xl font-black text-white">{dict.verify.missingTitle}</h1>
+                            <h1 className="mt-5 text-2xl font-black text-white">Verify your email</h1>
                             <p className="mt-2 text-sm text-turquoise-400">
-                                {dict.verify.missingBody}
+                                Open the verification link from your inbox, or request a new one with your organization email.
                             </p>
                         </>
                     )}
 
                     {(status === 'error' || status === 'missing') && (
                         <form onSubmit={resend} className="mt-6 space-y-3 text-left">
-                            <label className="admin-label">{dict.verify.email}</label>
+                            <label className="admin-label">Organization email</label>
                             <input
                                 required
                                 type="email"
                                 value={email}
                                 onChange={(event) => setEmail(event.target.value)}
                                 className="admin-input"
-                                placeholder={dict.verify.emailPlaceholder}
+                                placeholder="contact@example.org"
                             />
                             <button type="submit" disabled={resending} className="btn-turquoise flex w-full items-center justify-center gap-2 py-3 text-sm">
-                                {resending ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />} {dict.verify.resend}
+                                {resending ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />} Resend verification email
                             </button>
                             {resent && <p className="break-all rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-turquoise-300">{resent}</p>}
                             {resentUrl && (
                                 <a href={resentUrl} className="block break-all rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-xs text-gold-200 hover:bg-gold-500/15">
-                                    {dict.verify.openLink}
+                                    Open verification link
                                 </a>
                             )}
                         </form>
@@ -145,7 +141,7 @@ export default function VerifyEmailClient() {
                 </div>
 
                 <p className="mt-6 text-center text-xs text-turquoise-600">
-                    {dict.verify.help}
+                    Need help? Contact <span className="text-turquoise-400">support@openmusabaqa.org</span>
                 </p>
             </div>
         </main>

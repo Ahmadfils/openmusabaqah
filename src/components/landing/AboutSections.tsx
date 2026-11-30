@@ -3,25 +3,24 @@ import { BookOpen, Building2, Sparkles, Star, Trophy, Users } from 'lucide-react
 import SectionHeading from './SectionHeading';
 import StatCounter from './StatCounter';
 import type { CmsMilestoneItem, CmsStatItem, CmsTeamMemberItem, CmsTestimonialItem } from '@/lib/cms-types';
-import type { Dictionary } from '@/i18n/types';
 
-export function VisionSection({ milestones, dict }: { milestones: CmsMilestoneItem[]; dict: Dictionary }) {
+export function VisionSection({ milestones }: { milestones: CmsMilestoneItem[] }) {
     return (
         <section id="about" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
                 <div>
                     <SectionHeading
-                        eyebrow={dict.vision.eyebrow}
-                        title={dict.vision.title}
-                        description={dict.vision.description}
+                        eyebrow="Vision & milestones"
+                        title="Built for fair, dignified Quran competitions"
+                        description="We believe every reciter deserves transparent judging and every organizer deserves reliable tools. OpenMusabaqa replaces paper tallies and spreadsheets with one calm, auditable workflow."
                     />
                     <div className="mt-8 grid gap-3 sm:grid-cols-2">
                         {[
-                            dict.vision.pillars.judging,
-                            dict.vision.pillars.isolation,
-                            dict.vision.pillars.trust,
-                            dict.vision.pillars.email,
-                        ].map(({ title, text }) => (
+                            ['Independent judging', 'Each judge submits from their own device. Scores are reconciled automatically.'],
+                            ['Tenant isolation', 'Every organization owns its competitions, judges and participants.'],
+                            ['Public trust', 'Verified organizations publish live leaderboards anyone can inspect.'],
+                            ['Email communications', 'Verification, judge invitations and announcements in one place.'],
+                        ].map(([title, text]) => (
                             <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-4">
                                 <p className="text-sm font-bold text-white">{title}</p>
                                 <p className="mt-1 text-xs leading-relaxed text-turquoise-400">{text}</p>
@@ -79,19 +78,13 @@ export function StatsSection({ stats }: { stats: CmsStatItem[] }) {
     );
 }
 
-export function TestimonialsSection({
-    testimonials,
-    dict,
-}: {
-    testimonials: CmsTestimonialItem[];
-    dict: Dictionary;
-}) {
+export function TestimonialsSection({ testimonials }: { testimonials: CmsTestimonialItem[] }) {
     return (
         <section id="stories" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-                eyebrow={dict.testimonials.eyebrow}
-                title={dict.testimonials.title}
-                description={dict.testimonials.description}
+                eyebrow="Testimonies"
+                title="Trusted on and off the stage"
+                description="Judges, organizers and reciters describe what changes when the process is transparent."
                 center
             />
             <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -119,13 +112,13 @@ export function TestimonialsSection({
     );
 }
 
-export function TeamSection({ team, dict }: { team: CmsTeamMemberItem[]; dict: Dictionary }) {
+export function TeamSection({ team }: { team: CmsTeamMemberItem[] }) {
     return (
         <section id="team" className="mx-auto w-full max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-                eyebrow={dict.team.eyebrow}
-                title={dict.team.title}
-                description={dict.team.description}
+                eyebrow="The team"
+                title="Three founders, one mission"
+                description="A small team with deep roots in Quran education, software engineering and competition operations."
             />
             <div className="mt-10 grid gap-6 md:grid-cols-3">
                 {team.map((member) => (

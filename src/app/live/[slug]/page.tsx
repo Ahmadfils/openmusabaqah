@@ -8,8 +8,6 @@ import { hasLiveStageAccessCookie } from '@/lib/live-access';
 import { SITE_OG_IMAGE } from '@/lib/site';
 import LiveStage from './LiveStage';
 import LiveAccessGate from './LiveAccessGate';
-import { formatMessage } from '@/i18n/format';
-import { getI18n } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,15 +29,14 @@ const getCompetition = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-    const { dict } = await getI18n();
     const { slug } = await params;
     const competition = await getCompetition(slug);
     if (!competition || !competition.organization.isActive) {
-        return { title: dict.meta.liveFallback, robots: { index: false, follow: false } };
+        return { title: 'Live stage', robots: { index: false, follow: false } };
     }
 
-    const title = formatMessage(dict.meta.liveTitle, { name: competition.name });
-    const description = formatMessage(dict.meta.liveDescription, { name: competition.name });
+    const title = `${competition.name} – Live stage`;
+    const description = `Follow ${competition.name} live: the active participant, the selected batch and judge progress on the OpenMusabaqa stage.`;
     const image = competition.logoUrl || SITE_OG_IMAGE;
     return {
         title,
