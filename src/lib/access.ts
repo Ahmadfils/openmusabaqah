@@ -62,6 +62,40 @@ export async function requireCompetitionManager(competitionId: string) {
 }
 
 /**
+ * Group/question management is shared by organization managers and by judges
+ * who were granted content access for the competition. Granted judges are
+ * scoped to the rows they created; admins see the whole competition.
+ */
+export async function requireContentManager(competitionId: string) {
+    const user = await requireUser();
+    const competition = await prisma.competition.findUnique({
+        where: { id: competitionId },
+        select: { id: true, organizationId: true, name: true, slug: true },
+    });
+    if (!competition) throw new HttpError(404, 'Competition not found');
+
+    if (user.role === 'SUPERADMIN') return { user, competition, scopedToCreator: false };
+    if (user.role === 'ADMIN') {
+        if (competition.organizationId !== user.organizationId) {
+            throw new HttpError(403, 'You do not have access to this competition');
+        }
+        return { user, competition, scopedToCreator: false };
+    }
+
+    if (user.role !== 'JUDGE') throw new HttpError(403, 'You do not have access to this resource');
+
+    const assignment = await prisma.judgeAssignment.findUnique({
+        where: { userId_competitionId: { userId: user.id, competitionId } },
+        select: { isActive: true, canManageContent: true },
+    });
+    if (!assignment?.isActive) throw new HttpError(403, 'You are not assigned to this competition');
+    if (!assignment.canManageContent) {
+        throw new HttpError(403, 'Content management is not enabled for you in this competition');
+    }
+    return { user, competition, scopedToCreator: true };
+}
+
+/**
  * Scoring surfaces are shared by assigned judges and organization admins.
  * Admins submit official scores, but only assigned judges count toward
  * automatic turn completion.

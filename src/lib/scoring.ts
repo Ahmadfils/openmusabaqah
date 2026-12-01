@@ -107,6 +107,42 @@ export function round2(value: number): number {
     return Math.round(value * 100) / 100;
 }
 
+export function criterionCap(criterion: Pick<ScoringCriterion, 'max'>, mode: 'FIXED' | 'PERCENT'): number {
+    return mode === 'PERCENT' ? 100 : criterion.max;
+}
+
+function numeric(value: unknown): number {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string' && value.trim() !== '') return Number(value);
+    return NaN;
+}
+
+export function initialScoreValues(
+    criteria: ScoringCriterion[],
+    mode: 'FIXED' | 'PERCENT',
+    saved?: Record<string, unknown> | null,
+): Record<string, string> {
+    const values: Record<string, string> = {};
+    for (const criterion of criteria) {
+        const cap = criterionCap(criterion, mode);
+        const parsed = numeric(saved?.[criterion.key]);
+        const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), cap) : cap;
+        values[criterion.key] = String(round2(value));
+    }
+    return values;
+}
+
+export function resetToFullMarks(criteria: ScoringCriterion[], mode: 'FIXED' | 'PERCENT'): Record<string, string> {
+    return initialScoreValues(criteria, mode, null);
+}
+
+/** Judges start at the maximum and step down; +0.5 restores a deduction. */
+export function scoreStep(current: string | number | null | undefined, delta: number, cap: number): string {
+    const parsed = numeric(current);
+    const base = Number.isFinite(parsed) ? parsed : cap;
+    return String(round2(Math.min(Math.max(base + delta, 0), cap)));
+}
+
 export function averagePoints(points: number[]): number | null {
     if (points.length === 0) return null;
     return round2(points.reduce((sum, value) => sum + value, 0) / points.length);

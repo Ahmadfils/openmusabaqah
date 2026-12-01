@@ -9,7 +9,7 @@ import {
     requiredInt,
     requiredString,
 } from '@/lib/http';
-import { requireCompetitionManager } from '@/lib/access';
+import { requireContentManager } from '@/lib/access';
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 
@@ -21,14 +21,27 @@ function difficulty(value: unknown): string {
     return value;
 }
 
-async function assertGroup(groupId: string, competitionId: string) {
+type ContentScope = { userId: string; scopedToCreator: boolean };
+
+async function assertGroup(groupId: string, competitionId: string, scope: ContentScope) {
     const group = await prisma.group.findUnique({
         where: { id: groupId },
-        select: { competitionId: true },
+        select: { competitionId: true, createdById: true },
     });
     if (!group || group.competitionId !== competitionId) {
         throw new HttpError(400, 'The selected group does not belong to this competition');
     }
+    if (scope.scopedToCreator && group.createdById !== scope.userId) {
+        throw new HttpError(404, 'Group not found');
+    }
+}
+
+async function assertBatchUnused(competitionId: string, groupId: string, number: number) {
+    const used = await prisma.question.findFirst({
+        where: { competitionId, groupId, number, isUsed: true },
+        select: { id: true },
+    });
+    if (used) throw new HttpError(409, 'This batch has already been used and can no longer be changed');
 }
 
 export async function GET(request: Request) {
@@ -37,10 +50,14 @@ export async function GET(request: Request) {
         const competitionId = searchParams.get('competitionId');
         const groupId = searchParams.get('groupId');
         if (!competitionId) throw new HttpError(400, 'competitionId is required');
-        await requireCompetitionManager(competitionId);
+        const { user, scopedToCreator } = await requireContentManager(competitionId);
 
         const questions = await prisma.question.findMany({
-            where: { competitionId, ...(groupId ? { groupId } : {}) },
+            where: {
+                competitionId,
+                ...(scopedToCreator ? { createdById: user.id } : {}),
+                ...(groupId ? { groupId } : {}),
+            },
             include: { group: { select: { id: true, name: true } } },
             orderBy: [{ groupId: 'asc' }, { number: 'asc' }, { createdAt: 'asc' }],
         });
@@ -52,12 +69,14 @@ export async function POST(request: Request) {
     return handleRoute(async () => {
         const body = await readJson(request);
         const competitionId = requiredString(body.competitionId, 'competitionId');
-        await requireCompetitionManager(competitionId);
+        const { user, scopedToCreator } = await requireContentManager(competitionId);
 
         const groupId = requiredString(body.groupId, 'groupId');
-        await assertGroup(groupId, competitionId);
+        await assertGroup(groupId, competitionId, { userId: user.id, scopedToCreator });
 
         const number = requiredInt(body.number, 'number', { min: 1, max: 999 });
+        await assertBatchUnused(competitionId, groupId, number);
+
         const surah = requiredString(body.surah, 'surah', { max: 120 });
         const surahArabic = optionalString(body.surahArabic, 'surahArabic', { max: 120 });
         const surahNumber = requiredInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 });
@@ -78,6 +97,7 @@ export async function POST(request: Request) {
                 startAyah,
                 endAyah,
                 difficulty: difficulty(body.difficulty),
+                createdById: user.id,
             },
             include: { group: { select: { id: true, name: true } } },
         });
@@ -91,13 +111,20 @@ export async function PUT(request: Request) {
         const id = requiredString(body.id, 'id');
         const existing = await prisma.question.findUnique({
             where: { id },
-            select: { competitionId: true },
+            select: { competitionId: true, groupId: true, number: true, createdById: true },
         });
         if (!existing) throw new HttpError(404, 'Question not found');
-        await requireCompetitionManager(existing.competitionId);
+        const { user, scopedToCreator } = await requireContentManager(existing.competitionId);
+        if (scopedToCreator && existing.createdById !== user.id) throw new HttpError(404, 'Question not found');
 
         const groupId = requiredString(body.groupId, 'groupId');
-        await assertGroup(groupId, existing.competitionId);
+        await assertGroup(groupId, existing.competitionId, { userId: user.id, scopedToCreator });
+        const number = requiredInt(body.number, 'number', { min: 1, max: 999 });
+
+        await assertBatchUnused(existing.competitionId, existing.groupId, existing.number);
+        if (groupId !== existing.groupId || number !== existing.number) {
+            await assertBatchUnused(existing.competitionId, groupId, number);
+        }
 
         const startAyah = optionalInt(body.startAyah, 'startAyah', { min: 1, max: 286 });
         const endAyah = optionalInt(body.endAyah, 'endAyah', { min: 1, max: 286 });
@@ -109,7 +136,7 @@ export async function PUT(request: Request) {
             where: { id },
             data: {
                 groupId,
-                number: requiredInt(body.number, 'number', { min: 1, max: 999 }),
+                number,
                 surah: requiredString(body.surah, 'surah', { max: 120 }),
                 surahArabic: optionalString(body.surahArabic, 'surahArabic', { max: 120 }),
                 surahNumber: requiredInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 }),
@@ -132,10 +159,13 @@ export async function DELETE(request: Request) {
 
         const question = await prisma.question.findUnique({
             where: { id },
-            select: { competitionId: true },
+            select: { competitionId: true, groupId: true, number: true, createdById: true },
         });
         if (!question) throw new HttpError(404, 'Question not found');
-        await requireCompetitionManager(question.competitionId);
+        const { user, scopedToCreator } = await requireContentManager(question.competitionId);
+        if (scopedToCreator && question.createdById !== user.id) throw new HttpError(404, 'Question not found');
+
+        await assertBatchUnused(question.competitionId, question.groupId, question.number);
 
         await prisma.question.delete({ where: { id } });
         return NextResponse.json({ ok: true });

@@ -308,7 +308,7 @@ export default function AdminDashboard({
 
                         {tab === 'setup' && <SettingsTab competition={detail} onSaved={refreshDetail} />}
                         {tab === 'groups' && <GroupsTab competition={detail} onChanged={refreshDetail} />}
-                        {tab === 'questions' && <QuestionsTab competition={detail} />}
+                        {tab === 'questions' && <QuestionsTab competition={detail} onChanged={refreshDetail} />}
                         {tab === 'participants' && <ParticipantsTab competition={detail} onChanged={refreshDetail} />}
                         {tab === 'judges' && <JudgesTab competition={detail} onChanged={refreshDetail} />}
                         {tab === 'live' && <LiveTab competition={detail} onChanged={refreshDetail} />}

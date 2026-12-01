@@ -25,12 +25,15 @@ import { usePolling } from '@/hooks/usePolling';
 import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
 import { useSurahs } from '@/hooks/useSurahs';
 import { isRevisionCurrent } from '@/lib/live-revision';
+import { criterionCap, initialScoreValues, resetToFullMarks } from '@/lib/scoring';
 import {
     applyJudgeWorkspacePatch,
     type JudgeLivePatch,
     type JudgeLivePatchPayload,
 } from '@/lib/realtime-patch';
 import PassageViewer, { type PassageQuestion } from '@/components/PassageViewer';
+import GroupsTab from '@/app/admin/tabs/GroupsTab';
+import QuestionsTab from '@/app/admin/tabs/QuestionsTab';
 import ScoreControl, { type ScoreCriterion } from './ScoreControl';
 
 type Criterion = ScoreCriterion;
@@ -74,6 +77,11 @@ export default function JudgeConsole({
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [busy, setBusy] = useState('');
+    const [view, setView] = useState<'scoring' | 'content'>('scoring');
+    const [contentTab, setContentTab] = useState<'groups' | 'questions'>('groups');
+    const [contentGroups, setContentGroups] = useState<any[]>([]);
+    const [contentLoading, setContentLoading] = useState(false);
+    const contentRequestRef = useRef(0);
 
     const [nextParticipantId, setNextParticipantId] = useState('');
 
@@ -175,6 +183,48 @@ export default function JudgeConsole({
     });
 
     const competition = workspace?.competition;
+    const selectedCompetition = competitions.find((item) => item.id === competitionId);
+    const canManageContent = selectedCompetition?.canManageContent === true;
+    const contentView = view === 'content' && canManageContent;
+    const contentCompetition = useMemo(
+        () => ({
+            id: competitionId,
+            name: selectedCompetition?.name ?? '',
+            organization: workspace?.competition?.organization ?? null,
+            groups: contentGroups,
+        }),
+        [competitionId, selectedCompetition?.name, workspace?.competition?.organization, contentGroups],
+    );
+
+    const loadContentGroups = useCallback(async () => {
+        if (!competitionId) return;
+        const request = ++contentRequestRef.current;
+        setContentLoading(true);
+        try {
+            const res = await fetch(`/api/admin/groups?competitionId=${competitionId}`, {
+                credentials: 'same-origin',
+            });
+            const payload = await res.json();
+            if (!res.ok) throw new Error(payload.error || 'Unable to load groups');
+            if (request === contentRequestRef.current) setContentGroups(payload);
+        } catch (err) {
+            if (request === contentRequestRef.current) setError(errorMessage(err));
+        } finally {
+            if (request === contentRequestRef.current) setContentLoading(false);
+        }
+    }, [competitionId]);
+
+    useEffect(() => {
+        if (!canManageContent) {
+            setView('scoring');
+            setContentGroups([]);
+        }
+    }, [canManageContent]);
+
+    useEffect(() => {
+        if (view === 'content' && canManageContent) void loadContentGroups();
+    }, [view, canManageContent, loadContentGroups]);
+
     const participants: any[] = workspace?.participants ?? EMPTY_LIST;
     const batches: any[] = workspace?.batches ?? EMPTY_LIST;
     const liveState = workspace?.liveState;
@@ -244,12 +294,7 @@ export default function JudgeConsole({
             (participant.id === liveState?.currentParticipantId ? liveState?.currentBatchNumber : null);
         setScoringParticipant(participant);
         setScoreBatch(batch ? String(batch) : '');
-        const initial: Record<string, string> = {};
-        for (const criterion of criteria) {
-            const existing = participant.myScore?.criteria?.[criterion.key];
-            initial[criterion.key] = existing !== undefined && existing !== null ? String(existing) : '';
-        }
-        setValues(initial);
+        setValues(initialScoreValues(criteria, pointsMode, participant.myScore?.criteria ?? null));
         setNotes(participant.myScore?.notes || '');
     };
 
@@ -406,7 +451,9 @@ export default function JudgeConsole({
             const payload = {
                 competitionId,
                 participantId: scoringParticipant.id,
-                criteria: Object.fromEntries(criteria.map((criterion) => [criterion.key, Number(values[criterion.key] || 0)])),
+                criteria: Object.fromEntries(
+                    criteria.map((criterion) => [criterion.key, Number(values[criterion.key] || criterionCap(criterion, pointsMode))]),
+                ),
                 notes: notes.trim() || undefined,
                 batchNumber: scoreBatch ? Number(scoreBatch) : undefined,
             };
@@ -425,10 +472,7 @@ export default function JudgeConsole({
     };
 
     const clearScore = () => {
-        const cleared: Record<string, string> = {};
-        for (const criterion of criteria) cleared[criterion.key] = '';
-        setValues(cleared);
-        setNotes('');
+        setValues(resetToFullMarks(criteria, pointsMode));
     };
 
     const addParticipant = async (event: React.FormEvent) => {
@@ -511,6 +555,8 @@ export default function JudgeConsole({
                                     setValues({});
                                     setNotes('');
                                     setPreviewBatch(null);
+                                    setView('scoring');
+                                    setContentGroups([]);
                                 }}
                                 className="cursor-pointer border-b border-gold-500/30 bg-transparent px-2 py-1 text-sm font-bold text-white focus:outline-none"
                             >
@@ -522,7 +568,7 @@ export default function JudgeConsole({
                                 ))}
                             </SearchableSelect>
                         </div>
-                        {competition && (
+                        {competition && view === 'scoring' && (
                             <div className="flex items-center gap-2">
                                 <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-500">Group</span>
                                 <SearchableSelect
@@ -585,7 +631,76 @@ export default function JudgeConsole({
                     </div>
                 ) : (
                     <>
-                        <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                onClick={() => setView('scoring')}
+                                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+                                    view === 'scoring'
+                                        ? 'bg-gold-500 text-turquoise-950 shadow-lg shadow-gold-500/20'
+                                        : 'glass-card text-turquoise-300 hover:text-white'
+                                }`}
+                            >
+                                <Trophy size={15} /> Scoring
+                            </button>
+                            {canManageContent && (
+                                <button
+                                    onClick={() => setView('content')}
+                                    className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+                                        view === 'content'
+                                            ? 'bg-gold-500 text-turquoise-950 shadow-lg shadow-gold-500/20'
+                                            : 'glass-card text-turquoise-300 hover:text-white'
+                                    }`}
+                                >
+                                    <Layers size={15} /> Content
+                                </button>
+                            )}
+                        </div>
+
+                        {view === 'content' && canManageContent && (
+                            <div className="space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => setContentTab('groups')}
+                                            className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                                                contentTab === 'groups'
+                                                    ? 'border-turquoise-500/40 bg-turquoise-500/15 text-turquoise-200'
+                                                    : 'border-white/10 bg-white/5 text-turquoise-400 hover:text-white'
+                                            }`}
+                                        >
+                                            Groups
+                                        </button>
+                                        <button
+                                            onClick={() => setContentTab('questions')}
+                                            className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                                                contentTab === 'questions'
+                                                    ? 'border-turquoise-500/40 bg-turquoise-500/15 text-turquoise-200'
+                                                    : 'border-white/10 bg-white/5 text-turquoise-400 hover:text-white'
+                                            }`}
+                                        >
+                                            Questions
+                                        </button>
+                                    </div>
+                                    {user.role === 'JUDGE' && (
+                                        <p className="text-[10px] uppercase tracking-widest text-turquoise-500">
+                                            Showing only content you created
+                                        </p>
+                                    )}
+                                </div>
+                                {contentLoading && contentGroups.length === 0 ? (
+                                    <div className="glass-card flex justify-center p-10">
+                                        <Loader2 className="animate-spin text-gold-500" size={26} />
+                                    </div>
+                                ) : contentTab === 'groups' ? (
+                                    <GroupsTab competition={contentCompetition} onChanged={loadContentGroups} />
+                                ) : (
+                                    <QuestionsTab competition={contentCompetition} onChanged={loadContentGroups} />
+                                )}
+                            </div>
+                        )}
+                        <div
+                            className={`grid gap-5 lg:grid-cols-12 lg:items-start ${contentView ? 'hidden' : ''}`}
+                        >
                             <div className="space-y-5 lg:col-span-3">
                                 <div className="glass-card p-5">
                                     <div className="mb-4 flex items-center justify-between gap-2">
@@ -882,7 +997,7 @@ export default function JudgeConsole({
                             </div>
                         </div>
 
-                        <div className="glass-card p-5">
+                        <div className={`glass-card p-5 ${contentView ? 'hidden' : ''}`}>
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                 <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                     <Users size={16} className="text-gold-400" /> Participants
@@ -1075,7 +1190,6 @@ export default function JudgeConsole({
                                 ))}
                             </div>
                         </div>
-
                     </>
                 )}
             </div>

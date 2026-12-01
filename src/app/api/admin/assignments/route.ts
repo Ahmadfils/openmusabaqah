@@ -75,6 +75,37 @@ export async function POST(request: Request) {
     });
 }
 
+export async function PATCH(request: Request) {
+    return handleRoute(async () => {
+        const body = await readJson(request);
+        const competitionId = requiredString(body.competitionId, 'competitionId');
+        const judgeId = requiredString(body.judgeId, 'judgeId');
+        if (typeof body.canManageContent !== 'boolean') {
+            throw new HttpError(400, 'canManageContent must be true or false');
+        }
+        await requireCompetitionManager(competitionId);
+
+        const assignment = await prisma.judgeAssignment.findUnique({
+            where: { userId_competitionId: { userId: judgeId, competitionId } },
+            select: { id: true, user: { select: { role: true } } },
+        });
+        if (!assignment || assignment.user.role !== 'JUDGE') {
+            throw new HttpError(404, 'This judge is not assigned to the competition');
+        }
+
+        const updated = await prisma.judgeAssignment.update({
+            where: { userId_competitionId: { userId: judgeId, competitionId } },
+            data: { canManageContent: body.canManageContent },
+            include: {
+                user: {
+                    select: { id: true, username: true, displayName: true, email: true, isActive: true },
+                },
+            },
+        });
+        return NextResponse.json(updated);
+    });
+}
+
 export async function DELETE(request: Request) {
     return handleRoute(async () => {
         const { searchParams } = new URL(request.url);

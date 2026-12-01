@@ -2,8 +2,8 @@
 
 import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound, Loader2, Plus, Power, ShieldCheck, ShieldOff, UserPlus, X } from 'lucide-react';
-import { del, errorMessage, post, put } from '@/lib/client-api';
+import { BookOpen, Copy, KeyRound, Loader2, Plus, Power, ShieldCheck, ShieldOff, UserPlus, X } from 'lucide-react';
+import { del, errorMessage, patch, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
@@ -83,8 +83,11 @@ export default function JudgesTab({
         void fetchJudges();
     }, [fetchJudges]);
 
-    const isAssigned = (judge: any) =>
-        judge.judgeAssignments?.some((assignment: any) => assignment.competition?.id === competition.id && assignment.isActive);
+    const assignmentFor = (judge: any) =>
+        judge.judgeAssignments?.find(
+            (assignment: any) => assignment.competition?.id === competition.id && assignment.isActive,
+        ) ?? null;
+    const isAssigned = (judge: any) => Boolean(assignmentFor(judge));
 
     const create = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -128,6 +131,26 @@ export default function JudgesTab({
             } else {
                 await post('/api/admin/assignments', { competitionId: competition.id, judgeId: judge.id });
             }
+            await fetchJudges();
+            await onChanged();
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const toggleContent = async (judge: any) => {
+        const assignment = assignmentFor(judge);
+        if (!assignment) return;
+        setBusy(true);
+        setError('');
+        try {
+            await patch('/api/admin/assignments', {
+                competitionId: competition.id,
+                judgeId: judge.id,
+                canManageContent: !assignment.canManageContent,
+            });
             await fetchJudges();
             await onChanged();
         } catch (err) {
@@ -276,7 +299,8 @@ export default function JudgesTab({
             ) : (
                 <div className="space-y-3">
                     {judges.map((judge) => {
-                        const assigned = isAssigned(judge);
+                        const assignment = assignmentFor(judge);
+                        const assigned = Boolean(assignment);
                         return (
                             <div key={judge.id} className="glass-card p-4 md:p-5 flex flex-col lg:flex-row lg:items-center gap-4">
                                 <div className="flex-1">
@@ -289,6 +313,11 @@ export default function JudgesTab({
                                         {assigned && (
                                             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-full bg-gold-500/10 text-gold-300 border border-gold-500/20">
                                                 Assigned
+                                            </span>
+                                        )}
+                                        {assignment?.canManageContent && (
+                                            <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-full bg-turquoise-500/10 text-turquoise-300 border border-turquoise-500/20">
+                                                Content manager
                                             </span>
                                         )}
                                     </div>
@@ -313,6 +342,23 @@ export default function JudgesTab({
                                     >
                                         {assigned ? 'Unassign' : 'Assign'}
                                     </button>
+                                    {assignment && (
+                                        <button
+                                            onClick={() => toggleContent(judge)}
+                                            disabled={busy}
+                                            className={`text-[10px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border transition-colors disabled:opacity-40 ${
+                                                assignment.canManageContent
+                                                    ? 'bg-turquoise-500/15 border-turquoise-500/30 text-turquoise-200 hover:bg-turquoise-500/25'
+                                                    : 'bg-white/5 border-white/10 text-turquoise-300 hover:text-white'
+                                            }`}
+                                            title="Allow this judge to create and manage their own groups and questions"
+                                        >
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <BookOpen size={12} />
+                                                {assignment.canManageContent ? 'Content: granted' : 'Grant content'}
+                                            </span>
+                                        </button>
+                                    )}
                                     <button onClick={() => setResetTarget(judge)} className="text-turquoise-400 hover:text-white p-2" title="Reset password"><KeyRound size={17} /></button>
                                     <button onClick={() => toggleActive(judge)} className={`p-2 ${judge.isActive ? 'text-red-400/70 hover:text-red-300' : 'text-emerald-300 hover:text-emerald-200'}`} title={judge.isActive ? 'Disable access' : 'Enable access'}>
                                         {judge.isActive ? <ShieldOff size={17} /> : <ShieldCheck size={17} />}

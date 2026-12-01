@@ -26,10 +26,15 @@ export async function GET() {
                     isActive: true,
                     competition: { status: { not: 'ARCHIVED' } },
                 },
-                select: { competition: { select: competitionSelect } },
+                select: { canManageContent: true, competition: { select: competitionSelect } },
                 orderBy: { createdAt: 'desc' },
             });
-            return NextResponse.json(assignments.map((assignment) => assignment.competition));
+            return NextResponse.json(
+                assignments.map((assignment) => ({
+                    ...assignment.competition,
+                    canManageContent: assignment.canManageContent,
+                })),
+            );
         }
 
         const where =
@@ -45,6 +50,6 @@ export async function GET() {
             select: competitionSelect,
             orderBy: { createdAt: 'desc' },
         });
-        return NextResponse.json(competitions);
+        return NextResponse.json(competitions.map((competition) => ({ ...competition, canManageContent: true })));
     });
 }

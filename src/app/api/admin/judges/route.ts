@@ -67,6 +67,7 @@ export async function GET(request: Request) {
                         select: {
                             id: true,
                             isActive: true,
+                            canManageContent: true,
                             competition: { select: { id: true, name: true, slug: true, status: true } },
                         },
                         orderBy: { createdAt: 'asc' },
@@ -141,6 +142,7 @@ export async function POST(request: Request) {
                     select: {
                         id: true,
                         isActive: true,
+                        canManageContent: true,
                         competition: { select: { id: true, name: true, slug: true, status: true } },
                     },
                 },

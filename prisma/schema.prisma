@@ -87,6 +87,8 @@ model User {
   judgeAssignments JudgeAssignment[]
   scores           JudgeScore[]
   passwordResets   PasswordResetToken[]
+  createdGroups    Group[]
+  createdQuestions Question[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -140,6 +142,8 @@ model JudgeAssignment {
   userId        String
   competitionId String
   isActive      Boolean @default(true)
+  // Allows this judge to create groups and questions they can then manage.
+  canManageContent Boolean @default(false)
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
@@ -158,6 +162,9 @@ model Group {
   competitionId String
   competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
 
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
   participants Participant[]
   questions    Question[]
 
@@ -166,6 +173,7 @@ model Group {
 
   @@unique([competitionId, name])
   @@index([competitionId])
+  @@index([competitionId, createdById])
 }
 
 // A Question belongs to a batch (identified by `number`).
@@ -187,10 +195,14 @@ model Question {
   competitionId String
   competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
 
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([competitionId, groupId, number])
+  @@index([competitionId, createdById])
 }
 
 model Participant {

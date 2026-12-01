@@ -1,6 +1,7 @@
 'use client';
 
-import { Calculator, Loader2, Save } from 'lucide-react';
+import { Calculator, Loader2, RotateCcw, Save } from 'lucide-react';
+import { criterionCap, scoreStep } from '@/lib/scoring';
 
 export type ScoreCriterion = { key: string; label: string; max: number; weight: number };
 
@@ -35,11 +36,12 @@ export default function ScoreControl({
 }) {
     const weightSum = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
     const rows = criteria.map((criterion) => {
-        const cap = pointsMode === 'PERCENT' ? 100 : criterion.max;
-        const parsed = Number(values[criterion.key]);
-        const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), cap) : 0;
+        const cap = criterionCap(criterion, pointsMode);
+        const raw = values[criterion.key];
+        const parsed = raw === '' || raw === undefined ? NaN : Number(raw);
+        const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), cap) : cap;
         const share = pointsMode === 'PERCENT' ? (weightSum > 0 ? criterion.weight / weightSum : 1 / (criteria.length || 1)) : 1;
-        return { ...criterion, cap, value, awarded: value * share };
+        return { ...criterion, cap, value: round2(value), awarded: value * share };
     });
     const total = round2(rows.reduce((sum, row) => sum + row.awarded, 0));
     const maxPoints = pointsMode === 'PERCENT' ? 100 : criteria.reduce((sum, criterion) => sum + criterion.max, 0);
@@ -63,7 +65,7 @@ export default function ScoreControl({
                             <th className="w-16 px-2 py-2 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Max
                             </th>
-                            <th className="w-20 px-2 py-2 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
+                            <th className="w-52 px-2 py-2 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Score
                             </th>
                         </tr>
@@ -81,20 +83,46 @@ export default function ScoreControl({
                                     {pointsMode === 'PERCENT' ? '100%' : row.max}
                                 </td>
                                 <td className="px-2 py-2">
-                                    <input
-                                        required
-                                        type="number"
-                                        inputMode="decimal"
-                                        min={0}
-                                        max={row.cap}
-                                        step="0.01"
-                                        disabled={disabled}
-                                        value={values[row.key] ?? ''}
-                                        onChange={(event) => onValueChange(row.key, event.target.value)}
-                                        aria-label={`${row.label} score`}
-                                        placeholder="0"
-                                        className="w-full rounded-lg border border-turquoise-700/30 bg-turquoise-900/40 px-2 py-1.5 text-center text-sm text-white transition focus:border-gold-500/50 focus:outline-none disabled:opacity-40"
-                                    />
+                                    <div className="flex items-center justify-center gap-2">
+                                        <div className="min-w-[64px] rounded-lg border border-turquoise-700/30 bg-turquoise-900/40 px-2 py-1.5 text-center">
+                                            <span className="text-sm font-bold text-white" aria-label={`${row.label} score`}>
+                                                {row.value}
+                                            </span>
+                                            <span className="text-[10px] text-turquoise-500">
+                                                {' '}
+                                                / {pointsMode === 'PERCENT' ? `${row.cap}%` : row.cap}
+                                            </span>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => onValueChange(row.key, scoreStep(values[row.key], -0.5, row.cap))}
+                                                disabled={disabled || row.value <= 0}
+                                                className="rounded-md border border-red-500/25 bg-red-500/10 px-1.5 py-1 text-[10px] font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:opacity-30"
+                                                title={`Deduct 0.5 from ${row.label}`}
+                                            >
+                                                −0.5
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => onValueChange(row.key, scoreStep(values[row.key], -1, row.cap))}
+                                                disabled={disabled || row.value <= 0}
+                                                className="rounded-md border border-red-500/25 bg-red-500/10 px-1.5 py-1 text-[10px] font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:opacity-30"
+                                                title={`Deduct 1 from ${row.label}`}
+                                            >
+                                                −1
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => onValueChange(row.key, scoreStep(values[row.key], 0.5, row.cap))}
+                                                disabled={disabled || row.value >= row.cap}
+                                                className="rounded-md border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-1 text-[10px] font-bold text-emerald-200 transition-colors hover:bg-emerald-500/20 disabled:opacity-30"
+                                                title={`Restore 0.5 to ${row.label}`}
+                                            >
+                                                +0.5
+                                            </button>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -144,15 +172,16 @@ export default function ScoreControl({
                         type="button"
                         onClick={onClear}
                         disabled={busy}
-                        className="rounded-xl border border-white/15 px-3 py-2 text-xs text-white hover:bg-white/10 disabled:opacity-40"
+                        className="flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs text-white hover:bg-white/10 disabled:opacity-40"
+                        title="Restore full marks on every criterion"
                     >
-                        Clear
+                        <RotateCcw size={12} /> Reset to full
                     </button>
                 </div>
             )}
 
             <p className="flex items-center justify-center gap-1 text-[9px] uppercase tracking-widest text-turquoise-600">
-                <Calculator size={11} /> Totals update as you type
+                <Calculator size={11} /> Start at full marks; deduct −0.5 / −1 and restore +0.5
             </p>
         </form>
     );

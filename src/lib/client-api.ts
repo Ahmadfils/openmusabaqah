@@ -17,6 +17,10 @@ export function put<T = any>(url: string, body: unknown): Promise<T> {
     return api<T>(url, { method: 'PUT', body: JSON.stringify(body) });
 }
 
+export function patch<T = any>(url: string, body: unknown): Promise<T> {
+    return api<T>(url, { method: 'PATCH', body: JSON.stringify(body) });
+}
+
 export function del<T = any>(url: string): Promise<T> {
     return api<T>(url, { method: 'DELETE' });
 }

@@ -71,6 +71,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
                     select: {
                         id: true,
                         isActive: true,
+                        canManageContent: true,
                         competition: { select: { id: true, name: true, slug: true, status: true } },
                     },
                 },

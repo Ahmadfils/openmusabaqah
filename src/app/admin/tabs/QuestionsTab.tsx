@@ -2,7 +2,7 @@
 
 import SearchableSelect from '@/components/SearchableSelect';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Edit3, FileSpreadsheet, FileText, Layers, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
+import { Edit3, FileSpreadsheet, FileText, Layers, Loader2, Lock, Plus, Save, Trash2, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
 import { loadIconDataUrl, slugify } from '@/lib/export-client';
 import ListToolbar from '@/components/admin/ListToolbar';
@@ -19,7 +19,13 @@ const emptyForm = {
     difficulty: 'medium',
 };
 
-export default function QuestionsTab({ competition }: { competition: any }) {
+export default function QuestionsTab({
+    competition,
+    onChanged,
+}: {
+    competition: any;
+    onChanged?: () => Promise<void> | void;
+}) {
     const groups = useMemo(() => competition.groups || [], [competition.groups]);
     const [groupId, setGroupId] = useState(groups[0]?.id || '');
     const [questions, setQuestions] = useState<any[]>([]);
@@ -137,6 +143,7 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                 }));
             }
             await fetchQuestions();
+            await onChanged?.();
         } catch (err) {
             setError(errorMessage(err));
         } finally {
@@ -152,6 +159,7 @@ export default function QuestionsTab({ competition }: { competition: any }) {
             await put('/api/admin/questions', { ...editing, groupId: editing.groupId || groupId });
             setEditing(null);
             await fetchQuestions();
+            await onChanged?.();
         } catch (err) {
             setError(errorMessage(err));
         } finally {
@@ -165,6 +173,7 @@ export default function QuestionsTab({ competition }: { competition: any }) {
         try {
             await del(`/api/admin/questions?id=${id}`);
             await fetchQuestions();
+            await onChanged?.();
         } catch (err) {
             setError(errorMessage(err));
         }
@@ -174,6 +183,12 @@ export default function QuestionsTab({ competition }: { competition: any }) {
         () => Array.from(new Set(questions.map((question) => question.number))).sort((a, b) => a - b),
         [questions],
     );
+    const usedBatchNumbers = useMemo(
+        () => new Set<number>(questions.filter((question) => question.isUsed).map((question) => question.number)),
+        [questions],
+    );
+    const isQuestionLocked = (question: any) => question.isUsed || usedBatchNumbers.has(question.number);
+    const addToBatchDisabled = usedBatchNumbers.has(form.number);
 
     const filteredQuestions = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -532,10 +547,16 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                     <div className="rounded-2xl bg-gold-500/5 border border-gold-500/20 p-5 flex flex-col justify-between">
                         <div>
                             <div className="flex items-center gap-2 text-gold-400 font-bold text-sm mb-3"><Layers size={17} /> Batch #{form.number}</div>
-                            <p className="text-turquoise-400 text-xs leading-relaxed">Use “Add to batch” to append another question to batch #{form.number}, or “Add & next” to save and advance.</p>
+                            {addToBatchDisabled ? (
+                                <p className="text-amber-300 text-xs leading-relaxed flex items-start gap-2">
+                                    <Lock size={13} className="mt-0.5 shrink-0" /> Batch #{form.number} has already been used and can no longer be changed. Use “Add &amp; next” to start a new batch.
+                                </p>
+                            ) : (
+                                <p className="text-turquoise-400 text-xs leading-relaxed">Use “Add to batch” to append another question to batch #{form.number}, or “Add & next” to save and advance.</p>
+                            )}
                         </div>
                         <div className="space-y-2 mt-5">
-                            <button onClick={() => create(true)} disabled={busy} className="w-full py-2.5 rounded-xl bg-turquoise-500/20 border border-turquoise-500/30 text-turquoise-200 font-bold text-sm hover:bg-turquoise-500/30 transition-all flex items-center justify-center gap-2">
+                            <button onClick={() => create(true)} disabled={busy || addToBatchDisabled} className="w-full py-2.5 rounded-xl bg-turquoise-500/20 border border-turquoise-500/30 text-turquoise-200 font-bold text-sm hover:bg-turquoise-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-40">
                                 <Plus size={15} /> Add to batch #{form.number}
                             </button>
                             <button onClick={() => create(false)} disabled={busy} className="btn-gold w-full py-2.5 text-sm flex items-center justify-center gap-2">
@@ -586,9 +607,11 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                                 </span>
                             </div>
                             <div className="divide-y divide-white/5">
-                                {items.map((question) => (
+                                {items.map((question) => {
+                                    const locked = isQuestionLocked(question);
+                                    return (
                                     <div key={question.id} className="px-5 py-4">
-                                        {editing?.id === question.id ? (
+                                        {editing?.id === question.id && !locked ? (
                                             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                                                 <div className="md:col-span-1">
                                                     <label className="admin-label">Batch</label>
@@ -632,14 +655,23 @@ export default function QuestionsTab({ competition }: { competition: any }) {
                                                     </div>
                                                     <p className="text-xs text-turquoise-500 mt-1">Ayah {question.startAyah ?? '?'}–{question.endAyah ?? '?'}</p>
                                                 </div>
-                                                <div className="flex gap-1">
-                                                    <button onClick={() => setEditing({ ...question })} className="text-turquoise-500 hover:text-white p-2"><Edit3 size={16} /></button>
-                                                    <button onClick={() => remove(question.id)} className="text-red-400/70 hover:text-red-300 p-2"><Trash2 size={16} /></button>
+                                                <div className="flex items-center gap-1">
+                                                    {locked ? (
+                                                        <span className="flex items-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-red-300" title="Used batches can no longer be edited or deleted">
+                                                            <Lock size={11} /> Locked
+                                                        </span>
+                                                    ) : (
+                                                        <>
+                                                            <button onClick={() => setEditing({ ...question })} className="text-turquoise-500 hover:text-white p-2"><Edit3 size={16} /></button>
+                                                            <button onClick={() => remove(question.id)} className="text-red-400/70 hover:text-red-300 p-2"><Trash2 size={16} /></button>
+                                                        </>
+                                                    )}
                                                 </div>
                                             </div>
                                         )}
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     ))}
