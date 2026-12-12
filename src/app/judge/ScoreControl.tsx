@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { Calculator, Loader2, RotateCcw, Save } from 'lucide-react';
 import { criterionCap, scoreStep } from '@/lib/scoring';
 
@@ -35,6 +36,7 @@ export default function ScoreControl({
     onClear: () => void;
 }) {
     const weightSum = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
+    const notesId = useId();
     const rows = criteria.map((criterion) => {
         const cap = criterionCap(criterion, pointsMode);
         const raw = values[criterion.key];
@@ -62,9 +64,6 @@ export default function ScoreControl({
                             <th className="px-2 py-2 text-left text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Criterion
                             </th>
-                            <th className="w-16 px-2 py-2 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
-                                Max
-                            </th>
                             <th className="w-52 px-2 py-2 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Score
                             </th>
@@ -79,11 +78,8 @@ export default function ScoreControl({
                                         <p className="text-[9px] uppercase tracking-widest text-turquoise-500">weight {row.weight}</p>
                                     )}
                                 </td>
-                                <td className="px-2 py-2 text-center text-[10px] text-turquoise-500">
-                                    {pointsMode === 'PERCENT' ? '100%' : row.max}
-                                </td>
                                 <td className="px-2 py-2">
-                                    <div className="flex items-center justify-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-center gap-1.5">
                                         <div className="min-w-[64px] rounded-lg border border-turquoise-700/30 bg-turquoise-900/40 px-2 py-1.5 text-center">
                                             <span className="text-sm font-bold text-white" aria-label={`${row.label} score`}>
                                                 {row.value}
@@ -140,11 +136,11 @@ export default function ScoreControl({
             </div>
 
             <div>
-                <label htmlFor="score-notes" className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
+                <label htmlFor={notesId} className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-turquoise-500">
                     Notes
                 </label>
                 <textarea
-                    id="score-notes"
+                    id={notesId}
                     rows={2}
                     disabled={disabled}
                     value={notes}
@@ -159,11 +155,11 @@ export default function ScoreControl({
                     {disabledHint}
                 </p>
             ) : (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <button
                         type="submit"
                         disabled={busy}
-                        className="btn-gold flex flex-1 items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
+                        className="btn-gold flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-xs disabled:opacity-50 sm:text-sm"
                     >
                         {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                         {submitLabel}
@@ -172,7 +168,7 @@ export default function ScoreControl({
                         type="button"
                         onClick={onClear}
                         disabled={busy}
-                        className="flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs text-white hover:bg-white/10 disabled:opacity-40"
+                        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 px-2.5 py-2 text-[11px] text-white hover:bg-white/10 disabled:opacity-40"
                         title="Restore full marks on every criterion"
                     >
                         <RotateCcw size={12} /> Reset to full

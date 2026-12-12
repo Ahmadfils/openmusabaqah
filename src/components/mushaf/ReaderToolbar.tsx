@@ -2,6 +2,7 @@
 
 import {
     BookOpen,
+    Calculator,
     Compass,
     Download,
     Maximize2,
@@ -17,8 +18,11 @@ export default function ReaderToolbar({
     total,
     zoom,
     fullscreen,
+    scoreAvailable,
+    scoreOpen,
     onJump,
     onDownload,
+    onToggleScore,
     onZoomIn,
     onZoomOut,
     onZoomReset,
@@ -29,8 +33,11 @@ export default function ReaderToolbar({
     total: number;
     zoom: number;
     fullscreen: boolean;
+    scoreAvailable: boolean;
+    scoreOpen: boolean;
     onJump: () => void;
     onDownload: () => void;
+    onToggleScore: () => void;
     onZoomIn: () => void;
     onZoomOut: () => void;
     onZoomReset: () => void;
@@ -51,6 +58,20 @@ export default function ReaderToolbar({
             </div>
 
             <div className="flex items-center gap-1">
+                {scoreAvailable && (
+                    <button
+                        type="button"
+                        className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[10px] font-bold uppercase tracking-widest transition ${
+                            scoreOpen
+                                ? 'border-gold-500/40 bg-gold-500/20 text-gold-300'
+                                : 'border-white/10 bg-white/5 text-turquoise-300 hover:bg-white/10 hover:text-white'
+                        }`}
+                        onClick={onToggleScore}
+                        title={scoreOpen ? 'Hide score sheet' : 'Show score sheet'}
+                    >
+                        <Calculator size={15} /> Score
+                    </button>
+                )}
                 <button type="button" className={button} onClick={onJump} title="Jump to page, surah, juz or hizb">
                     <Compass size={15} />
                 </button>

@@ -12,7 +12,7 @@ The reader is **image-based** (the printed Mushaf pages), not a re-typeset Arabi
 | Runtime Quran API | None. Navigation is served from the committed manifest |
 | Quran Foundation | Removed from scope (evaluated, does not serve 604 full-page images) |
 | Image edition | KFGQPC-derived Madinah set, pinned commit `cca352724b9f29e326e077ce142172ddd9006368` |
-| Renditions | Compact PNG (default) and ink WebP, selected at manifest-generation time |
+| Renditions | Ink WebP (default, high-res 1080×1440 ink on parchment) and compact PNG, selected at manifest-generation time |
 | Navigation | Horizontal scroll-snap carousel; no previous/next page buttons |
 | Bookmarks / notes / search | Not implemented (by product decision) |
 | Progress | Local IndexedDB only; no schema change |
@@ -31,6 +31,7 @@ The reader is **image-based** (the printed Mushaf pages), not a re-typeset Arabi
 - Primary host: jsDelivr at the pinned commit.
 - Fallback host: `raw.githubusercontent.com` at the same commit. **The fallback is a byte-identical mirror, never a different rendition.**
 - PNG files are unpadded (`png/7.png`). WebP files are three-digit, 1-based (`webp/007.webp`). `webp/000.webp` is a decorative plate and is never treated as page 1.
+- **Rendering**: the high-res ink WebP pages are drawn on a parchment background with a gold double frame, so ayahs stay crisp at any screen size. The compact PNG set remains available as a lower-bandwidth edition.
 - `GovarJabbar/Quran-PNG` (`2600×4206`) is a different rendition and is deliberately not used as an automatic fallback. Using it would change page geometry and violate the no-mixed-editions rule.
 
 **Licensing caveat.** The packaging repository is MIT-licensed, but KFGQPC retains rights to the printed Mushaf pages and fonts; that licence does not grant redistribution rights. Attribute the source, do not modify or resell the pages, and obtain legal confirmation before commercial use. Attribution is stored in the generated manifest and shown in this document.
@@ -93,13 +94,13 @@ Bucket: `mushaf` (private), created by `supabase/mushaf-storage.sql` or `npm run
 
 ```
 mushaf/
-  madinah-compact/
+  madinah-ink/
     cca352724b9f29e326e077ce142172ddd9006368/
-      png/
-        p001.png
-        p002.png
+      webp/
+        p001.webp
+        p002.webp
         ...
-        p604.png
+        p604.webp
 ```
 
 The path is `storageObjectPath(edition, version, format, page)` from `src/lib/mushaf/keys.ts`. Bumping the committed image version creates a new prefix and cleanly invalidates both Storage and browser caches.
@@ -144,6 +145,7 @@ flowchart TB
 - **Zoom**: 75%–300%, persisted in `localStorage`; the slide becomes scrollable above 100%.
 - **Fullscreen**: native Fullscreen API with a toolbar toggle.
 - **Question context**: opening from a passage resolves `pageForAyah(surah, ayah)` and shows "Batch #N · Surah · ayah range" with "Back to question".
+- **Score beside the page**: the reader toolbar opens a score sheet containing the active participant, batch, criteria, notes and submit/reset actions, so judges can score while looking at the Mushaf. On mobile it slides over the page; on desktop it docks to the right.
 - No verse highlighting, annotations, bookmarks, notes, or verse/surah search.
 - Optional page-audio playback is not implemented in this iteration.
 - Reading progress stays on the device; there is no server-side sync or account-level history.
@@ -186,7 +188,7 @@ The edition itself is **not** an environment toggle: it is generated into the ma
 
 ```bash
 # Regenerate the manifest + checksums for an edition (downloads all 604 pages)
-npm run mushaf:manifest -- --edition madinah-compact
+npm run mushaf:manifest -- --edition madinah-ink
 
 # Verify structure, anchors and checksums; optionally re-download samples
 npm run mushaf:verify
@@ -225,7 +227,9 @@ The generator asserts 604 pages, 114 surahs, 30 juz, 240 quarters, 6236 ayahs, c
 Manual browser checklist:
 
 - Open a batch question → "Mushaf" → correct page and context banner.
+- Open the score sheet from the reader toolbar; submit and update a score without leaving the Mushaf.
 - Scroll horizontally; images appear before they enter the viewport; arrow keys move one page.
+- The page renders on a parchment background with a gold frame and stays crisp while zooming.
 - Jump by page, surah, juz, and hizb.
 - Zoom and fullscreen; close restores the console.
 - First uncached page shows a spinner, then the image; a second visit works offline.

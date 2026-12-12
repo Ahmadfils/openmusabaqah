@@ -74,9 +74,9 @@ export default function PageSlide({
                     </button>
                 </div>
             ) : (
-                <div className="relative flex h-full w-full items-center justify-center overflow-auto">
+                <div className="relative flex h-full w-full items-center justify-center overflow-auto bg-[radial-gradient(ellipse_at_top,#fbf6e8_0%,#efe3c8_45%,#e2d2ae_100%)] p-2 sm:p-4">
                     {state.status !== 'ready' || !state.url ? (
-                        <div className="flex flex-col items-center gap-2 text-turquoise-500">
+                        <div className="flex flex-col items-center gap-2 text-[#8a744a]">
                             <Loader2 size={22} className="animate-spin" />
                             <span className="text-[10px] font-bold uppercase tracking-widest">Loading page {page}</span>
                         </div>
@@ -87,16 +87,20 @@ export default function PageSlide({
                             src={state.url}
                             alt={`Mushaf page ${page}`}
                             draggable={false}
-                            className="max-w-none select-none object-contain shadow-2xl shadow-black/60"
+                            className="block select-none object-contain"
                             style={{
-                                width: `${zoom * 100}%`,
-                                height: 'auto',
+                                height: zoom <= 1 ? 'auto' : `${zoom * 100}%`,
+                                width: 'auto',
+                                maxWidth: zoom <= 1 ? '100%' : 'none',
                                 maxHeight: zoom <= 1 ? '100%' : undefined,
+                                backgroundColor: '#fdf8ec',
+                                boxShadow:
+                                    '0 0 0 1px rgba(178,145,79,.9), 0 0 0 7px #fdf8ec, 0 0 0 8px rgba(178,145,79,.55), 0 24px 60px rgba(0,0,0,.45)',
                             }}
                         />
                     )}
                     {state.source && (
-                        <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-400">
+                        <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-[#3b2f1a]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#f5e9cf]">
                             {state.source === 'cache' ? 'Offline copy' : 'Saved for offline'}
                         </span>
                     )}

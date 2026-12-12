@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { useReaderPrefs } from '@/hooks/useReaderPrefs';
@@ -25,10 +25,12 @@ export type MushafContext = {
 export default function MushafReader({
     initialPage,
     context,
+    scorePanel,
     onClose,
 }: {
     initialPage?: number | null;
     context?: MushafContext | null;
+    scorePanel?: ReactNode;
     onClose: () => void;
 }) {
     const manifest = MUSHAF_MANIFEST;
@@ -54,6 +56,7 @@ export default function MushafReader({
     const [activePage, setActivePage] = useState(resolvedPage ?? 1);
     const [jumpOpen, setJumpOpen] = useState(false);
     const [downloadOpen, setDownloadOpen] = useState(false);
+    const [scoreOpen, setScoreOpen] = useState(true);
     const [fullscreen, setFullscreen] = useState(false);
     const [contextDismissed, setContextDismissed] = useState(false);
 
@@ -150,8 +153,11 @@ export default function MushafReader({
                 total={manifest.counts.pages}
                 zoom={zoom}
                 fullscreen={fullscreen}
+                scoreAvailable={Boolean(scorePanel)}
+                scoreOpen={scoreOpen}
                 onJump={() => setJumpOpen(true)}
                 onDownload={() => setDownloadOpen(true)}
+                onToggleScore={() => setScoreOpen((value) => !value)}
                 onZoomIn={zoomIn}
                 onZoomOut={zoomOut}
                 onZoomReset={resetZoom}
@@ -175,41 +181,48 @@ export default function MushafReader({
                 </div>
             )}
 
-            <div className="relative flex-1 overflow-hidden">
-                {resolvedPage === null ? (
-                    <div className="flex h-full items-center justify-center gap-2 text-turquoise-400">
-                        <Loader2 size={18} className="animate-spin" /> Opening Mushaf…
-                    </div>
-                ) : (
-                    <PageCarousel
-                        ref={carouselRef}
-                        pages={manifest.pages}
-                        edition={edition}
-                        initialPage={resolvedPage}
-                        zoom={zoom}
-                        protectedKeys={protectedKeys}
-                        onActivePageChange={handleActivePage}
-                    />
-                )}
-                <ReaderStatus />
-                {jumpOpen && (
-                    <JumpPanel
-                        manifest={manifest}
-                        currentPage={activePage}
-                        onJump={(page) => {
-                            setJumpOpen(false);
-                            carouselRef.current?.scrollToPage(page);
-                        }}
-                        onClose={() => setJumpOpen(false)}
-                    />
-                )}
-                {downloadOpen && (
-                    <DownloadPanel
-                        edition={edition}
-                        pages={manifest.pages}
-                        currentPage={activePage}
-                        onClose={() => setDownloadOpen(false)}
-                    />
+            <div className="relative flex min-h-0 flex-1 overflow-hidden">
+                <div className="relative min-w-0 flex-1 overflow-hidden">
+                    {resolvedPage === null ? (
+                        <div className="flex h-full items-center justify-center gap-2 text-[#8a744a]">
+                            <Loader2 size={18} className="animate-spin" /> Opening Mushaf…
+                        </div>
+                    ) : (
+                        <PageCarousel
+                            ref={carouselRef}
+                            pages={manifest.pages}
+                            edition={edition}
+                            initialPage={resolvedPage}
+                            zoom={zoom}
+                            protectedKeys={protectedKeys}
+                            onActivePageChange={handleActivePage}
+                        />
+                    )}
+                    <ReaderStatus />
+                    {jumpOpen && (
+                        <JumpPanel
+                            manifest={manifest}
+                            currentPage={activePage}
+                            onJump={(page) => {
+                                setJumpOpen(false);
+                                carouselRef.current?.scrollToPage(page);
+                            }}
+                            onClose={() => setJumpOpen(false)}
+                        />
+                    )}
+                    {downloadOpen && (
+                        <DownloadPanel
+                            edition={edition}
+                            pages={manifest.pages}
+                            currentPage={activePage}
+                            onClose={() => setDownloadOpen(false)}
+                        />
+                    )}
+                </div>
+                {scorePanel && scoreOpen && (
+                    <aside className="absolute inset-y-0 right-0 z-30 w-full max-w-sm overflow-y-auto border-l border-gold-500/25 bg-turquoise-950 p-3 shadow-2xl md:static md:z-auto md:w-[380px] md:max-w-none md:shrink-0">
+                        {scorePanel}
+                    </aside>
                 )}
             </div>
         </div>

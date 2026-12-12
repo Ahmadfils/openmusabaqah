@@ -88,7 +88,7 @@ flowchart LR
 ```
 
 - **Organizer console** — the control room: competitions, groups, participants, judges, what the public can see, and a live view of the room.
-- **Mushaf reader** — judges can open the assigned passage in the authentic 604-page Madinah Mushaf, jump by page, surah, juz, or hizb, and keep reading offline once pages are cached.
+- **Mushaf reader** — judges can open the assigned passage in the authentic 604-page Madinah Mushaf, score beside the page, jump by page, surah, juz, or hizb, and keep reading offline once pages are cached.
 - **Judge screen** — the passage in Arabic with clear navigation, a place for the score, and room for observations.
 - **Stage screen** — one job done well: pick the next number so the right passage appears for the judges.
 - **Public site** — competitions to discover, live standings, the story of the event, and a way to stay in touch.

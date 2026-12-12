@@ -27,10 +27,10 @@ function argValue(name) {
     return index >= 0 ? args[index + 1] : undefined;
 }
 
-const editionId = argValue('--edition') ?? process.env.MUSHAF_EDITION ?? 'madinah-compact';
+const editionId = argValue('--edition') ?? process.env.MUSHAF_EDITION ?? 'madinah-ink';
 const baseEdition = MUSHAF_EDITIONS[editionId];
 if (!baseEdition) {
-    throw new Error(`Unknown edition "${editionId}". Use madinah-compact or madinah-ink.`);
+    throw new Error(`Unknown edition "${editionId}". Use madinah-ink or madinah-compact.`);
 }
 const edition = {
     ...baseEdition,

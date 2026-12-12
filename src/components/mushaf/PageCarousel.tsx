@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
 import { pageFromScroll, scrollOffsetForPage, visibleWindow } from '@/lib/mushaf/carousel';
 import type { PageEdition } from '@/lib/mushaf/client/page-source';
@@ -20,12 +20,14 @@ type Props = {
     onActivePageChange?: (page: number) => void;
 };
 
-const PageCarousel = forwardRef<PageCarouselHandle, Props>(function PageCarousel(
+const PageCarousel = memo(
+    forwardRef<PageCarouselHandle, Props>(function PageCarousel(
     { pages, edition, initialPage, zoom, protectedKeys, onActivePageChange },
     ref,
 ) {
     const containerRef = useRef<HTMLDivElement>(null);
     const settleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const activeRef = useRef(initialPage);
     const [active, setActive] = useState(initialPage);
     const [windowPages, setWindowPages] = useState<number[]>(() => visibleWindow(initialPage));
 
@@ -55,6 +57,24 @@ const PageCarousel = forwardRef<PageCarouselHandle, Props>(function PageCarousel
     }, [active, onActivePageChange]);
 
     useEffect(() => {
+        activeRef.current = active;
+    }, [active]);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container || typeof ResizeObserver === 'undefined') return;
+        let lastWidth = container.clientWidth;
+        const observer = new ResizeObserver(() => {
+            const width = container.clientWidth;
+            if (!width || width === lastWidth) return;
+            lastWidth = width;
+            container.scrollLeft = scrollOffsetForPage(activeRef.current, width);
+        });
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
         return () => {
             if (settleRef.current) clearTimeout(settleRef.current);
         };
@@ -77,7 +97,7 @@ const PageCarousel = forwardRef<PageCarouselHandle, Props>(function PageCarousel
                     setWindowPages(visibleWindow(page));
                 }, 150);
             }}
-            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth bg-turquoise-950/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain bg-[#e9dcc0] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
             {pages.map((meta) =>
                 windowSet.has(meta.page) ? (
@@ -98,7 +118,7 @@ const PageCarousel = forwardRef<PageCarouselHandle, Props>(function PageCarousel
                         style={{ flex: '0 0 100%' }}
                         aria-hidden
                     >
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-turquoise-800">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#8a744a]">
                             {meta.page}
                         </span>
                     </div>
@@ -106,6 +126,6 @@ const PageCarousel = forwardRef<PageCarouselHandle, Props>(function PageCarousel
             )}
         </div>
     );
-});
+}));
 
 export default PageCarousel;

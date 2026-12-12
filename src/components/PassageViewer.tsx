@@ -176,7 +176,7 @@ export default function PassageViewer({
             aria-label="Quran passage"
             className={`glass-card p-5 focus:outline-none focus:ring-2 focus:ring-gold-500/40 ${className}`}
         >
-            <div className="z-20 -mx-5 -mt-5 mb-3 rounded-t-2xl border-b border-gold-500/20 bg-turquoise-950/95 px-5 pb-2.5 pt-3 backdrop-blur lg:sticky lg:top-0">
+            <div className="z-20 -mx-5 -mt-5 mb-0 rounded-t-2xl border-b border-gold-500/20 bg-turquoise-950/95 px-5 pb-2.5 pt-3 backdrop-blur lg:sticky lg:top-0">
                 <div className="rounded-lg border border-gold-500/20 bg-gold-500/[0.06] px-2.5 py-2" aria-live="polite">
                     <div className="flex items-center justify-between gap-2">
                         <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-500">

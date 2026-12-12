@@ -1,18 +1,18 @@
-// GENERATED — do not edit. Regenerate with: npm run mushaf:manifest -- --edition madinah-compact
+// GENERATED — do not edit. Regenerate with: npm run mushaf:manifest -- --edition madinah-ink
 import type { MushafManifest } from '../types';
 
 export const MUSHAF_MANIFEST: MushafManifest = {
   "schema": 1,
   "edition": {
-    "id": "madinah-compact",
-    "format": "png",
+    "id": "madinah-ink",
+    "format": "webp",
     "version": "cca352724b9f29e326e077ce142172ddd9006368",
-    "label": "Madinah Mushaf (compact PNG)",
+    "label": "Madinah Mushaf (ink WebP)",
     "sourceRepo": "https://github.com/Miftah-Fentaw/Quran-Images",
     "attribution": "Pages packaged by Miftah Fentaw (MIT); original high-resolution pages from Quran-PNG (GovarJabbar) generated with quran.com-images; Mushaf pages and fonts originate from the King Fahd Glorious Quran Printing Complex (KFGQPC).",
     "licenseNote": "The packaging repository is MIT-licensed. KFGQPC retains rights to the printed Mushaf pages and fonts; that licence does not grant redistribution rights. Attribute the source, do not modify or resell the pages, and obtain legal confirmation before commercial use."
   },
-  "generatedAt": "2026-12-12T12:10:14.065Z",
+  "generatedAt": "2026-12-12T15:33:45.567Z",
   "sources": {
     "meta": "https://api.alquran.cloud/v1/meta",
     "images": "https://github.com/Miftah-Fentaw/Quran-Images"
@@ -2056,9 +2056,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 442,
-      "height": 645,
-      "bytes": 84876
+      "width": 1080,
+      "height": 1440,
+      "bytes": 74116
     },
     {
       "page": 2,
@@ -2074,9 +2074,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 442,
-      "height": 645,
-      "bytes": 86191
+      "width": 1080,
+      "height": 1440,
+      "bytes": 85404
     },
     {
       "page": 3,
@@ -2092,9 +2092,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 487,
-      "height": 797,
-      "bytes": 53050
+      "width": 1080,
+      "height": 1440,
+      "bytes": 367868
     },
     {
       "page": 4,
@@ -2110,9 +2110,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 53487
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312368
     },
     {
       "page": 5,
@@ -2128,9 +2128,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 486,
-      "height": 804,
-      "bytes": 49206
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293220
     },
     {
       "page": 6,
@@ -2146,9 +2146,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 492,
-      "height": 812,
-      "bytes": 55049
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319932
     },
     {
       "page": 7,
@@ -2164,9 +2164,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 57334
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331146
     },
     {
       "page": 8,
@@ -2182,9 +2182,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 490,
-      "height": 792,
-      "bytes": 53363
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314096
     },
     {
       "page": 9,
@@ -2200,9 +2200,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 51326
+      "width": 1080,
+      "height": 1440,
+      "bytes": 281272
     },
     {
       "page": 10,
@@ -2218,9 +2218,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         1
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 53775
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311354
     },
     {
       "page": 11,
@@ -2237,9 +2237,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         1,
         2
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 53805
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311856
     },
     {
       "page": 12,
@@ -2255,9 +2255,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 50459
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296794
     },
     {
       "page": 13,
@@ -2273,9 +2273,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 50711
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300880
     },
     {
       "page": 14,
@@ -2291,9 +2291,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 48128
+      "width": 1080,
+      "height": 1440,
+      "bytes": 284494
     },
     {
       "page": 15,
@@ -2309,9 +2309,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 50760
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294028
     },
     {
       "page": 16,
@@ -2327,9 +2327,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 48849
+      "width": 1080,
+      "height": 1440,
+      "bytes": 286300
     },
     {
       "page": 17,
@@ -2345,9 +2345,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 485,
-      "height": 808,
-      "bytes": 50686
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298198
     },
     {
       "page": 18,
@@ -2363,9 +2363,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 52642
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309690
     },
     {
       "page": 19,
@@ -2381,9 +2381,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 55975
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317764
     },
     {
       "page": 20,
@@ -2399,9 +2399,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 487,
-      "height": 792,
-      "bytes": 52721
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304698
     },
     {
       "page": 21,
@@ -2417,9 +2417,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         2
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 52657
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296532
     },
     {
       "page": 22,
@@ -2435,9 +2435,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 52079
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297604
     },
     {
       "page": 23,
@@ -2453,9 +2453,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 485,
-      "height": 806,
-      "bytes": 54236
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308816
     },
     {
       "page": 24,
@@ -2471,9 +2471,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 55909
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320140
     },
     {
       "page": 25,
@@ -2489,9 +2489,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 53134
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298080
     },
     {
       "page": 26,
@@ -2507,9 +2507,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 52238
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299944
     },
     {
       "page": 27,
@@ -2525,9 +2525,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 489,
-      "height": 811,
-      "bytes": 54998
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316426
     },
     {
       "page": 28,
@@ -2543,9 +2543,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 486,
-      "height": 798,
-      "bytes": 49450
+      "width": 1080,
+      "height": 1440,
+      "bytes": 286886
     },
     {
       "page": 29,
@@ -2561,9 +2561,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 486,
-      "height": 797,
-      "bytes": 52218
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303700
     },
     {
       "page": 30,
@@ -2579,9 +2579,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 59685
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328510
     },
     {
       "page": 31,
@@ -2597,9 +2597,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         3
       ],
-      "width": 487,
-      "height": 807,
-      "bytes": 48106
+      "width": 1080,
+      "height": 1440,
+      "bytes": 278428
     },
     {
       "page": 32,
@@ -2615,9 +2615,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 51725
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296932
     },
     {
       "page": 33,
@@ -2633,9 +2633,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 486,
-      "height": 805,
-      "bytes": 54999
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313756
     },
     {
       "page": 34,
@@ -2651,9 +2651,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 492,
-      "height": 811,
-      "bytes": 51914
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298442
     },
     {
       "page": 35,
@@ -2669,9 +2669,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 491,
-      "height": 808,
-      "bytes": 55434
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319006
     },
     {
       "page": 36,
@@ -2687,9 +2687,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 488,
-      "height": 807,
-      "bytes": 58329
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329562
     },
     {
       "page": 37,
@@ -2705,9 +2705,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 493,
-      "height": 811,
-      "bytes": 58490
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327512
     },
     {
       "page": 38,
@@ -2723,9 +2723,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 54462
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308916
     },
     {
       "page": 39,
@@ -2741,9 +2741,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 51283
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297312
     },
     {
       "page": 40,
@@ -2759,9 +2759,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 491,
-      "height": 805,
-      "bytes": 49471
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280670
     },
     {
       "page": 41,
@@ -2777,9 +2777,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         4
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 48245
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280428
     },
     {
       "page": 42,
@@ -2795,9 +2795,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 491,
-      "height": 808,
-      "bytes": 55461
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306300
     },
     {
       "page": 43,
@@ -2813,9 +2813,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 486,
-      "height": 805,
-      "bytes": 52116
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293688
     },
     {
       "page": 44,
@@ -2831,9 +2831,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 53640
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302216
     },
     {
       "page": 45,
@@ -2849,9 +2849,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 51444
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300314
     },
     {
       "page": 46,
@@ -2867,9 +2867,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 488,
-      "height": 800,
-      "bytes": 47653
+      "width": 1080,
+      "height": 1440,
+      "bytes": 278904
     },
     {
       "page": 47,
@@ -2885,9 +2885,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 54551
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307902
     },
     {
       "page": 48,
@@ -2903,9 +2903,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 52500
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298060
     },
     {
       "page": 49,
@@ -2921,9 +2921,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 486,
-      "height": 806,
-      "bytes": 52449
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299838
     },
     {
       "page": 50,
@@ -2939,9 +2939,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         5
       ],
-      "width": 494,
-      "height": 807,
-      "bytes": 59461
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297584
     },
     {
       "page": 51,
@@ -2958,9 +2958,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         5,
         6
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 51635
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292524
     },
     {
       "page": 52,
@@ -2976,9 +2976,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 52425
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290298
     },
     {
       "page": 53,
@@ -2994,9 +2994,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 491,
-      "height": 804,
-      "bytes": 54417
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305738
     },
     {
       "page": 54,
@@ -3012,9 +3012,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 489,
-      "height": 806,
-      "bytes": 55679
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315478
     },
     {
       "page": 55,
@@ -3030,9 +3030,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 52958
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308732
     },
     {
       "page": 56,
@@ -3048,9 +3048,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 491,
-      "height": 796,
-      "bytes": 52631
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307764
     },
     {
       "page": 57,
@@ -3066,9 +3066,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 492,
-      "height": 799,
-      "bytes": 52475
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309810
     },
     {
       "page": 58,
@@ -3084,9 +3084,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 54573
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313950
     },
     {
       "page": 59,
@@ -3102,9 +3102,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 489,
-      "height": 797,
-      "bytes": 54689
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313410
     },
     {
       "page": 60,
@@ -3120,9 +3120,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 51446
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299224
     },
     {
       "page": 61,
@@ -3138,9 +3138,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         6
       ],
-      "width": 490,
-      "height": 803,
-      "bytes": 52126
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305448
     },
     {
       "page": 62,
@@ -3158,9 +3158,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         6,
         7
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 54125
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320926
     },
     {
       "page": 63,
@@ -3176,9 +3176,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 55107
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324898
     },
     {
       "page": 64,
@@ -3194,9 +3194,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 488,
-      "height": 805,
-      "bytes": 51837
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308740
     },
     {
       "page": 65,
@@ -3212,9 +3212,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 489,
-      "height": 806,
-      "bytes": 53412
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316446
     },
     {
       "page": 66,
@@ -3230,9 +3230,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 54695
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332246
     },
     {
       "page": 67,
@@ -3248,9 +3248,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 488,
-      "height": 795,
-      "bytes": 52008
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311506
     },
     {
       "page": 68,
@@ -3266,9 +3266,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 53341
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308422
     },
     {
       "page": 69,
@@ -3284,9 +3284,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 45398
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280004
     },
     {
       "page": 70,
@@ -3302,9 +3302,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 485,
-      "height": 797,
-      "bytes": 54546
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320276
     },
     {
       "page": 71,
@@ -3320,9 +3320,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         7
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 54109
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322282
     },
     {
       "page": 72,
@@ -3339,9 +3339,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         7,
         8
       ],
-      "width": 488,
-      "height": 805,
-      "bytes": 55519
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325644
     },
     {
       "page": 73,
@@ -3357,9 +3357,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 485,
-      "height": 790,
-      "bytes": 55261
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331050
     },
     {
       "page": 74,
@@ -3375,9 +3375,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 486,
-      "height": 806,
-      "bytes": 51370
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303508
     },
     {
       "page": 75,
@@ -3393,9 +3393,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 53531
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313648
     },
     {
       "page": 76,
@@ -3411,9 +3411,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 490,
-      "height": 812,
-      "bytes": 56927
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290690
     },
     {
       "page": 77,
@@ -3429,9 +3429,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 491,
-      "height": 798,
-      "bytes": 56618
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329158
     },
     {
       "page": 78,
@@ -3447,9 +3447,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 52817
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311842
     },
     {
       "page": 79,
@@ -3465,9 +3465,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 488,
-      "height": 805,
-      "bytes": 46120
+      "width": 1080,
+      "height": 1440,
+      "bytes": 273508
     },
     {
       "page": 80,
@@ -3483,9 +3483,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 51458
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296596
     },
     {
       "page": 81,
@@ -3501,9 +3501,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         8
       ],
-      "width": 485,
-      "height": 799,
-      "bytes": 46409
+      "width": 1080,
+      "height": 1440,
+      "bytes": 279072
     },
     {
       "page": 82,
@@ -3519,9 +3519,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 48991
+      "width": 1080,
+      "height": 1440,
+      "bytes": 289924
     },
     {
       "page": 83,
@@ -3537,9 +3537,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 487,
-      "height": 809,
-      "bytes": 49499
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290516
     },
     {
       "page": 84,
@@ -3555,9 +3555,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 485,
-      "height": 797,
-      "bytes": 49755
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287986
     },
     {
       "page": 85,
@@ -3573,9 +3573,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 53870
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308796
     },
     {
       "page": 86,
@@ -3591,9 +3591,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 54987
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319898
     },
     {
       "page": 87,
@@ -3609,9 +3609,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 57490
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324808
     },
     {
       "page": 88,
@@ -3627,9 +3627,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 50397
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291254
     },
     {
       "page": 89,
@@ -3645,9 +3645,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 54325
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313336
     },
     {
       "page": 90,
@@ -3663,9 +3663,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 58498
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333546
     },
     {
       "page": 91,
@@ -3681,9 +3681,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         9
       ],
-      "width": 489,
-      "height": 805,
-      "bytes": 55068
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318408
     },
     {
       "page": 92,
@@ -3700,9 +3700,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         9,
         10
       ],
-      "width": 491,
-      "height": 804,
-      "bytes": 56345
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323760
     },
     {
       "page": 93,
@@ -3718,9 +3718,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 47432
+      "width": 1080,
+      "height": 1440,
+      "bytes": 286028
     },
     {
       "page": 94,
@@ -3736,9 +3736,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 489,
-      "height": 805,
-      "bytes": 58143
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330206
     },
     {
       "page": 95,
@@ -3754,9 +3754,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 52139
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306660
     },
     {
       "page": 96,
@@ -3772,9 +3772,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 51934
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297634
     },
     {
       "page": 97,
@@ -3790,9 +3790,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 50642
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291996
     },
     {
       "page": 98,
@@ -3808,9 +3808,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 486,
-      "height": 802,
-      "bytes": 50719
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294826
     },
     {
       "page": 99,
@@ -3826,9 +3826,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 485,
-      "height": 796,
-      "bytes": 52392
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304476
     },
     {
       "page": 100,
@@ -3844,9 +3844,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 488,
-      "height": 805,
-      "bytes": 55294
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324120
     },
     {
       "page": 101,
@@ -3862,9 +3862,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         10
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 53713
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317888
     },
     {
       "page": 102,
@@ -3880,9 +3880,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 486,
-      "height": 809,
-      "bytes": 53778
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312452
     },
     {
       "page": 103,
@@ -3898,9 +3898,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 492,
-      "height": 799,
-      "bytes": 56787
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328146
     },
     {
       "page": 104,
@@ -3916,9 +3916,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 53059
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316502
     },
     {
       "page": 105,
@@ -3934,9 +3934,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 490,
-      "height": 806,
-      "bytes": 51847
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298990
     },
     {
       "page": 106,
@@ -3952,9 +3952,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 490,
-      "height": 798,
-      "bytes": 57590
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295138
     },
     {
       "page": 107,
@@ -3970,9 +3970,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 55296
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319372
     },
     {
       "page": 108,
@@ -3988,9 +3988,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 486,
-      "height": 797,
-      "bytes": 50038
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296332
     },
     {
       "page": 109,
@@ -4006,9 +4006,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 485,
-      "height": 810,
-      "bytes": 49016
+      "width": 1080,
+      "height": 1440,
+      "bytes": 281230
     },
     {
       "page": 110,
@@ -4024,9 +4024,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 45624
+      "width": 1080,
+      "height": 1440,
+      "bytes": 267852
     },
     {
       "page": 111,
@@ -4042,9 +4042,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         11
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 54068
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313514
     },
     {
       "page": 112,
@@ -4061,9 +4061,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         11,
         12
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 53642
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307548
     },
     {
       "page": 113,
@@ -4079,9 +4079,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 50894
+      "width": 1080,
+      "height": 1440,
+      "bytes": 288452
     },
     {
       "page": 114,
@@ -4097,9 +4097,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 486,
-      "height": 807,
-      "bytes": 50680
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302020
     },
     {
       "page": 115,
@@ -4115,9 +4115,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 486,
-      "height": 807,
-      "bytes": 50976
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295838
     },
     {
       "page": 116,
@@ -4133,9 +4133,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 491,
-      "height": 794,
-      "bytes": 54538
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304264
     },
     {
       "page": 117,
@@ -4151,9 +4151,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 490,
-      "height": 799,
-      "bytes": 59248
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328628
     },
     {
       "page": 118,
@@ -4169,9 +4169,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 58592
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327440
     },
     {
       "page": 119,
@@ -4187,9 +4187,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 54057
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308976
     },
     {
       "page": 120,
@@ -4205,9 +4205,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         12
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 56006
+      "width": 1080,
+      "height": 1440,
+      "bytes": 284826
     },
     {
       "page": 121,
@@ -4225,9 +4225,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         12,
         13
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 48934
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280004
     },
     {
       "page": 122,
@@ -4243,9 +4243,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 54767
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312820
     },
     {
       "page": 123,
@@ -4261,9 +4261,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 486,
-      "height": 805,
-      "bytes": 53179
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319574
     },
     {
       "page": 124,
@@ -4279,9 +4279,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 489,
-      "height": 799,
-      "bytes": 55249
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314032
     },
     {
       "page": 125,
@@ -4297,9 +4297,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 55966
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313996
     },
     {
       "page": 126,
@@ -4315,9 +4315,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 52854
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294742
     },
     {
       "page": 127,
@@ -4333,9 +4333,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 57746
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322886
     },
     {
       "page": 128,
@@ -4351,9 +4351,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 491,
-      "height": 799,
-      "bytes": 59106
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287250
     },
     {
       "page": 129,
@@ -4369,9 +4369,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 54178
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299928
     },
     {
       "page": 130,
@@ -4387,9 +4387,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 489,
-      "height": 805,
-      "bytes": 60564
+      "width": 1080,
+      "height": 1440,
+      "bytes": 339318
     },
     {
       "page": 131,
@@ -4405,9 +4405,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         13
       ],
-      "width": 491,
-      "height": 806,
-      "bytes": 56865
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326980
     },
     {
       "page": 132,
@@ -4423,9 +4423,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 56505
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321454
     },
     {
       "page": 133,
@@ -4441,9 +4441,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 55783
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313750
     },
     {
       "page": 134,
@@ -4459,9 +4459,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 490,
-      "height": 806,
-      "bytes": 52385
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305078
     },
     {
       "page": 135,
@@ -4477,9 +4477,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 55833
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327802
     },
     {
       "page": 136,
@@ -4495,9 +4495,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 50355
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295132
     },
     {
       "page": 137,
@@ -4513,9 +4513,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 52086
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311684
     },
     {
       "page": 138,
@@ -4531,9 +4531,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 488,
-      "height": 802,
-      "bytes": 52417
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311434
     },
     {
       "page": 139,
@@ -4549,9 +4549,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 53617
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322710
     },
     {
       "page": 140,
@@ -4567,9 +4567,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 53345
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322754
     },
     {
       "page": 141,
@@ -4585,9 +4585,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         14
       ],
-      "width": 487,
-      "height": 811,
-      "bytes": 53068
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321502
     },
     {
       "page": 142,
@@ -4603,9 +4603,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 486,
-      "height": 806,
-      "bytes": 53060
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324426
     },
     {
       "page": 143,
@@ -4621,9 +4621,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 52046
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307868
     },
     {
       "page": 144,
@@ -4639,9 +4639,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 50383
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317844
     },
     {
       "page": 145,
@@ -4657,9 +4657,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 48105
+      "width": 1080,
+      "height": 1440,
+      "bytes": 273284
     },
     {
       "page": 146,
@@ -4675,9 +4675,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 48821
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297060
     },
     {
       "page": 147,
@@ -4693,9 +4693,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 487,
-      "height": 810,
-      "bytes": 50474
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292382
     },
     {
       "page": 148,
@@ -4711,9 +4711,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 51376
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301922
     },
     {
       "page": 149,
@@ -4729,9 +4729,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 52005
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308446
     },
     {
       "page": 150,
@@ -4747,9 +4747,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         15
       ],
-      "width": 486,
-      "height": 804,
-      "bytes": 55693
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331152
     },
     {
       "page": 151,
@@ -4765,9 +4765,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 57015
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294982
     },
     {
       "page": 152,
@@ -4783,9 +4783,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 56963
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325248
     },
     {
       "page": 153,
@@ -4801,9 +4801,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 487,
-      "height": 804,
-      "bytes": 54558
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322632
     },
     {
       "page": 154,
@@ -4819,9 +4819,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 490,
-      "height": 796,
-      "bytes": 55989
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330242
     },
     {
       "page": 155,
@@ -4837,9 +4837,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 53477
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311024
     },
     {
       "page": 156,
@@ -4855,9 +4855,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 54908
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315646
     },
     {
       "page": 157,
@@ -4873,9 +4873,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 52396
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306732
     },
     {
       "page": 158,
@@ -4891,9 +4891,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 53724
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321688
     },
     {
       "page": 159,
@@ -4909,9 +4909,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 50623
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299402
     },
     {
       "page": 160,
@@ -4927,9 +4927,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 50205
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295944
     },
     {
       "page": 161,
@@ -4945,9 +4945,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         16
       ],
-      "width": 488,
-      "height": 800,
-      "bytes": 49140
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291810
     },
     {
       "page": 162,
@@ -4963,9 +4963,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 55236
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325258
     },
     {
       "page": 163,
@@ -4981,9 +4981,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 52627
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307568
     },
     {
       "page": 164,
@@ -4999,9 +4999,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 489,
-      "height": 805,
-      "bytes": 55055
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329034
     },
     {
       "page": 165,
@@ -5017,9 +5017,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 53830
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317166
     },
     {
       "page": 166,
@@ -5035,9 +5035,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 483,
-      "height": 806,
-      "bytes": 52374
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300504
     },
     {
       "page": 167,
@@ -5053,9 +5053,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 485,
-      "height": 796,
-      "bytes": 51776
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300568
     },
     {
       "page": 168,
@@ -5071,9 +5071,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 482,
-      "height": 794,
-      "bytes": 51571
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296334
     },
     {
       "page": 169,
@@ -5089,9 +5089,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 54786
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313526
     },
     {
       "page": 170,
@@ -5107,9 +5107,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 485,
-      "height": 798,
-      "bytes": 50902
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296876
     },
     {
       "page": 171,
@@ -5125,9 +5125,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 485,
-      "height": 810,
-      "bytes": 47722
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280856
     },
     {
       "page": 172,
@@ -5143,9 +5143,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         17
       ],
-      "width": 486,
-      "height": 807,
-      "bytes": 53445
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314852
     },
     {
       "page": 173,
@@ -5161,9 +5161,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 54371
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319818
     },
     {
       "page": 174,
@@ -5179,9 +5179,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 56422
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335660
     },
     {
       "page": 175,
@@ -5197,9 +5197,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 54339
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313580
     },
     {
       "page": 176,
@@ -5215,9 +5215,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 54780
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321662
     },
     {
       "page": 177,
@@ -5233,9 +5233,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 56566
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295080
     },
     {
       "page": 178,
@@ -5251,9 +5251,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 485,
-      "height": 805,
-      "bytes": 53201
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312418
     },
     {
       "page": 179,
@@ -5269,9 +5269,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 52636
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312208
     },
     {
       "page": 180,
@@ -5287,9 +5287,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 52664
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309724
     },
     {
       "page": 181,
@@ -5305,9 +5305,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         18
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 49801
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294328
     },
     {
       "page": 182,
@@ -5323,9 +5323,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 483,
-      "height": 797,
-      "bytes": 51174
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300844
     },
     {
       "page": 183,
@@ -5341,9 +5341,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 51788
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302534
     },
     {
       "page": 184,
@@ -5359,9 +5359,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 486,
-      "height": 806,
-      "bytes": 54049
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311448
     },
     {
       "page": 185,
@@ -5377,9 +5377,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 54881
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316908
     },
     {
       "page": 186,
@@ -5395,9 +5395,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 55981
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321150
     },
     {
       "page": 187,
@@ -5413,9 +5413,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 59898
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306166
     },
     {
       "page": 188,
@@ -5431,9 +5431,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 51302
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300062
     },
     {
       "page": 189,
@@ -5449,9 +5449,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 54058
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314086
     },
     {
       "page": 190,
@@ -5467,9 +5467,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 51215
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301630
     },
     {
       "page": 191,
@@ -5485,9 +5485,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         19
       ],
-      "width": 485,
-      "height": 805,
-      "bytes": 48789
+      "width": 1080,
+      "height": 1440,
+      "bytes": 285580
     },
     {
       "page": 192,
@@ -5504,9 +5504,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         19,
         20
       ],
-      "width": 485,
-      "height": 804,
-      "bytes": 50353
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297096
     },
     {
       "page": 193,
@@ -5522,9 +5522,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 49214
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287654
     },
     {
       "page": 194,
@@ -5540,9 +5540,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 487,
-      "height": 807,
-      "bytes": 52081
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307758
     },
     {
       "page": 195,
@@ -5558,9 +5558,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 488,
-      "height": 809,
-      "bytes": 49958
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293228
     },
     {
       "page": 196,
@@ -5576,9 +5576,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 484,
-      "height": 799,
-      "bytes": 52520
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310848
     },
     {
       "page": 197,
@@ -5594,9 +5594,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 50161
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298672
     },
     {
       "page": 198,
@@ -5612,9 +5612,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 50573
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301938
     },
     {
       "page": 199,
@@ -5630,9 +5630,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 487,
-      "height": 795,
-      "bytes": 51990
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304660
     },
     {
       "page": 200,
@@ -5648,9 +5648,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         20
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 55446
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321980
     },
     {
       "page": 201,
@@ -5668,9 +5668,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         20,
         21
       ],
-      "width": 487,
-      "height": 804,
-      "bytes": 52192
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310294
     },
     {
       "page": 202,
@@ -5686,9 +5686,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 482,
-      "height": 800,
-      "bytes": 51452
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304326
     },
     {
       "page": 203,
@@ -5704,9 +5704,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 53940
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311382
     },
     {
       "page": 204,
@@ -5722,9 +5722,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 51920
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301226
     },
     {
       "page": 205,
@@ -5740,9 +5740,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 49386
+      "width": 1080,
+      "height": 1440,
+      "bytes": 284424
     },
     {
       "page": 206,
@@ -5758,9 +5758,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 488,
-      "height": 802,
-      "bytes": 52036
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301048
     },
     {
       "page": 207,
@@ -5776,9 +5776,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 490,
-      "height": 811,
-      "bytes": 54794
+      "width": 1080,
+      "height": 1440,
+      "bytes": 277500
     },
     {
       "page": 208,
@@ -5794,9 +5794,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 485,
-      "height": 795,
-      "bytes": 51675
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290114
     },
     {
       "page": 209,
@@ -5812,9 +5812,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 52806
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307904
     },
     {
       "page": 210,
@@ -5830,9 +5830,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 51370
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299996
     },
     {
       "page": 211,
@@ -5848,9 +5848,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         21
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 55428
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311974
     },
     {
       "page": 212,
@@ -5866,9 +5866,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 57238
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329146
     },
     {
       "page": 213,
@@ -5884,9 +5884,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 488,
-      "height": 810,
-      "bytes": 57785
+      "width": 1080,
+      "height": 1440,
+      "bytes": 336900
     },
     {
       "page": 214,
@@ -5902,9 +5902,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 488,
-      "height": 811,
-      "bytes": 56998
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329118
     },
     {
       "page": 215,
@@ -5920,9 +5920,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 54773
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313518
     },
     {
       "page": 216,
@@ -5938,9 +5938,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 51592
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297172
     },
     {
       "page": 217,
@@ -5956,9 +5956,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 56141
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323232
     },
     {
       "page": 218,
@@ -5974,9 +5974,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 491,
-      "height": 798,
-      "bytes": 55461
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316222
     },
     {
       "page": 219,
@@ -5992,9 +5992,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 53416
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307764
     },
     {
       "page": 220,
@@ -6010,9 +6010,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 54954
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317178
     },
     {
       "page": 221,
@@ -6028,9 +6028,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         22
       ],
-      "width": 490,
-      "height": 813,
-      "bytes": 58375
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292198
     },
     {
       "page": 222,
@@ -6046,9 +6046,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 52584
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300886
     },
     {
       "page": 223,
@@ -6064,9 +6064,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 489,
-      "height": 813,
-      "bytes": 53420
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309328
     },
     {
       "page": 224,
@@ -6082,9 +6082,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 53948
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319078
     },
     {
       "page": 225,
@@ -6100,9 +6100,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 55239
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320818
     },
     {
       "page": 226,
@@ -6118,9 +6118,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 487,
-      "height": 804,
-      "bytes": 53385
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308550
     },
     {
       "page": 227,
@@ -6136,9 +6136,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 488,
-      "height": 802,
-      "bytes": 53458
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308694
     },
     {
       "page": 228,
@@ -6154,9 +6154,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 56799
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328506
     },
     {
       "page": 229,
@@ -6172,9 +6172,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 52554
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299544
     },
     {
       "page": 230,
@@ -6190,9 +6190,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         23
       ],
-      "width": 490,
-      "height": 808,
-      "bytes": 56506
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322448
     },
     {
       "page": 231,
@@ -6209,9 +6209,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         23,
         24
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 51264
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293032
     },
     {
       "page": 232,
@@ -6227,9 +6227,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 489,
-      "height": 799,
-      "bytes": 52282
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302492
     },
     {
       "page": 233,
@@ -6245,9 +6245,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 485,
-      "height": 804,
-      "bytes": 55351
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317528
     },
     {
       "page": 234,
@@ -6263,9 +6263,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 490,
-      "height": 801,
-      "bytes": 53182
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314798
     },
     {
       "page": 235,
@@ -6281,9 +6281,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 490,
-      "height": 814,
-      "bytes": 57175
+      "width": 1080,
+      "height": 1440,
+      "bytes": 289812
     },
     {
       "page": 236,
@@ -6299,9 +6299,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 484,
-      "height": 803,
-      "bytes": 54252
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311232
     },
     {
       "page": 237,
@@ -6317,9 +6317,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 52614
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298276
     },
     {
       "page": 238,
@@ -6335,9 +6335,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 487,
-      "height": 808,
-      "bytes": 51658
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300330
     },
     {
       "page": 239,
@@ -6353,9 +6353,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 55963
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326126
     },
     {
       "page": 240,
@@ -6371,9 +6371,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 51360
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298896
     },
     {
       "page": 241,
@@ -6389,9 +6389,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         24
       ],
-      "width": 486,
-      "height": 802,
-      "bytes": 55457
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323620
     },
     {
       "page": 242,
@@ -6407,9 +6407,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 55597
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326672
     },
     {
       "page": 243,
@@ -6425,9 +6425,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 484,
-      "height": 803,
-      "bytes": 52757
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305818
     },
     {
       "page": 244,
@@ -6443,9 +6443,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 487,
-      "height": 797,
-      "bytes": 52518
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298446
     },
     {
       "page": 245,
@@ -6461,9 +6461,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 487,
-      "height": 811,
-      "bytes": 52444
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300662
     },
     {
       "page": 246,
@@ -6479,9 +6479,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 52102
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300792
     },
     {
       "page": 247,
@@ -6497,9 +6497,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 54106
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312466
     },
     {
       "page": 248,
@@ -6515,9 +6515,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 485,
-      "height": 804,
-      "bytes": 53450
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312436
     },
     {
       "page": 249,
@@ -6533,9 +6533,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 58547
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297720
     },
     {
       "page": 250,
@@ -6551,9 +6551,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 52816
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310532
     },
     {
       "page": 251,
@@ -6569,9 +6569,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         25
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 57943
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326074
     },
     {
       "page": 252,
@@ -6587,9 +6587,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 58519
+      "width": 1080,
+      "height": 1440,
+      "bytes": 340320
     },
     {
       "page": 253,
@@ -6605,9 +6605,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 55749
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327278
     },
     {
       "page": 254,
@@ -6623,9 +6623,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 55770
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328050
     },
     {
       "page": 255,
@@ -6641,9 +6641,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 490,
-      "height": 812,
-      "bytes": 51680
+      "width": 1080,
+      "height": 1440,
+      "bytes": 268626
     },
     {
       "page": 256,
@@ -6659,9 +6659,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 50728
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304060
     },
     {
       "page": 257,
@@ -6677,9 +6677,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 51244
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304748
     },
     {
       "page": 258,
@@ -6695,9 +6695,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 51954
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306360
     },
     {
       "page": 259,
@@ -6713,9 +6713,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 489,
-      "height": 806,
-      "bytes": 54023
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314530
     },
     {
       "page": 260,
@@ -6731,9 +6731,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 490,
-      "height": 807,
-      "bytes": 52974
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312852
     },
     {
       "page": 261,
@@ -6749,9 +6749,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         26
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 52837
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311058
     },
     {
       "page": 262,
@@ -6767,9 +6767,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 490,
-      "height": 801,
-      "bytes": 58859
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301970
     },
     {
       "page": 263,
@@ -6785,9 +6785,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 55216
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326110
     },
     {
       "page": 264,
@@ -6803,9 +6803,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 55889
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319280
     },
     {
       "page": 265,
@@ -6821,9 +6821,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 489,
-      "height": 797,
-      "bytes": 57292
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335136
     },
     {
       "page": 266,
@@ -6839,9 +6839,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 57655
+      "width": 1080,
+      "height": 1440,
+      "bytes": 338254
     },
     {
       "page": 267,
@@ -6857,9 +6857,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 57370
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297832
     },
     {
       "page": 268,
@@ -6875,9 +6875,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 488,
-      "height": 801,
-      "bytes": 50308
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301966
     },
     {
       "page": 269,
@@ -6893,9 +6893,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 488,
-      "height": 802,
-      "bytes": 53675
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315278
     },
     {
       "page": 270,
@@ -6911,9 +6911,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 55131
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297418
     },
     {
       "page": 271,
@@ -6929,9 +6929,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         27
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 53427
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311468
     },
     {
       "page": 272,
@@ -6948,9 +6948,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         27,
         28
       ],
-      "width": 491,
-      "height": 806,
-      "bytes": 57545
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334844
     },
     {
       "page": 273,
@@ -6966,9 +6966,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 56315
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324964
     },
     {
       "page": 274,
@@ -6984,9 +6984,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 490,
-      "height": 807,
-      "bytes": 56856
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325872
     },
     {
       "page": 275,
@@ -7002,9 +7002,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 52349
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305812
     },
     {
       "page": 276,
@@ -7020,9 +7020,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 490,
-      "height": 799,
-      "bytes": 52221
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312528
     },
     {
       "page": 277,
@@ -7038,9 +7038,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 51758
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302030
     },
     {
       "page": 278,
@@ -7056,9 +7056,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 488,
-      "height": 802,
-      "bytes": 52178
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305106
     },
     {
       "page": 279,
@@ -7074,9 +7074,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 49310
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291820
     },
     {
       "page": 280,
@@ -7092,9 +7092,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 51569
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307626
     },
     {
       "page": 281,
@@ -7110,9 +7110,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         28
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 53184
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310844
     },
     {
       "page": 282,
@@ -7128,9 +7128,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 54793
+      "width": 1080,
+      "height": 1440,
+      "bytes": 280576
     },
     {
       "page": 283,
@@ -7146,9 +7146,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 486,
-      "height": 808,
-      "bytes": 56017
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324970
     },
     {
       "page": 284,
@@ -7164,9 +7164,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 54132
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320020
     },
     {
       "page": 285,
@@ -7182,9 +7182,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 56681
+      "width": 1080,
+      "height": 1440,
+      "bytes": 336542
     },
     {
       "page": 286,
@@ -7200,9 +7200,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 58371
+      "width": 1080,
+      "height": 1440,
+      "bytes": 337900
     },
     {
       "page": 287,
@@ -7218,9 +7218,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 54787
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323934
     },
     {
       "page": 288,
@@ -7236,9 +7236,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 53312
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303440
     },
     {
       "page": 289,
@@ -7254,9 +7254,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 53701
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304854
     },
     {
       "page": 290,
@@ -7272,9 +7272,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 54731
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312372
     },
     {
       "page": 291,
@@ -7290,9 +7290,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         29
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 54220
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308132
     },
     {
       "page": 292,
@@ -7309,9 +7309,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         29,
         30
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 54456
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319346
     },
     {
       "page": 293,
@@ -7327,9 +7327,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 60890
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309296
     },
     {
       "page": 294,
@@ -7345,9 +7345,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 488,
-      "height": 807,
-      "bytes": 54148
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308502
     },
     {
       "page": 295,
@@ -7363,9 +7363,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 485,
-      "height": 799,
-      "bytes": 51550
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302820
     },
     {
       "page": 296,
@@ -7381,9 +7381,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 52861
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306764
     },
     {
       "page": 297,
@@ -7399,9 +7399,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 54635
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318602
     },
     {
       "page": 298,
@@ -7417,9 +7417,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 486,
-      "height": 808,
-      "bytes": 56206
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327594
     },
     {
       "page": 299,
@@ -7435,9 +7435,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 54991
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313030
     },
     {
       "page": 300,
@@ -7453,9 +7453,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 484,
-      "height": 800,
-      "bytes": 54188
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309956
     },
     {
       "page": 301,
@@ -7471,9 +7471,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         30
       ],
-      "width": 485,
-      "height": 795,
-      "bytes": 54959
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313940
     },
     {
       "page": 302,
@@ -7489,9 +7489,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 489,
-      "height": 799,
-      "bytes": 54758
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314874
     },
     {
       "page": 303,
@@ -7507,9 +7507,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 58087
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324212
     },
     {
       "page": 304,
@@ -7525,9 +7525,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 59644
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328336
     },
     {
       "page": 305,
@@ -7543,9 +7543,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 53239
+      "width": 1080,
+      "height": 1440,
+      "bytes": 267088
     },
     {
       "page": 306,
@@ -7561,9 +7561,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 54031
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299968
     },
     {
       "page": 307,
@@ -7579,9 +7579,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 55937
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311526
     },
     {
       "page": 308,
@@ -7597,9 +7597,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 56154
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319154
     },
     {
       "page": 309,
@@ -7615,9 +7615,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 57620
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325710
     },
     {
       "page": 310,
@@ -7633,9 +7633,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 55626
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314210
     },
     {
       "page": 311,
@@ -7651,9 +7651,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         31
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 56593
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325878
     },
     {
       "page": 312,
@@ -7670,9 +7670,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         31,
         32
       ],
-      "width": 490,
-      "height": 813,
-      "bytes": 57491
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293020
     },
     {
       "page": 313,
@@ -7688,9 +7688,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 58320
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332552
     },
     {
       "page": 314,
@@ -7706,9 +7706,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 57920
+      "width": 1080,
+      "height": 1440,
+      "bytes": 337028
     },
     {
       "page": 315,
@@ -7724,9 +7724,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 486,
-      "height": 808,
-      "bytes": 55399
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322094
     },
     {
       "page": 316,
@@ -7742,9 +7742,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 490,
-      "height": 801,
-      "bytes": 58112
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319824
     },
     {
       "page": 317,
@@ -7760,9 +7760,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 54990
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328484
     },
     {
       "page": 318,
@@ -7778,9 +7778,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 489,
-      "height": 807,
-      "bytes": 54675
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318056
     },
     {
       "page": 319,
@@ -7796,9 +7796,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 55804
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333496
     },
     {
       "page": 320,
@@ -7814,9 +7814,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 487,
-      "height": 804,
-      "bytes": 54025
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325810
     },
     {
       "page": 321,
@@ -7832,9 +7832,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         32
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 57780
+      "width": 1080,
+      "height": 1440,
+      "bytes": 337108
     },
     {
       "page": 322,
@@ -7850,9 +7850,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 56281
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292734
     },
     {
       "page": 323,
@@ -7868,9 +7868,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 56323
+      "width": 1080,
+      "height": 1440,
+      "bytes": 340608
     },
     {
       "page": 324,
@@ -7886,9 +7886,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 54086
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324342
     },
     {
       "page": 325,
@@ -7904,9 +7904,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 488,
-      "height": 800,
-      "bytes": 50523
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301898
     },
     {
       "page": 326,
@@ -7922,9 +7922,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 54930
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330602
     },
     {
       "page": 327,
@@ -7940,9 +7940,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 54210
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328322
     },
     {
       "page": 328,
@@ -7958,9 +7958,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 52443
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317068
     },
     {
       "page": 329,
@@ -7976,9 +7976,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 486,
-      "height": 796,
-      "bytes": 48960
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298056
     },
     {
       "page": 330,
@@ -7994,9 +7994,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 486,
-      "height": 802,
-      "bytes": 48702
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302512
     },
     {
       "page": 331,
@@ -8012,9 +8012,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         33
       ],
-      "width": 489,
-      "height": 812,
-      "bytes": 56166
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299026
     },
     {
       "page": 332,
@@ -8030,9 +8030,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 48771
+      "width": 1080,
+      "height": 1440,
+      "bytes": 298590
     },
     {
       "page": 333,
@@ -8048,9 +8048,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 489,
-      "height": 806,
-      "bytes": 54897
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331836
     },
     {
       "page": 334,
@@ -8066,9 +8066,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 52523
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319072
     },
     {
       "page": 335,
@@ -8084,9 +8084,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 485,
-      "height": 798,
-      "bytes": 51191
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307554
     },
     {
       "page": 336,
@@ -8102,9 +8102,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 485,
-      "height": 799,
-      "bytes": 55715
+      "width": 1080,
+      "height": 1440,
+      "bytes": 340812
     },
     {
       "page": 337,
@@ -8120,9 +8120,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 53796
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320650
     },
     {
       "page": 338,
@@ -8138,9 +8138,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 53740
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333848
     },
     {
       "page": 339,
@@ -8156,9 +8156,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 50617
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314110
     },
     {
       "page": 340,
@@ -8174,9 +8174,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 52619
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322232
     },
     {
       "page": 341,
@@ -8192,9 +8192,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         34
       ],
-      "width": 490,
-      "height": 808,
-      "bytes": 56422
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307330
     },
     {
       "page": 342,
@@ -8210,9 +8210,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 53096
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325486
     },
     {
       "page": 343,
@@ -8228,9 +8228,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 56496
+      "width": 1080,
+      "height": 1440,
+      "bytes": 341704
     },
     {
       "page": 344,
@@ -8246,9 +8246,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 56694
+      "width": 1080,
+      "height": 1440,
+      "bytes": 346378
     },
     {
       "page": 345,
@@ -8264,9 +8264,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 488,
-      "height": 807,
-      "bytes": 57269
+      "width": 1080,
+      "height": 1440,
+      "bytes": 348092
     },
     {
       "page": 346,
@@ -8282,9 +8282,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 57054
+      "width": 1080,
+      "height": 1440,
+      "bytes": 354164
     },
     {
       "page": 347,
@@ -8300,9 +8300,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 54892
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335668
     },
     {
       "page": 348,
@@ -8318,9 +8318,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 485,
-      "height": 806,
-      "bytes": 54394
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334534
     },
     {
       "page": 349,
@@ -8336,9 +8336,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 59162
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326818
     },
     {
       "page": 350,
@@ -8354,9 +8354,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 489,
-      "height": 794,
-      "bytes": 56328
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333844
     },
     {
       "page": 351,
@@ -8372,9 +8372,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         35
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 56777
+      "width": 1080,
+      "height": 1440,
+      "bytes": 341928
     },
     {
       "page": 352,
@@ -8390,9 +8390,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 56434
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332616
     },
     {
       "page": 353,
@@ -8408,9 +8408,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 53093
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324962
     },
     {
       "page": 354,
@@ -8426,9 +8426,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 804,
-      "bytes": 56005
+      "width": 1080,
+      "height": 1440,
+      "bytes": 339048
     },
     {
       "page": 355,
@@ -8444,9 +8444,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 495,
-      "height": 804,
-      "bytes": 62236
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335418
     },
     {
       "page": 356,
@@ -8462,9 +8462,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 57923
+      "width": 1080,
+      "height": 1440,
+      "bytes": 343682
     },
     {
       "page": 357,
@@ -8480,9 +8480,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 485,
-      "height": 804,
-      "bytes": 54644
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329950
     },
     {
       "page": 358,
@@ -8498,9 +8498,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 49292
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291016
     },
     {
       "page": 359,
@@ -8516,9 +8516,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 56306
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292302
     },
     {
       "page": 360,
@@ -8534,9 +8534,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 52952
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310510
     },
     {
       "page": 361,
@@ -8552,9 +8552,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         36
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 50933
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305046
     },
     {
       "page": 362,
@@ -8570,9 +8570,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 55581
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328736
     },
     {
       "page": 363,
@@ -8588,9 +8588,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 53130
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313212
     },
     {
       "page": 364,
@@ -8606,9 +8606,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 54310
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324436
     },
     {
       "page": 365,
@@ -8624,9 +8624,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 53864
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317052
     },
     {
       "page": 366,
@@ -8642,9 +8642,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 56031
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290930
     },
     {
       "page": 367,
@@ -8660,9 +8660,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 56337
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322914
     },
     {
       "page": 368,
@@ -8678,9 +8678,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 58032
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335582
     },
     {
       "page": 369,
@@ -8696,9 +8696,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 491,
-      "height": 798,
-      "bytes": 60417
+      "width": 1080,
+      "height": 1440,
+      "bytes": 347790
     },
     {
       "page": 370,
@@ -8714,9 +8714,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         37
       ],
-      "width": 488,
-      "height": 803,
-      "bytes": 58594
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332846
     },
     {
       "page": 371,
@@ -8733,9 +8733,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         37,
         38
       ],
-      "width": 487,
-      "height": 793,
-      "bytes": 61678
+      "width": 1080,
+      "height": 1440,
+      "bytes": 364424
     },
     {
       "page": 372,
@@ -8751,9 +8751,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 60705
+      "width": 1080,
+      "height": 1440,
+      "bytes": 356314
     },
     {
       "page": 373,
@@ -8769,9 +8769,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 59077
+      "width": 1080,
+      "height": 1440,
+      "bytes": 349170
     },
     {
       "page": 374,
@@ -8787,9 +8787,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 486,
-      "height": 798,
-      "bytes": 61985
+      "width": 1080,
+      "height": 1440,
+      "bytes": 368588
     },
     {
       "page": 375,
@@ -8805,9 +8805,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 487,
-      "height": 796,
-      "bytes": 58251
+      "width": 1080,
+      "height": 1440,
+      "bytes": 352646
     },
     {
       "page": 376,
@@ -8823,9 +8823,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 61264
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328452
     },
     {
       "page": 377,
@@ -8841,9 +8841,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 54805
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325176
     },
     {
       "page": 378,
@@ -8859,9 +8859,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 486,
-      "height": 809,
-      "bytes": 53504
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313926
     },
     {
       "page": 379,
@@ -8877,9 +8877,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 487,
-      "height": 808,
-      "bytes": 56162
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330950
     },
     {
       "page": 380,
@@ -8895,9 +8895,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 56833
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332750
     },
     {
       "page": 381,
@@ -8913,9 +8913,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         38
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 51507
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307048
     },
     {
       "page": 382,
@@ -8931,9 +8931,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 485,
-      "height": 806,
-      "bytes": 51800
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305298
     },
     {
       "page": 383,
@@ -8949,9 +8949,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 489,
-      "height": 804,
-      "bytes": 54742
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325916
     },
     {
       "page": 384,
@@ -8967,9 +8967,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 55514
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330236
     },
     {
       "page": 385,
@@ -8985,9 +8985,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 56227
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291070
     },
     {
       "page": 386,
@@ -9003,9 +9003,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 489,
-      "height": 794,
-      "bytes": 50677
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303618
     },
     {
       "page": 387,
@@ -9021,9 +9021,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 55112
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321190
     },
     {
       "page": 388,
@@ -9039,9 +9039,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 486,
-      "height": 798,
-      "bytes": 51859
+      "width": 1080,
+      "height": 1440,
+      "bytes": 302926
     },
     {
       "page": 389,
@@ -9057,9 +9057,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 51764
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303788
     },
     {
       "page": 390,
@@ -9075,9 +9075,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 484,
-      "height": 797,
-      "bytes": 50587
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300896
     },
     {
       "page": 391,
@@ -9093,9 +9093,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         39
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 51548
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304124
     },
     {
       "page": 392,
@@ -9111,9 +9111,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 53172
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312148
     },
     {
       "page": 393,
@@ -9129,9 +9129,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 487,
-      "height": 797,
-      "bytes": 54459
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318426
     },
     {
       "page": 394,
@@ -9147,9 +9147,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 52345
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301058
     },
     {
       "page": 395,
@@ -9165,9 +9165,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 53127
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308446
     },
     {
       "page": 396,
@@ -9183,9 +9183,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 58106
+      "width": 1080,
+      "height": 1440,
+      "bytes": 289558
     },
     {
       "page": 397,
@@ -9201,9 +9201,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 489,
-      "height": 795,
-      "bytes": 52654
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306646
     },
     {
       "page": 398,
@@ -9219,9 +9219,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 52611
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303712
     },
     {
       "page": 399,
@@ -9237,9 +9237,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 491,
-      "height": 806,
-      "bytes": 50423
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295764
     },
     {
       "page": 400,
@@ -9255,9 +9255,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 49980
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287836
     },
     {
       "page": 401,
@@ -9273,9 +9273,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         40
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 50155
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291536
     },
     {
       "page": 402,
@@ -9291,9 +9291,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 487,
-      "height": 808,
-      "bytes": 51979
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295830
     },
     {
       "page": 403,
@@ -9309,9 +9309,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 55176
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326198
     },
     {
       "page": 404,
@@ -9327,9 +9327,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 490,
-      "height": 811,
-      "bytes": 56662
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287012
     },
     {
       "page": 405,
@@ -9345,9 +9345,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 53422
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316892
     },
     {
       "page": 406,
@@ -9363,9 +9363,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 51902
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297376
     },
     {
       "page": 407,
@@ -9381,9 +9381,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 51445
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311314
     },
     {
       "page": 408,
@@ -9399,9 +9399,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 54642
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326916
     },
     {
       "page": 409,
@@ -9417,9 +9417,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 492,
-      "height": 803,
-      "bytes": 54611
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315178
     },
     {
       "page": 410,
@@ -9435,9 +9435,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 491,
-      "height": 799,
-      "bytes": 54112
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314670
     },
     {
       "page": 411,
@@ -9453,9 +9453,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 490,
-      "height": 808,
-      "bytes": 56337
+      "width": 1080,
+      "height": 1440,
+      "bytes": 293652
     },
     {
       "page": 412,
@@ -9471,9 +9471,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         41
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 54040
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318412
     },
     {
       "page": 413,
@@ -9490,9 +9490,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         41,
         42
       ],
-      "width": 485,
-      "height": 806,
-      "bytes": 53717
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321396
     },
     {
       "page": 414,
@@ -9508,9 +9508,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 59428
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307482
     },
     {
       "page": 415,
@@ -9526,9 +9526,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 51430
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312906
     },
     {
       "page": 416,
@@ -9544,9 +9544,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 53110
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317418
     },
     {
       "page": 417,
@@ -9562,9 +9562,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 490,
-      "height": 811,
-      "bytes": 57539
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301406
     },
     {
       "page": 418,
@@ -9580,9 +9580,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 51668
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306932
     },
     {
       "page": 419,
@@ -9598,9 +9598,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 54238
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334570
     },
     {
       "page": 420,
@@ -9616,9 +9616,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 487,
-      "height": 807,
-      "bytes": 55251
+      "width": 1080,
+      "height": 1440,
+      "bytes": 336234
     },
     {
       "page": 421,
@@ -9634,9 +9634,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         42
       ],
-      "width": 490,
-      "height": 801,
-      "bytes": 52504
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321502
     },
     {
       "page": 422,
@@ -9652,9 +9652,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 485,
-      "height": 796,
-      "bytes": 49871
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306108
     },
     {
       "page": 423,
@@ -9670,9 +9670,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 485,
-      "height": 801,
-      "bytes": 54604
+      "width": 1080,
+      "height": 1440,
+      "bytes": 339550
     },
     {
       "page": 424,
@@ -9688,9 +9688,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 51825
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316370
     },
     {
       "page": 425,
@@ -9706,9 +9706,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 486,
-      "height": 808,
-      "bytes": 50930
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310424
     },
     {
       "page": 426,
@@ -9724,9 +9724,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 485,
-      "height": 796,
-      "bytes": 53640
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326902
     },
     {
       "page": 427,
@@ -9742,9 +9742,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 55152
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333648
     },
     {
       "page": 428,
@@ -9760,9 +9760,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 55095
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290956
     },
     {
       "page": 429,
@@ -9778,9 +9778,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 486,
-      "height": 808,
-      "bytes": 52670
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318858
     },
     {
       "page": 430,
@@ -9796,9 +9796,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         43
       ],
-      "width": 487,
-      "height": 809,
-      "bytes": 52663
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313956
     },
     {
       "page": 431,
@@ -9815,9 +9815,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         43,
         44
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 52151
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311176
     },
     {
       "page": 432,
@@ -9833,9 +9833,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 55144
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325304
     },
     {
       "page": 433,
@@ -9851,9 +9851,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 485,
-      "height": 806,
-      "bytes": 55054
+      "width": 1080,
+      "height": 1440,
+      "bytes": 336884
     },
     {
       "page": 434,
@@ -9869,9 +9869,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 490,
-      "height": 803,
-      "bytes": 59522
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300394
     },
     {
       "page": 435,
@@ -9887,9 +9887,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 56504
+      "width": 1080,
+      "height": 1440,
+      "bytes": 340228
     },
     {
       "page": 436,
@@ -9905,9 +9905,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 487,
-      "height": 795,
-      "bytes": 53666
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316038
     },
     {
       "page": 437,
@@ -9923,9 +9923,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 486,
-      "height": 797,
-      "bytes": 54456
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326392
     },
     {
       "page": 438,
@@ -9941,9 +9941,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 486,
-      "height": 806,
-      "bytes": 53137
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309110
     },
     {
       "page": 439,
@@ -9959,9 +9959,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 488,
-      "height": 800,
-      "bytes": 55740
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325160
     },
     {
       "page": 440,
@@ -9977,9 +9977,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 490,
-      "height": 806,
-      "bytes": 56704
+      "width": 1080,
+      "height": 1440,
+      "bytes": 287910
     },
     {
       "page": 441,
@@ -9995,9 +9995,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         44
       ],
-      "width": 488,
-      "height": 801,
-      "bytes": 54823
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328956
     },
     {
       "page": 442,
@@ -10013,9 +10013,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 54682
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320470
     },
     {
       "page": 443,
@@ -10031,9 +10031,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 55461
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326206
     },
     {
       "page": 444,
@@ -10049,9 +10049,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 56135
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321212
     },
     {
       "page": 445,
@@ -10067,9 +10067,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 490,
-      "height": 811,
-      "bytes": 59964
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301226
     },
     {
       "page": 446,
@@ -10085,9 +10085,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 59214
+      "width": 1080,
+      "height": 1440,
+      "bytes": 335866
     },
     {
       "page": 447,
@@ -10103,9 +10103,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 61779
+      "width": 1080,
+      "height": 1440,
+      "bytes": 352220
     },
     {
       "page": 448,
@@ -10121,9 +10121,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 59305
+      "width": 1080,
+      "height": 1440,
+      "bytes": 338902
     },
     {
       "page": 449,
@@ -10139,9 +10139,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 58024
+      "width": 1080,
+      "height": 1440,
+      "bytes": 345786
     },
     {
       "page": 450,
@@ -10157,9 +10157,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         45
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 57047
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324524
     },
     {
       "page": 451,
@@ -10176,9 +10176,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         45,
         46
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 59424
+      "width": 1080,
+      "height": 1440,
+      "bytes": 342598
     },
     {
       "page": 452,
@@ -10194,9 +10194,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 492,
-      "height": 811,
-      "bytes": 66221
+      "width": 1080,
+      "height": 1440,
+      "bytes": 338990
     },
     {
       "page": 453,
@@ -10212,9 +10212,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 56012
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326292
     },
     {
       "page": 454,
@@ -10230,9 +10230,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 57580
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326014
     },
     {
       "page": 455,
@@ -10248,9 +10248,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 491,
-      "height": 805,
-      "bytes": 57986
+      "width": 1080,
+      "height": 1440,
+      "bytes": 340210
     },
     {
       "page": 456,
@@ -10266,9 +10266,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 488,
-      "height": 803,
-      "bytes": 58182
+      "width": 1080,
+      "height": 1440,
+      "bytes": 333230
     },
     {
       "page": 457,
@@ -10284,9 +10284,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 59898
+      "width": 1080,
+      "height": 1440,
+      "bytes": 352538
     },
     {
       "page": 458,
@@ -10302,9 +10302,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 490,
-      "height": 810,
-      "bytes": 57864
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291926
     },
     {
       "page": 459,
@@ -10320,9 +10320,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 54499
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322340
     },
     {
       "page": 460,
@@ -10338,9 +10338,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 489,
-      "height": 802,
-      "bytes": 58122
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331696
     },
     {
       "page": 461,
@@ -10356,9 +10356,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         46
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 53996
+      "width": 1080,
+      "height": 1440,
+      "bytes": 321622
     },
     {
       "page": 462,
@@ -10374,9 +10374,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 486,
-      "height": 799,
-      "bytes": 51571
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308258
     },
     {
       "page": 463,
@@ -10392,9 +10392,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 51580
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305784
     },
     {
       "page": 464,
@@ -10410,9 +10410,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 483,
-      "height": 798,
-      "bytes": 53278
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313826
     },
     {
       "page": 465,
@@ -10428,9 +10428,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 485,
-      "height": 803,
-      "bytes": 52562
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312546
     },
     {
       "page": 466,
@@ -10446,9 +10446,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 486,
-      "height": 796,
-      "bytes": 53365
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312176
     },
     {
       "page": 467,
@@ -10464,9 +10464,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 490,
-      "height": 797,
-      "bytes": 55452
+      "width": 1080,
+      "height": 1440,
+      "bytes": 291430
     },
     {
       "page": 468,
@@ -10482,9 +10482,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 486,
-      "height": 804,
-      "bytes": 53110
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315690
     },
     {
       "page": 469,
@@ -10500,9 +10500,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 487,
-      "height": 803,
-      "bytes": 52661
+      "width": 1080,
+      "height": 1440,
+      "bytes": 311710
     },
     {
       "page": 470,
@@ -10518,9 +10518,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 54161
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317590
     },
     {
       "page": 471,
@@ -10536,9 +10536,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         47
       ],
-      "width": 486,
-      "height": 797,
-      "bytes": 50404
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301060
     },
     {
       "page": 472,
@@ -10554,9 +10554,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 486,
-      "height": 802,
-      "bytes": 52236
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305636
     },
     {
       "page": 473,
@@ -10572,9 +10572,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 487,
-      "height": 801,
-      "bytes": 49311
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295054
     },
     {
       "page": 474,
@@ -10590,9 +10590,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 49541
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301072
     },
     {
       "page": 475,
@@ -10608,9 +10608,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 483,
-      "height": 799,
-      "bytes": 52561
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322214
     },
     {
       "page": 476,
@@ -10626,9 +10626,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 484,
-      "height": 797,
-      "bytes": 51411
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307614
     },
     {
       "page": 477,
@@ -10644,9 +10644,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 57722
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306106
     },
     {
       "page": 478,
@@ -10662,9 +10662,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 55798
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325986
     },
     {
       "page": 479,
@@ -10680,9 +10680,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 485,
-      "height": 804,
-      "bytes": 55601
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330986
     },
     {
       "page": 480,
@@ -10698,9 +10698,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 486,
-      "height": 804,
-      "bytes": 52899
+      "width": 1080,
+      "height": 1440,
+      "bytes": 315550
     },
     {
       "page": 481,
@@ -10716,9 +10716,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         48
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 54120
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319502
     },
     {
       "page": 482,
@@ -10734,9 +10734,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 52849
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308204
     },
     {
       "page": 483,
@@ -10752,9 +10752,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 58776
+      "width": 1080,
+      "height": 1440,
+      "bytes": 300112
     },
     {
       "page": 484,
@@ -10770,9 +10770,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 488,
-      "height": 808,
-      "bytes": 53578
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316358
     },
     {
       "page": 485,
@@ -10788,9 +10788,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 485,
-      "height": 800,
-      "bytes": 50793
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295016
     },
     {
       "page": 486,
@@ -10806,9 +10806,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 56194
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318324
     },
     {
       "page": 487,
@@ -10824,9 +10824,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 489,
-      "height": 805,
-      "bytes": 58776
+      "width": 1080,
+      "height": 1440,
+      "bytes": 341924
     },
     {
       "page": 488,
@@ -10842,9 +10842,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 53323
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322808
     },
     {
       "page": 489,
@@ -10860,9 +10860,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 55660
+      "width": 1080,
+      "height": 1440,
+      "bytes": 286476
     },
     {
       "page": 490,
@@ -10878,9 +10878,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         49
       ],
-      "width": 485,
-      "height": 802,
-      "bytes": 54868
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318438
     },
     {
       "page": 491,
@@ -10897,9 +10897,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         49,
         50
       ],
-      "width": 488,
-      "height": 806,
-      "bytes": 55071
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328562
     },
     {
       "page": 492,
@@ -10915,9 +10915,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 55014
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329650
     },
     {
       "page": 493,
@@ -10933,9 +10933,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 488,
-      "height": 804,
-      "bytes": 52761
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314950
     },
     {
       "page": 494,
@@ -10951,9 +10951,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 486,
-      "height": 795,
-      "bytes": 54521
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318820
     },
     {
       "page": 495,
@@ -10969,9 +10969,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 57159
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327722
     },
     {
       "page": 496,
@@ -10987,9 +10987,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 490,
-      "height": 803,
-      "bytes": 58612
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303034
     },
     {
       "page": 497,
@@ -11005,9 +11005,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 487,
-      "height": 807,
-      "bytes": 57461
+      "width": 1080,
+      "height": 1440,
+      "bytes": 343460
     },
     {
       "page": 498,
@@ -11023,9 +11023,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 490,
-      "height": 808,
-      "bytes": 58177
+      "width": 1080,
+      "height": 1440,
+      "bytes": 296452
     },
     {
       "page": 499,
@@ -11041,9 +11041,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 55065
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320238
     },
     {
       "page": 500,
@@ -11059,9 +11059,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 483,
-      "height": 805,
-      "bytes": 53834
+      "width": 1080,
+      "height": 1440,
+      "bytes": 313656
     },
     {
       "page": 501,
@@ -11077,9 +11077,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         50
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 57406
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334524
     },
     {
       "page": 502,
@@ -11097,9 +11097,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         50,
         51
       ],
-      "width": 490,
-      "height": 794,
-      "bytes": 58356
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290786
     },
     {
       "page": 503,
@@ -11115,9 +11115,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 488,
-      "height": 797,
-      "bytes": 55217
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326862
     },
     {
       "page": 504,
@@ -11133,9 +11133,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 492,
-      "height": 805,
-      "bytes": 56804
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334518
     },
     {
       "page": 505,
@@ -11151,9 +11151,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 487,
-      "height": 798,
-      "bytes": 54637
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322024
     },
     {
       "page": 506,
@@ -11169,9 +11169,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 59936
+      "width": 1080,
+      "height": 1440,
+      "bytes": 305484
     },
     {
       "page": 507,
@@ -11187,9 +11187,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 488,
-      "height": 799,
-      "bytes": 57452
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334742
     },
     {
       "page": 508,
@@ -11205,9 +11205,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 490,
-      "height": 799,
-      "bytes": 59268
+      "width": 1080,
+      "height": 1440,
+      "bytes": 343942
     },
     {
       "page": 509,
@@ -11223,9 +11223,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 486,
-      "height": 813,
-      "bytes": 53103
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318290
     },
     {
       "page": 510,
@@ -11241,9 +11241,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 489,
-      "height": 799,
-      "bytes": 56239
+      "width": 1080,
+      "height": 1440,
+      "bytes": 328278
     },
     {
       "page": 511,
@@ -11259,9 +11259,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 489,
-      "height": 807,
-      "bytes": 56764
+      "width": 1080,
+      "height": 1440,
+      "bytes": 286474
     },
     {
       "page": 512,
@@ -11277,9 +11277,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         51
       ],
-      "width": 486,
-      "height": 800,
-      "bytes": 55038
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310140
     },
     {
       "page": 513,
@@ -11296,9 +11296,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         51,
         52
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 54979
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319588
     },
     {
       "page": 514,
@@ -11314,9 +11314,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 53564
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307482
     },
     {
       "page": 515,
@@ -11332,9 +11332,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 57807
+      "width": 1080,
+      "height": 1440,
+      "bytes": 295166
     },
     {
       "page": 516,
@@ -11350,9 +11350,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 487,
-      "height": 806,
-      "bytes": 58173
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334352
     },
     {
       "page": 517,
@@ -11368,9 +11368,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 55676
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322716
     },
     {
       "page": 518,
@@ -11386,9 +11386,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 491,
-      "height": 810,
-      "bytes": 59833
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303598
     },
     {
       "page": 519,
@@ -11404,9 +11404,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 491,
-      "height": 804,
-      "bytes": 59449
+      "width": 1080,
+      "height": 1440,
+      "bytes": 344784
     },
     {
       "page": 520,
@@ -11422,9 +11422,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 58951
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292404
     },
     {
       "page": 521,
@@ -11440,9 +11440,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         52
       ],
-      "width": 489,
-      "height": 797,
-      "bytes": 59660
+      "width": 1080,
+      "height": 1440,
+      "bytes": 352208
     },
     {
       "page": 522,
@@ -11458,9 +11458,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 58678
+      "width": 1080,
+      "height": 1440,
+      "bytes": 348498
     },
     {
       "page": 523,
@@ -11476,9 +11476,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 490,
-      "height": 807,
-      "bytes": 59735
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310294
     },
     {
       "page": 524,
@@ -11494,9 +11494,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 487,
-      "height": 799,
-      "bytes": 56389
+      "width": 1080,
+      "height": 1440,
+      "bytes": 327818
     },
     {
       "page": 525,
@@ -11512,9 +11512,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 490,
-      "height": 809,
-      "bytes": 63396
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325070
     },
     {
       "page": 526,
@@ -11530,9 +11530,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 486,
-      "height": 793,
-      "bytes": 57679
+      "width": 1080,
+      "height": 1440,
+      "bytes": 341938
     },
     {
       "page": 527,
@@ -11548,9 +11548,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 490,
-      "height": 795,
-      "bytes": 57379
+      "width": 1080,
+      "height": 1440,
+      "bytes": 347910
     },
     {
       "page": 528,
@@ -11566,9 +11566,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 60805
+      "width": 1080,
+      "height": 1440,
+      "bytes": 320372
     },
     {
       "page": 529,
@@ -11584,9 +11584,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 489,
-      "height": 798,
-      "bytes": 57932
+      "width": 1080,
+      "height": 1440,
+      "bytes": 349512
     },
     {
       "page": 530,
@@ -11602,9 +11602,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         53
       ],
-      "width": 490,
-      "height": 806,
-      "bytes": 59200
+      "width": 1080,
+      "height": 1440,
+      "bytes": 350642
     },
     {
       "page": 531,
@@ -11621,9 +11621,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         53,
         54
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 59416
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299144
     },
     {
       "page": 532,
@@ -11639,9 +11639,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 486,
-      "height": 801,
-      "bytes": 59404
+      "width": 1080,
+      "height": 1440,
+      "bytes": 349580
     },
     {
       "page": 533,
@@ -11657,9 +11657,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 487,
-      "height": 802,
-      "bytes": 60229
+      "width": 1080,
+      "height": 1440,
+      "bytes": 351930
     },
     {
       "page": 534,
@@ -11675,9 +11675,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 59812
+      "width": 1080,
+      "height": 1440,
+      "bytes": 324028
     },
     {
       "page": 535,
@@ -11693,9 +11693,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 61625
+      "width": 1080,
+      "height": 1440,
+      "bytes": 356496
     },
     {
       "page": 536,
@@ -11711,9 +11711,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 487,
-      "height": 808,
-      "bytes": 60130
+      "width": 1080,
+      "height": 1440,
+      "bytes": 352604
     },
     {
       "page": 537,
@@ -11729,9 +11729,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 61762
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322850
     },
     {
       "page": 538,
@@ -11747,9 +11747,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 488,
-      "height": 798,
-      "bytes": 56988
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325542
     },
     {
       "page": 539,
@@ -11765,9 +11765,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 489,
-      "height": 797,
-      "bytes": 56326
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323532
     },
     {
       "page": 540,
@@ -11783,9 +11783,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 484,
-      "height": 804,
-      "bytes": 54303
+      "width": 1080,
+      "height": 1440,
+      "bytes": 317056
     },
     {
       "page": 541,
@@ -11801,9 +11801,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         54
       ],
-      "width": 486,
-      "height": 803,
-      "bytes": 52005
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304604
     },
     {
       "page": 542,
@@ -11819,9 +11819,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 491,
-      "height": 803,
-      "bytes": 59050
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290560
     },
     {
       "page": 543,
@@ -11837,9 +11837,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 486,
-      "height": 802,
-      "bytes": 56205
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316498
     },
     {
       "page": 544,
@@ -11855,9 +11855,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 489,
-      "height": 801,
-      "bytes": 59214
+      "width": 1080,
+      "height": 1440,
+      "bytes": 337588
     },
     {
       "page": 545,
@@ -11873,9 +11873,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 490,
-      "height": 795,
-      "bytes": 55557
+      "width": 1080,
+      "height": 1440,
+      "bytes": 278076
     },
     {
       "page": 546,
@@ -11891,9 +11891,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 486,
-      "height": 809,
-      "bytes": 54831
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316154
     },
     {
       "page": 547,
@@ -11909,9 +11909,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 489,
-      "height": 800,
-      "bytes": 52963
+      "width": 1080,
+      "height": 1440,
+      "bytes": 309814
     },
     {
       "page": 548,
@@ -11927,9 +11927,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 489,
-      "height": 809,
-      "bytes": 59661
+      "width": 1080,
+      "height": 1440,
+      "bytes": 290538
     },
     {
       "page": 549,
@@ -11945,9 +11945,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 490,
-      "height": 796,
-      "bytes": 55559
+      "width": 1080,
+      "height": 1440,
+      "bytes": 319176
     },
     {
       "page": 550,
@@ -11963,9 +11963,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 489,
-      "height": 807,
-      "bytes": 60459
+      "width": 1080,
+      "height": 1440,
+      "bytes": 339358
     },
     {
       "page": 551,
@@ -11981,9 +11981,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 56687
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292078
     },
     {
       "page": 552,
@@ -11999,9 +11999,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         55
       ],
-      "width": 489,
-      "height": 796,
-      "bytes": 60510
+      "width": 1080,
+      "height": 1440,
+      "bytes": 350816
     },
     {
       "page": 553,
@@ -12017,9 +12017,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 57576
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292960
     },
     {
       "page": 554,
@@ -12035,9 +12035,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 490,
-      "height": 807,
-      "bytes": 60046
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308490
     },
     {
       "page": 555,
@@ -12053,9 +12053,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 490,
-      "height": 805,
-      "bytes": 57792
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304470
     },
     {
       "page": 556,
@@ -12071,9 +12071,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 487,
-      "height": 795,
-      "bytes": 55950
+      "width": 1080,
+      "height": 1440,
+      "bytes": 330770
     },
     {
       "page": 557,
@@ -12089,9 +12089,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 490,
-      "height": 812,
-      "bytes": 57481
+      "width": 1080,
+      "height": 1440,
+      "bytes": 294958
     },
     {
       "page": 558,
@@ -12107,9 +12107,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 487,
-      "height": 794,
-      "bytes": 53071
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318286
     },
     {
       "page": 559,
@@ -12125,9 +12125,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 487,
-      "height": 800,
-      "bytes": 56063
+      "width": 1080,
+      "height": 1440,
+      "bytes": 341162
     },
     {
       "page": 560,
@@ -12143,9 +12143,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 492,
-      "height": 801,
-      "bytes": 59480
+      "width": 1080,
+      "height": 1440,
+      "bytes": 304640
     },
     {
       "page": 561,
@@ -12161,9 +12161,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         56
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 51746
+      "width": 1080,
+      "height": 1440,
+      "bytes": 299370
     },
     {
       "page": 562,
@@ -12179,9 +12179,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 491,
-      "height": 807,
-      "bytes": 62051
+      "width": 1080,
+      "height": 1440,
+      "bytes": 310404
     },
     {
       "page": 563,
@@ -12197,9 +12197,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 492,
-      "height": 800,
-      "bytes": 58491
+      "width": 1080,
+      "height": 1440,
+      "bytes": 334000
     },
     {
       "page": 564,
@@ -12215,9 +12215,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 490,
-      "height": 807,
-      "bytes": 61484
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297788
     },
     {
       "page": 565,
@@ -12233,9 +12233,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 490,
-      "height": 799,
-      "bytes": 62557
+      "width": 1080,
+      "height": 1440,
+      "bytes": 360548
     },
     {
       "page": 566,
@@ -12251,9 +12251,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 495,
-      "height": 813,
-      "bytes": 63578
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306674
     },
     {
       "page": 567,
@@ -12269,9 +12269,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 493,
-      "height": 798,
-      "bytes": 63173
+      "width": 1080,
+      "height": 1440,
+      "bytes": 339596
     },
     {
       "page": 568,
@@ -12287,9 +12287,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 494,
-      "height": 807,
-      "bytes": 63199
+      "width": 1080,
+      "height": 1440,
+      "bytes": 325680
     },
     {
       "page": 569,
@@ -12305,9 +12305,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 494,
-      "height": 798,
-      "bytes": 64144
+      "width": 1080,
+      "height": 1440,
+      "bytes": 358084
     },
     {
       "page": 570,
@@ -12323,9 +12323,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 59942
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307654
     },
     {
       "page": 571,
@@ -12341,9 +12341,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         57
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 57877
+      "width": 1080,
+      "height": 1440,
+      "bytes": 336132
     },
     {
       "page": 572,
@@ -12359,9 +12359,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 59799
+      "width": 1080,
+      "height": 1440,
+      "bytes": 297666
     },
     {
       "page": 573,
@@ -12377,9 +12377,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 487,
-      "height": 805,
-      "bytes": 55715
+      "width": 1080,
+      "height": 1440,
+      "bytes": 332892
     },
     {
       "page": 574,
@@ -12395,9 +12395,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 490,
-      "height": 802,
-      "bytes": 61872
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314276
     },
     {
       "page": 575,
@@ -12413,9 +12413,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 497,
-      "height": 798,
-      "bytes": 64035
+      "width": 1080,
+      "height": 1440,
+      "bytes": 318424
     },
     {
       "page": 576,
@@ -12431,9 +12431,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 489,
-      "height": 803,
-      "bytes": 63120
+      "width": 1080,
+      "height": 1440,
+      "bytes": 358782
     },
     {
       "page": 577,
@@ -12449,9 +12449,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 494,
-      "height": 807,
-      "bytes": 65043
+      "width": 1080,
+      "height": 1440,
+      "bytes": 331000
     },
     {
       "page": 578,
@@ -12467,9 +12467,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 493,
-      "height": 796,
-      "bytes": 65327
+      "width": 1080,
+      "height": 1440,
+      "bytes": 326618
     },
     {
       "page": 579,
@@ -12485,9 +12485,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 490,
-      "height": 798,
-      "bytes": 61183
+      "width": 1080,
+      "height": 1440,
+      "bytes": 347668
     },
     {
       "page": 580,
@@ -12503,9 +12503,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 490,
-      "height": 804,
-      "bytes": 63328
+      "width": 1080,
+      "height": 1440,
+      "bytes": 314722
     },
     {
       "page": 581,
@@ -12521,9 +12521,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         58
       ],
-      "width": 488,
-      "height": 809,
-      "bytes": 62507
+      "width": 1080,
+      "height": 1440,
+      "bytes": 364554
     },
     {
       "page": 582,
@@ -12539,9 +12539,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 491,
-      "height": 804,
-      "bytes": 62734
+      "width": 1080,
+      "height": 1440,
+      "bytes": 312176
     },
     {
       "page": 583,
@@ -12557,9 +12557,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 492,
-      "height": 798,
-      "bytes": 64000
+      "width": 1080,
+      "height": 1440,
+      "bytes": 316250
     },
     {
       "page": 584,
@@ -12575,9 +12575,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 494,
-      "height": 811,
-      "bytes": 65729
+      "width": 1080,
+      "height": 1440,
+      "bytes": 350280
     },
     {
       "page": 585,
@@ -12593,9 +12593,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 61868
+      "width": 1080,
+      "height": 1440,
+      "bytes": 365020
     },
     {
       "page": 586,
@@ -12611,9 +12611,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 62918
+      "width": 1080,
+      "height": 1440,
+      "bytes": 303842
     },
     {
       "page": 587,
@@ -12629,9 +12629,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 491,
-      "height": 800,
-      "bytes": 65017
+      "width": 1080,
+      "height": 1440,
+      "bytes": 308990
     },
     {
       "page": 588,
@@ -12647,9 +12647,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 491,
-      "height": 798,
-      "bytes": 62663
+      "width": 1080,
+      "height": 1440,
+      "bytes": 354518
     },
     {
       "page": 589,
@@ -12665,9 +12665,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 493,
-      "height": 809,
-      "bytes": 62630
+      "width": 1080,
+      "height": 1440,
+      "bytes": 323836
     },
     {
       "page": 590,
@@ -12683,9 +12683,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         59
       ],
-      "width": 492,
-      "height": 804,
-      "bytes": 62775
+      "width": 1080,
+      "height": 1440,
+      "bytes": 301016
     },
     {
       "page": 591,
@@ -12702,9 +12702,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
         59,
         60
       ],
-      "width": 491,
-      "height": 803,
-      "bytes": 65904
+      "width": 1080,
+      "height": 1440,
+      "bytes": 329572
     },
     {
       "page": 592,
@@ -12720,9 +12720,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 491,
-      "height": 805,
-      "bytes": 62973
+      "width": 1080,
+      "height": 1440,
+      "bytes": 322124
     },
     {
       "page": 593,
@@ -12738,9 +12738,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 490,
-      "height": 799,
-      "bytes": 61456
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307984
     },
     {
       "page": 594,
@@ -12756,9 +12756,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 490,
-      "height": 806,
-      "bytes": 60928
+      "width": 1080,
+      "height": 1440,
+      "bytes": 306290
     },
     {
       "page": 595,
@@ -12774,9 +12774,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 492,
-      "height": 798,
-      "bytes": 64789
+      "width": 1080,
+      "height": 1440,
+      "bytes": 307674
     },
     {
       "page": 596,
@@ -12792,9 +12792,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 492,
-      "height": 805,
-      "bytes": 63527
+      "width": 1080,
+      "height": 1440,
+      "bytes": 284930
     },
     {
       "page": 597,
@@ -12810,9 +12810,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 490,
-      "height": 800,
-      "bytes": 64828
+      "width": 1080,
+      "height": 1440,
+      "bytes": 292898
     },
     {
       "page": 598,
@@ -12828,9 +12828,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 490,
-      "height": 808,
-      "bytes": 64112
+      "width": 1080,
+      "height": 1440,
+      "bytes": 270768
     },
     {
       "page": 599,
@@ -12846,9 +12846,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 493,
-      "height": 803,
-      "bytes": 61701
+      "width": 1080,
+      "height": 1440,
+      "bytes": 264964
     },
     {
       "page": 600,
@@ -12864,9 +12864,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 493,
-      "height": 796,
-      "bytes": 62828
+      "width": 1080,
+      "height": 1440,
+      "bytes": 257786
     },
     {
       "page": 601,
@@ -12882,9 +12882,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 492,
-      "height": 804,
-      "bytes": 63528
+      "width": 1080,
+      "height": 1440,
+      "bytes": 243222
     },
     {
       "page": 602,
@@ -12900,9 +12900,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 490,
-      "height": 803,
-      "bytes": 57739
+      "width": 1080,
+      "height": 1440,
+      "bytes": 212088
     },
     {
       "page": 603,
@@ -12918,9 +12918,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 491,
-      "height": 802,
-      "bytes": 58699
+      "width": 1080,
+      "height": 1440,
+      "bytes": 224174
     },
     {
       "page": 604,
@@ -12936,9 +12936,9 @@ export const MUSHAF_MANIFEST: MushafManifest = {
       "hizbs": [
         60
       ],
-      "width": 492,
-      "height": 807,
-      "bytes": 55362
+      "width": 1080,
+      "height": 1440,
+      "bytes": 202848
     }
   ]
 };

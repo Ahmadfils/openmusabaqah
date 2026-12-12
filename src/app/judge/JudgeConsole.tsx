@@ -557,6 +557,52 @@ export default function JudgeConsole({
 
     const judgeCount = workspace?.judgeCount ?? 0;
 
+    const scoreControl = (
+        <ScoreControl
+            criteria={criteria}
+            pointsMode={pointsMode}
+            values={scoringParticipant ? values : EMPTY_VALUES}
+            notes={scoringParticipant ? notes : ''}
+            busy={busy === 'score'}
+            disabled={!scoringParticipant || !scoreBatch}
+            disabledHint={displayTarget ? 'Waiting for the participant to pick a batch.' : undefined}
+            submitLabel={scoringParticipant?.myScore ? 'Update score' : 'Submit score'}
+            onValueChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
+            onNotesChange={setNotes}
+            onSubmit={submitScore}
+            onClear={clearScore}
+        />
+    );
+
+    const readerScorePanel = (
+        <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Trophy size={16} className="text-gold-400" /> Score
+                </h2>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-400">
+                    {pointsMode === 'PERCENT' ? 'Percent' : 'Fixed'} · {maxPoints}
+                </span>
+            </div>
+            {displayTarget ? (
+                <div className="rounded-xl border border-gold-500/20 bg-gold-500/5 p-3">
+                    <p className="text-sm font-bold text-white">{displayTarget.name}</p>
+                    <p className="mt-0.5 text-[10px] text-turquoise-400">
+                        {displayTarget.group?.name || 'No group'} ·{' '}
+                        {scoreBatch ? `Batch #${scoreBatch}` : 'No batch'} · submitted{' '}
+                        {displayTarget.submittedCount}/{judgeCount}
+                    </p>
+                </div>
+            ) : (
+                <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-turquoise-400">
+                    Start scoring a participant from the console, then the score sheet appears here while the
+                    Mushaf stays open.
+                </p>
+            )}
+            {scoreControl}
+        </div>
+    );
+
     return (
         <>
         <main className="min-h-screen p-4 md:p-8">
@@ -895,7 +941,7 @@ export default function JudgeConsole({
                             </div>
 
                             <div className="lg:col-span-5 xl:col-span-6">
-                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div className="mb-0 flex flex-wrap items-center justify-between gap-2">
                                     <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                         <BookOpen size={16} className="text-gold-400" /> Current recitation
                                     </h2>
@@ -1014,20 +1060,7 @@ export default function JudgeConsole({
                                         </p>
                                     )}
 
-                                    <ScoreControl
-                                        criteria={criteria}
-                                        pointsMode={pointsMode}
-                                        values={scoringParticipant ? values : EMPTY_VALUES}
-                                        notes={scoringParticipant ? notes : ''}
-                                        busy={busy === 'score'}
-                                        disabled={!scoringParticipant || !scoreBatch}
-                                        disabledHint={displayTarget ? 'Waiting for the participant to pick a batch.' : undefined}
-                                        submitLabel={scoringParticipant?.myScore ? 'Update score' : 'Submit score'}
-                                        onValueChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-                                        onNotesChange={setNotes}
-                                        onSubmit={submitScore}
-                                        onClear={clearScore}
-                                    />
+                                    {scoreControl}
                                 </div>
                             </div>
                         </div>
@@ -1197,7 +1230,7 @@ export default function JudgeConsole({
                                                 </SearchableSelect>
                                                 <button
                                                     onClick={() => startScoring(participant)}
-                                                    className="rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
+                                                    className="shrink-0 whitespace-nowrap rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
                                                 >
                                                     Score
                                                 </button>
@@ -1233,6 +1266,7 @@ export default function JudgeConsole({
                 <ReaderErrorBoundary onClose={() => setMushafContext(null)}>
                     <MushafReader
                         context={mushafContext}
+                        scorePanel={readerScorePanel}
                         onClose={() => setMushafContext(null)}
                     />
                 </ReaderErrorBoundary>
