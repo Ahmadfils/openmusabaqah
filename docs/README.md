@@ -20,8 +20,9 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 5. **Independent judging** — each judge submits one score per participant. The turn completes when every active assigned judge has submitted. Admins can submit an official score that is included in the average but does not count toward completion. Judged participants can be reopened for a clean new attempt without deleting history.
 6. **Participant and batch management** — admins and assigned judges can search/paginate participants, add/edit/delete them, assign groups/batches, activate the on-stage participant, and toggle the judged flag.
 7. **Per-group leaderboards** — `PUBLIC`, `PRIVATE`, or `HIDDEN_POINTS`, with group tabs. Ranks restart inside each group; groups are never combined.
-8. **Point ponderation** — `FIXED` mode sums criterion point caps; `PERCENT` mode weights criteria and normalizes the total to 100.
-9. **Seed data** — `npm run db:seed` creates exactly one superadmin and one admin (with a demo organization), plus no judges or competitions.
+8. **Mushaf reader** — judges can open the assigned passage in the authentic 604-page Madinah Mushaf, jump by page/surah/juz/hizb, and read offline once pages are cached.
+9. **Point ponderation** — `FIXED` mode sums criterion point caps; `PERCENT` mode weights criteria and normalizes the total to 100.
+10. **Seed data** — `npm run db:seed` creates exactly one superadmin and one admin (with a demo organization), plus no judges or competitions.
 
 ## Documentation index
 
@@ -39,6 +40,7 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [realtime-cloudflare.md](./realtime-cloudflare.md) | Proposed Cloudflare realtime gateway: Durable Objects architecture, protocol, security, phased implementation, testing, rollout and costs |
 | [realtime-vercel-supabase.md](./realtime-vercel-supabase.md) | Implemented (flag-gated) Supabase Realtime design: Broadcast, custom JWT/RLS authorization, publish helper, client hook, limits and comparison with Durable Objects |
 | [realtime-runbook.md](./realtime-runbook.md) | Realtime operations: Supabase signing-key import and rotation, P-256/ES256 troubleshooting, RLS policies, smoke test, rollback and limits |
+| [mushaf-reader.md](./mushaf-reader.md) | 604-page Mushaf reader: image licensing, acquisition, Storage/IndexedDB caching, carousel UX, configuration, operations and tests |
 | [seo.md](./seo.md) | Metadata, canonicals, Google Search Console and indexing checks |
 
 ## Quick start

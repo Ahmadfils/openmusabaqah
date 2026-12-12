@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
+import { AlertCircle, BookOpen, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
 import { useSurahs } from '@/hooks/useSurahs';
 
 export type PassageQuestion = {
@@ -48,10 +48,12 @@ export default function PassageViewer({
     questions,
     batchNumber,
     className = '',
+    onOpenMushaf,
 }: {
     questions: PassageQuestion[];
     batchNumber: number | null;
     className?: string;
+    onOpenMushaf?: (question: PassageQuestion) => void;
 }) {
     const ordered = useMemo(
         () =>
@@ -227,19 +229,31 @@ export default function PassageViewer({
                                     : `Ayah ${startAyah}–${endAyah}`}
                             </span>
                         </div>
-                        {browsingSurah ? (
-                            <button
-                                type="button"
-                                onClick={() => setBrowsingSurah(null)}
-                                className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
-                            >
-                                <Undo2 size={11} /> Back to question
-                            </button>
-                        ) : (
-                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-600">
-                                Question {index + 1}/{ordered.length}
-                            </span>
-                        )}
+                        <div className="flex shrink-0 items-center gap-1.5">
+                            {onOpenMushaf && !browsingSurah && (
+                                <button
+                                    type="button"
+                                    onClick={() => onOpenMushaf(current)}
+                                    title="Open this passage in the Mushaf reader"
+                                    className="flex items-center gap-1 rounded-md border border-gold-500/30 bg-gold-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-gold-300 transition hover:bg-gold-500/20"
+                                >
+                                    <BookOpen size={11} /> Mushaf
+                                </button>
+                            )}
+                            {browsingSurah ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setBrowsingSurah(null)}
+                                    className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
+                                >
+                                    <Undo2 size={11} /> Back to question
+                                </button>
+                            ) : (
+                                <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-600">
+                                    Question {index + 1}/{ordered.length}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

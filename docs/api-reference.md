@@ -413,6 +413,22 @@ Scoring access. Deletes the participant and their scores.
 
 ---
 
+## Mushaf
+
+Both routes require a signed-in session and return `404` when `MUSHAF_ENABLED=false`.
+
+### `GET /api/mushaf/pages/[page]`
+
+Returns the verified page image bytes for page `1..604`. Acquisition order: Supabase Storage → primary CDN → fallback mirror, each validated against the committed dimensions/checksum.
+
+Headers: `Content-Type: image/png|image/webp`, `Cache-Control: private, max-age=31536000, immutable`, `ETag` (sha256), and `X-Mushaf-Page`, `X-Mushaf-Edition`, `X-Mushaf-Version`, `X-Mushaf-Format`, `X-Mushaf-Source` (`storage|jsdelivr|raw-github`), `X-Mushaf-Storage` (`hit|stored|exists|degraded|disabled|invalid`), `X-Mushaf-Sha256`.
+
+Errors: `400` invalid page, `401` unauthenticated, `404` disabled, `502` all sources unavailable.
+
+### `GET /api/mushaf/health`
+
+Returns `{ enabled, edition: { id, version, format, label, generatedAt }, counts, providers, storage: { configured, bucket, repairEnabled }, checksumVerification }`. Used for deployment checks; never includes keys.
+
 ## Public
 
 ### `GET /api/public/competitions`

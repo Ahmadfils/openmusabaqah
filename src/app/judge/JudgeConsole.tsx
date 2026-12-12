@@ -5,6 +5,7 @@ import RealtimeBadge from '@/components/RealtimeBadge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
     ArrowLeft,
     BookOpen,
@@ -32,9 +33,13 @@ import {
     type JudgeLivePatchPayload,
 } from '@/lib/realtime-patch';
 import PassageViewer, { type PassageQuestion } from '@/components/PassageViewer';
+import ReaderErrorBoundary from '@/components/mushaf/ReaderErrorBoundary';
+import type { MushafContext } from '@/components/mushaf/MushafReader';
 import GroupsTab from '@/app/admin/tabs/GroupsTab';
 import QuestionsTab from '@/app/admin/tabs/QuestionsTab';
 import ScoreControl, { type ScoreCriterion } from './ScoreControl';
+
+const MushafReader = dynamic(() => import('@/components/mushaf/MushafReader'), { ssr: false });
 
 type Criterion = ScoreCriterion;
 
@@ -59,6 +64,7 @@ const statusTone: Record<string, string> = {
 
 export default function JudgeConsole({
     user,
+    mushafEnabled = true,
 }: {
     user: {
         username: string;
@@ -66,6 +72,7 @@ export default function JudgeConsole({
         role: 'JUDGE' | 'ADMIN' | 'SUPERADMIN';
         homeHref: string | null;
     };
+    mushafEnabled?: boolean;
 }) {
     const router = useRouter();
     const [competitions, setCompetitions] = useState<any[]>([]);
@@ -90,6 +97,7 @@ export default function JudgeConsole({
     const [values, setValues] = useState<Record<string, string>>({});
     const [notes, setNotes] = useState('');
     const [previewBatch, setPreviewBatch] = useState<{ groupId: string; batchNumber: number } | null>(null);
+    const [mushafContext, setMushafContext] = useState<MushafContext | null>(null);
 
     const [showAdd, setShowAdd] = useState(false);
     const [addForm, setAddForm] = useState({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
@@ -284,6 +292,22 @@ export default function JudgeConsole({
             ? Number(scoreBatch)
             : passageParticipant.batchNumber ?? null
         : previewBatch?.batchNumber ?? null;
+
+    const headerMushafQuestion = useMemo(
+        () => passageQuestions.find((question) => question.number === passageBatch) ?? passageQuestions[0],
+        [passageQuestions, passageBatch],
+    );
+
+    const openMushaf = (question: PassageQuestion) => {
+        const ayah = question.startAyah ?? 1;
+        const range =
+            question.endAyah && question.endAyah !== ayah ? `${ayah}–${question.endAyah}` : String(ayah);
+        setMushafContext({
+            label: `Batch #${question.number} · ${question.surah} · ${range}`,
+            surahNumber: question.surahNumber,
+            ayah,
+        });
+    };
 
     const startScoring = (participant: any, batchNumber?: number | null) => {
         setNotice('');
@@ -534,6 +558,7 @@ export default function JudgeConsole({
     const judgeCount = workspace?.judgeCount ?? 0;
 
     return (
+        <>
         <main className="min-h-screen p-4 md:p-8">
             <div className="mx-auto max-w-7xl space-y-5">
                 <header className="glass-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -652,6 +677,15 @@ export default function JudgeConsole({
                                     }`}
                                 >
                                     <Layers size={15} /> Content
+                                </button>
+                            )}
+                            {mushafEnabled && headerMushafQuestion && (
+                                <button
+                                    onClick={() => openMushaf(headerMushafQuestion)}
+                                    title="Open the current passage in the Mushaf reader"
+                                    className="glass-card ml-auto flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-turquoise-300 transition hover:text-white"
+                                >
+                                    <BookOpen size={15} /> Mushaf
                                 </button>
                             )}
                         </div>
@@ -881,6 +915,7 @@ export default function JudgeConsole({
                                     <PassageViewer
                                         questions={passageQuestions}
                                         batchNumber={passageBatch}
+                                        onOpenMushaf={mushafEnabled ? openMushaf : undefined}
                                         className="min-h-[420px] lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
                                     />
                                 ) : (
@@ -1194,5 +1229,14 @@ export default function JudgeConsole({
                 )}
             </div>
         </main>
+            {mushafEnabled && mushafContext && (
+                <ReaderErrorBoundary onClose={() => setMushafContext(null)}>
+                    <MushafReader
+                        context={mushafContext}
+                        onClose={() => setMushafContext(null)}
+                    />
+                </ReaderErrorBoundary>
+            )}
+        </>
     );
 }
