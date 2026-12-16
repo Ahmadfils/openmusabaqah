@@ -53,7 +53,7 @@ export async function GET(request: Request) {
                 name: true,
                 phone: true,
                 city: true,
-                age: true,
+                birthday: true,
                 group: { select: { name: true } },
             },
             orderBy: { name: 'asc' },
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
                 name: participant.name,
                 phone: participant.phone ?? '',
                 city: participant.city ?? '',
-                age: participant.age ?? '',
+                birthday: participant.birthday ?? '',
                 group: participant.group?.name ?? '',
             })),
         });

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, EyeOff, Loader2, Lock, Medal, Radio, UserPlus } from 'lucide-react';
 import GroupTabs from '@/components/GroupTabs';
+import ParticipantAvatar from '@/components/ParticipantAvatar';
 import { usePolling } from '@/hooks/usePolling';
 
 export default function LeaderboardPage() {
@@ -168,8 +169,13 @@ export default function LeaderboardPage() {
                                                     </td>
                                                 )}
                                                 <td className="px-4 py-3">
-                                                    <p className="font-semibold text-white">{row.name}</p>
-                                                    <p className="font-mono text-[10px] text-turquoise-600">{row.registrationCode}</p>
+                                                    <div className="flex items-center gap-3">
+                                                        <ParticipantAvatar src={row.photoUrl} name={row.name} size="sm" />
+                                                        <div className="min-w-0">
+                                                            <p className="font-semibold text-white">{row.name}</p>
+                                                            <p className="font-mono text-[10px] text-turquoise-600">{row.registrationCode}</p>
+                                                        </div>
+                                                    </div>
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {row.judged ? (

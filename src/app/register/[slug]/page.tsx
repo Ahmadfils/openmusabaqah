@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Copy, Loader2, UserPlus } from 'lucide-react';
 import SearchableSelect from '@/components/SearchableSelect';
+import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
 import { useSurahs } from '@/hooks/useSurahs';
+import { isValidBirthday } from '@/lib/birthday';
+import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 
 export default function RegisterPage() {
     const params = useParams<{ slug: string }>();
@@ -18,15 +21,17 @@ export default function RegisterPage() {
     const [copied, setCopied] = useState(false);
     const [form, setForm] = useState({
         name: '',
-        age: '',
-        country: '',
+        birthday: '',
+        country: DEFAULT_COUNTRY,
         city: '',
         phone: '',
         groupId: '',
         surahNumber: '',
         surahName: '',
+        photo: '',
     });
     const { surahs, loading: surahLoading } = useSurahs();
+    const countries = getCountries();
 
     useEffect(() => {
         fetch(`/api/public/competitions/${slug}`, { credentials: 'same-origin' })
@@ -47,6 +52,14 @@ export default function RegisterPage() {
             setError('Choose your group.');
             return;
         }
+        if (!isValidBirthday(form.birthday)) {
+            setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
+        if (!form.country) {
+            setError('Choose your country.');
+            return;
+        }
         setSubmitting(true);
         try {
             const res = await fetch(`/api/public/competitions/${slug}/register`, {
@@ -55,10 +68,11 @@ export default function RegisterPage() {
                 credentials: 'same-origin',
                 body: JSON.stringify({
                     name: form.name,
-                    age: form.age ? Number(form.age) : undefined,
+                    birthday: form.birthday,
                     country: form.country,
                     city: form.city,
                     phone: form.phone || undefined,
+                    photo: form.photo || undefined,
                     desiredGroupIds: [form.groupId],
                     surahNumber: form.surahNumber ? Number(form.surahNumber) : undefined,
                     surahName: form.surahNumber ? form.surahName || undefined : undefined,
@@ -154,18 +168,24 @@ export default function RegisterPage() {
                                         placeholder="Participant name"
                                     />
                                 </div>
+                                <ParticipantPhotoInput
+                                    photo={form.photo}
+                                    onPhotoChange={(dataUrl) => setForm({ ...form, photo: dataUrl })}
+                                    onRemove={() => setForm({ ...form, photo: '' })}
+                                    disabled={submitting}
+                                />
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className="admin-label">Age</label>
+                                        <label className="admin-label">Birthday</label>
                                         <input
                                             required
-                                            type="number"
-                                            min={3}
-                                            max={120}
-                                            value={form.age}
-                                            onChange={(event) => setForm({ ...form, age: event.target.value })}
+                                            value={form.birthday}
+                                            onChange={(event) => setForm({ ...form, birthday: event.target.value })}
                                             className="admin-input w-full"
-                                            placeholder="Age"
+                                            placeholder="DD/MM/YYYY"
+                                            pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Format: DD/MM/YYYY"
+                                            maxLength={10}
                                         />
                                     </div>
                                     <div>
@@ -174,18 +194,24 @@ export default function RegisterPage() {
                                             value={form.phone}
                                             onChange={(event) => setForm({ ...form, phone: event.target.value })}
                                             className="admin-input w-full"
-                                            placeholder="+000 000 000"
+                                            placeholder="+257 69 123 456"
                                         />
                                     </div>
                                     <div>
                                         <label className="admin-label">Country</label>
-                                        <input
-                                            required
+                                        <SearchableSelect
                                             value={form.country}
                                             onChange={(event) => setForm({ ...form, country: event.target.value })}
+                                            placeholder="Choose a country"
                                             className="admin-input w-full"
-                                            placeholder="Country"
-                                        />
+                                        >
+                                            <option value="">Choose a country</option>
+                                            {countries.map((country) => (
+                                                <option key={country.code} value={country.name}>
+                                                    {country.name}
+                                                </option>
+                                            ))}
+                                        </SearchableSelect>
                                     </div>
                                     <div>
                                         <label className="admin-label">City</label>
@@ -194,7 +220,7 @@ export default function RegisterPage() {
                                             value={form.city}
                                             onChange={(event) => setForm({ ...form, city: event.target.value })}
                                             className="admin-input w-full"
-                                            placeholder="City"
+                                            placeholder="Bujumbura"
                                         />
                                     </div>
                                 </div>

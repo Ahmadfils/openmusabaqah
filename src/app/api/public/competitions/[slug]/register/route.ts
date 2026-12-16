@@ -6,10 +6,10 @@ import {
     optionalInt,
     optionalString,
     readJson,
-    requiredInt,
     requiredString,
 } from '@/lib/http';
-import { createParticipant } from '@/lib/participants';
+import { createParticipant, updateParticipant } from '@/lib/participants';
+import { applyParticipantPhotoChange, parseOptionalPhoto, parseRequiredBirthday } from '@/lib/participant-route-helpers';
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
     return handleRoute(async () => {
@@ -52,10 +52,12 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
 
         const surahNumber = optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 });
         const surahName = surahNumber ? optionalString(body.surahName, 'surahName', { max: 80 }) : null;
+        const birthday = parseRequiredBirthday(body.birthday);
+        const photo = parseOptionalPhoto(body.photo);
 
-        const participant = await createParticipant(competition.id, {
+        let participant = await createParticipant(competition.id, {
             name: requiredString(body.name, 'name', { min: 1, max: 120 }),
-            age: requiredInt(body.age, 'age', { min: 3, max: 120 }),
+            birthday,
             country: requiredString(body.country, 'country', { min: 1, max: 80 }),
             city: requiredString(body.city, 'city', { min: 1, max: 80 }),
             phone: optionalString(body.phone, 'phone', { max: 40 }),
@@ -66,6 +68,15 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
             status: 'PENDING',
             source: 'PUBLIC_FORM',
         });
+
+        if (photo) {
+            const stored = await applyParticipantPhotoChange({
+                competitionId: competition.id,
+                participantId: participant.id,
+                photo,
+            });
+            if (stored) participant = await updateParticipant(participant.id, stored);
+        }
 
         return NextResponse.json(
             {

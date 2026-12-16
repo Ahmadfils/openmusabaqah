@@ -20,6 +20,11 @@ import {
 import { markParticipantJudged, reopenParticipant, statePayload } from '@/lib/live';
 import { publishLive } from '@/lib/realtime-publish';
 import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
+import {
+    applyParticipantPhotoChange,
+    parseOptionalBirthday,
+    parseOptionalPhoto,
+} from '@/lib/participant-route-helpers';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
 
@@ -129,10 +134,11 @@ export async function POST(request: Request) {
         const competitionId = requiredString(body.competitionId, 'competitionId');
         await requireCompetitionManager(competitionId);
 
-        const participant = await createParticipant(competitionId, {
+        const photo = parseOptionalPhoto(body.photo);
+        let participant = await createParticipant(competitionId, {
             name: requiredString(body.name, 'name', { min: 1, max: 120 }),
             identifier: optionalString(body.identifier, 'identifier', { max: 80 }),
-            age: optionalInt(body.age, 'age', { min: 3, max: 120 }),
+            birthday: parseOptionalBirthday(body.birthday),
             country: optionalString(body.country, 'country', { max: 80 }),
             city: optionalString(body.city, 'city', { max: 80 }),
             phone: optionalString(body.phone, 'phone', { max: 40 }),
@@ -144,6 +150,15 @@ export async function POST(request: Request) {
             status: parseStatus(body.status) ?? 'APPROVED',
         });
 
+        if (photo) {
+            const stored = await applyParticipantPhotoChange({
+                competitionId,
+                participantId: participant.id,
+                photo,
+            });
+            if (stored) participant = await updateParticipant(participant.id, stored);
+        }
+
         return NextResponse.json(participant, { status: 201 });
     });
 }
@@ -154,7 +169,7 @@ export async function PUT(request: Request) {
         const id = requiredString(body.id, 'id');
         const existing = await prisma.participant.findUnique({
             where: { id },
-            select: { competitionId: true },
+            select: { competitionId: true, photoKey: true },
         });
         if (!existing) throw new HttpError(404, 'Participant not found');
         await requireCompetitionManager(existing.competitionId);
@@ -162,7 +177,7 @@ export async function PUT(request: Request) {
         const input: Partial<ParticipantInput> = {};
         if (body.name !== undefined) input.name = requiredString(body.name, 'name', { min: 1, max: 120 });
         if (body.identifier !== undefined) input.identifier = optionalString(body.identifier, 'identifier', { max: 80 });
-        if (body.age !== undefined) input.age = optionalInt(body.age, 'age', { min: 3, max: 120 });
+        if (body.birthday !== undefined) input.birthday = parseOptionalBirthday(body.birthday);
         if (body.country !== undefined) input.country = optionalString(body.country, 'country', { max: 80 });
         if (body.city !== undefined) input.city = optionalString(body.city, 'city', { max: 80 });
         if (body.phone !== undefined) input.phone = optionalString(body.phone, 'phone', { max: 40 });
@@ -180,6 +195,19 @@ export async function PUT(request: Request) {
         if (body.isJudged !== undefined && typeof body.isJudged !== 'boolean') {
             throw new HttpError(400, 'isJudged must be a boolean');
         }
+        if (body.removePhoto !== undefined && typeof body.removePhoto !== 'boolean') {
+            throw new HttpError(400, 'removePhoto must be a boolean');
+        }
+
+        const photo = parseOptionalPhoto(body.photo);
+        const photoPatch = await applyParticipantPhotoChange({
+            competitionId: existing.competitionId,
+            participantId: id,
+            existingKey: existing.photoKey,
+            photo,
+            removePhoto: body.removePhoto === true,
+        });
+        if (photoPatch) Object.assign(input, photoPatch);
 
         let participant = Object.keys(input).length ? await updateParticipant(id, input) : null;
 

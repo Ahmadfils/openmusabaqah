@@ -236,6 +236,23 @@ npm run mushaf:prewarm -- --from 1 --to 604
 
 The edition and image commit are generated into `src/lib/mushaf/data/active.generated.ts`; changing them requires `npm run mushaf:manifest -- --edition <id>` and a redeploy. No Prisma migration is involved.
 
+## Participant photos (optional)
+
+Registrations and admin/judge participant forms accept an optional passport photo. Images are compressed in the browser (resized to at most 1024 px, JPEG) before upload, stored in Supabase Storage or Cloudflare R2, and served through `/api/participants/[id]/photo` (staff can always view/download; public leaderboard access follows the competition's "Show participant photos on leaderboards" setting).
+
+If neither provider is configured, uploads are skipped silently and registrations still succeed. `PHOTO_STORAGE_PROVIDER` defaults to `auto`: Cloudflare R2 when complete, otherwise Supabase when its URL and secret key are present.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PHOTO_STORAGE_PROVIDER` | `auto` | `auto`, `supabase`, `cloudflare`, or `none` |
+| `PARTICIPANT_PHOTOS_BUCKET` | `participant-photos` | Private Supabase Storage bucket |
+| `CLOUDFLARE_R2_ACCOUNT_ID` | — | Cloudflare account id for R2 |
+| `CLOUDFLARE_R2_ACCESS_KEY_ID` | — | R2 access key id (Object Read & Write) |
+| `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | — | R2 secret access key (server only) |
+| `CLOUDFLARE_R2_BUCKET` | `participant-photos` | R2 bucket name |
+
+Supabase Storage reuses `NEXT_PUBLIC_SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. Create the private bucket with `supabase/participant-photos-storage.sql`; no `storage.objects` policies are needed because only the server accesses it.
+
 ## Email
 
 - With `EMAIL_PROVIDER="console"`, verification links are printed to the server console and echoed in the response. Newsletter subscriptions are stored, but Brevo contact sync stays pending until `BREVO_API_KEY` and `BREVO_NEWSLETTER_LIST_ID` are set.

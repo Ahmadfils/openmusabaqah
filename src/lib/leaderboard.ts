@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { HttpError } from '@/lib/http';
 import { summarizeScores } from '@/lib/scoring';
 import { activeJudgeCount } from '@/lib/participants';
+import { participantPhotoUrl } from '@/lib/photo-url';
 import type { LeaderboardGroup, LeaderboardRow } from '@/lib/types';
 
 export const UNASSIGNED_GROUP_ID = 'unassigned';
@@ -21,6 +22,7 @@ export async function buildLeaderboard(
                 slug: true,
                 status: true,
                 leaderboardVisibility: true,
+                showParticipantPhotos: true,
                 organization: { select: { name: true } },
             },
         }),
@@ -78,6 +80,8 @@ export async function buildLeaderboard(
                   id: true,
                   name: true,
                   registrationCode: true,
+                  photoKey: true,
+                  photoUpdatedAt: true,
                   status: true,
                   isJudged: true,
                   reopenedAt: true,
@@ -105,6 +109,9 @@ export async function buildLeaderboard(
         return {
             id: participant.id,
             name: participant.name,
+            photoUrl: competition.showParticipantPhotos
+                ? participantPhotoUrl(participant.id, participant.photoKey, participant.photoUpdatedAt)
+                : null,
             registrationCode: participant.registrationCode,
             groupId: participant.group?.id ?? null,
             groupName: participant.group?.name ?? null,
@@ -146,6 +153,7 @@ export async function buildLeaderboard(
             slug: competition.slug,
             status: competition.status,
             leaderboardVisibility: competition.leaderboardVisibility,
+            showParticipantPhotos: competition.showParticipantPhotos,
             organizationName: competition.organization.name,
         },
         groups: groupList,

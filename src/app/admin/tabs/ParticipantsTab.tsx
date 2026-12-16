@@ -1,20 +1,25 @@
 'use client';
 
 import SearchableSelect from '@/components/SearchableSelect';
+import ParticipantAvatar from '@/components/ParticipantAvatar';
+import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, CheckCircle2, Edit3, FileSpreadsheet, FileText, Loader2, Plus, RotateCcw, Save, Trash2, UserCheck, UserX, X } from 'lucide-react';
+import { Check, CheckCircle2, Download, Edit3, FileSpreadsheet, FileText, Loader2, Plus, RotateCcw, Save, Trash2, UserCheck, UserX, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePolling } from '@/hooks/usePolling';
 import { useSurahs } from '@/hooks/useSurahs';
 import { loadIconDataUrl, slugify } from '@/lib/export-client';
+import { isValidBirthday } from '@/lib/birthday';
+import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
 
 type ParticipantForm = {
     name: string;
     identifier: string;
-    age: string;
+    birthday: string;
     country: string;
     city: string;
     phone: string;
@@ -38,8 +43,8 @@ const PAGE_SIZE = 20;
 const emptyForm: ParticipantForm = {
     name: '',
     identifier: '',
-    age: '',
-    country: '',
+    birthday: '',
+    country: DEFAULT_COUNTRY,
     city: '',
     phone: '',
     groupId: '',
@@ -52,7 +57,7 @@ function toPayload(form: ParticipantForm) {
     return {
         name: form.name,
         identifier: form.identifier || null,
-        age: form.age === '' ? null : Number(form.age),
+        birthday: form.birthday || null,
         country: form.country || null,
         city: form.city || null,
         phone: form.phone || null,
@@ -66,7 +71,7 @@ function toPayload(form: ParticipantForm) {
 type ExportPayload = {
     organizationName: string;
     groupName: string;
-    items: { id: string; name: string; phone: string; city: string; age: number | string; group: string }[];
+    items: { id: string; name: string; phone: string; city: string; birthday: string; group: string }[];
 };
 
 export default function ParticipantsTab({
@@ -77,6 +82,7 @@ export default function ParticipantsTab({
     onChanged: () => Promise<void> | void;
 }) {
     const groups = competition.groups || [];
+    const countries = getCountries();
     const [participants, setParticipants] = useState<any[]>([]);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
@@ -88,8 +94,11 @@ export default function ParticipantsTab({
     const [status, setStatus] = useState('');
     const [judged, setJudged] = useState('');
     const [form, setForm] = useState<ParticipantForm>({ ...emptyForm, groupId: groups[0]?.id || '' });
+    const [formPhoto, setFormPhoto] = useState('');
     const [editing, setEditing] = useState<any>(null);
     const [editForm, setEditForm] = useState<ParticipantForm>(emptyForm);
+    const [editPhoto, setEditPhoto] = useState('');
+    const [removeEditPhoto, setRemoveEditPhoto] = useState(false);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
@@ -182,11 +191,11 @@ export default function ParticipantsTab({
                 Name: participant.name,
                 Phone: participant.phone,
                 City: participant.city,
-                Age: participant.age,
+                Birthday: participant.birthday,
                 'Chosen group': participant.group,
             }));
             const sheet = XLSX.utils.json_to_sheet(rows);
-            sheet['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 8 }, { wch: 24 }];
+            sheet['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 24 }];
             const book = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(book, sheet, 'Participants');
             XLSX.writeFile(book, `participants-${slugify(data.groupName)}.xlsx`);
@@ -216,43 +225,43 @@ export default function ParticipantsTab({
                 if (icon) doc.addImage(icon, 'PNG', margin, 26, 32, 32);
                 const textX = margin + (icon ? 42 : 0);
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(12);
+                doc.setFontSize(13);
                 doc.setTextColor(15, 70, 65);
                 doc.text(data.organizationName, textX, 46);
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(18);
+                doc.setFontSize(19);
                 doc.setTextColor(20, 30, 30);
                 doc.text(data.groupName, margin, 92);
             };
 
             autoTable(doc, {
                 startY: 104,
-                head: [['ID', 'Name', 'Phone', 'City', 'Age', 'Chosen group']],
+                head: [['ID', 'Name', 'Phone', 'City', 'Birthday', 'Chosen group']],
                 body: data.items.map((participant) => [
                     participant.id,
                     participant.name,
                     participant.phone,
                     participant.city,
-                    String(participant.age),
+                    participant.birthday,
                     participant.group,
                 ]),
                 margin: { top: 104, left: margin, right: margin, bottom: 56 },
                 styles: {
                     font: 'helvetica',
-                    fontSize: 8,
-                    cellPadding: 4,
+                    fontSize: 10,
+                    cellPadding: 5,
                     textColor: [45, 55, 55],
                     lineColor: [230, 240, 238],
                     lineWidth: 0.5,
                 },
-                headStyles: { fillColor: [13, 148, 136], textColor: 255, fontStyle: 'bold' },
+                headStyles: { fillColor: [13, 148, 136], textColor: 255, fontStyle: 'bold', fontSize: 10 },
                 alternateRowStyles: { fillColor: [244, 251, 249] },
                 columnStyles: {
-                    0: { cellWidth: 78 },
-                    1: { cellWidth: 120 },
-                    2: { cellWidth: 82 },
-                    3: { cellWidth: 82 },
-                    4: { cellWidth: 36 },
+                    0: { cellWidth: 72 },
+                    1: { cellWidth: 116 },
+                    2: { cellWidth: 78 },
+                    3: { cellWidth: 74 },
+                    4: { cellWidth: 68 },
                     5: { cellWidth: 'auto' },
                 },
                 willDrawPage: drawHeader,
@@ -265,7 +274,7 @@ export default function ParticipantsTab({
                 doc.setDrawColor(210, 230, 226);
                 doc.line(margin, height - 38, pageWidth - margin, height - 38);
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(8);
+                doc.setFontSize(9);
                 doc.setTextColor(110, 120, 120);
                 doc.text('OpenMusabaqa', margin, height - 24);
                 doc.text(`Page ${page} of ${pageCount}`, pageWidth - margin, height - 24, { align: 'right' });
@@ -281,11 +290,20 @@ export default function ParticipantsTab({
 
     const create = async (event: React.FormEvent) => {
         event.preventDefault();
-        setBusy('create');
         setError('');
+        if (form.birthday && !isValidBirthday(form.birthday)) {
+            setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
+        setBusy('create');
         try {
-            await post('/api/admin/participants', { competitionId: competition.id, ...toPayload(form) });
+            await post('/api/admin/participants', {
+                competitionId: competition.id,
+                ...toPayload(form),
+                photo: formPhoto || undefined,
+            });
             setForm({ ...emptyForm, groupId: form.groupId });
+            setFormPhoto('');
             setPage(1);
             await refreshAll();
         } catch (err) {
@@ -297,11 +315,13 @@ export default function ParticipantsTab({
 
     const startEdit = (participant: any) => {
         setEditing(participant);
+        setEditPhoto('');
+        setRemoveEditPhoto(false);
         setEditForm({
             name: participant.name || '',
             identifier: participant.identifier || '',
-            age: participant.age?.toString() || '',
-            country: participant.country || '',
+            birthday: participant.birthday || '',
+            country: participant.country || DEFAULT_COUNTRY,
             city: participant.city || '',
             phone: participant.phone || '',
             groupId: participant.groupId || '',
@@ -314,10 +334,19 @@ export default function ParticipantsTab({
     const saveEdit = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!editing) return;
-        setBusy('edit');
         setError('');
+        if (editForm.birthday && !isValidBirthday(editForm.birthday)) {
+            setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
+        setBusy('edit');
         try {
-            await put('/api/admin/participants', { id: editing.id, ...toPayload(editForm) });
+            await put('/api/admin/participants', {
+                id: editing.id,
+                ...toPayload(editForm),
+                photo: editPhoto || undefined,
+                removePhoto: !editPhoto && removeEditPhoto ? true : undefined,
+            });
             setEditing(null);
             await refreshAll();
         } catch (err) {
@@ -397,6 +426,14 @@ export default function ParticipantsTab({
                         </span>
                     )}
                 </div>
+                <div className="mb-4 max-w-md">
+                    <ParticipantPhotoInput
+                        photo={formPhoto}
+                        onPhotoChange={setFormPhoto}
+                        onRemove={() => setFormPhoto('')}
+                        disabled={busy !== ''}
+                    />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3">
                     <div className="xl:col-span-2">
                         <label className="admin-label">Full name *</label>
@@ -407,8 +444,16 @@ export default function ParticipantsTab({
                         <input value={form.identifier} onChange={(event) => setForm({ ...form, identifier: event.target.value })} className="admin-input" placeholder="Seat / ID" />
                     </div>
                     <div>
-                        <label className="admin-label">Age</label>
-                        <input type="number" min={3} max={120} value={form.age} onChange={(event) => setForm({ ...form, age: event.target.value })} className="admin-input" />
+                        <label className="admin-label">Birthday</label>
+                        <input
+                            value={form.birthday}
+                            onChange={(event) => setForm({ ...form, birthday: event.target.value })}
+                            className="admin-input"
+                            placeholder="DD/MM/YYYY"
+                            pattern="\d{2}/\d{2}/\d{4}"
+                            title="Format: DD/MM/YYYY"
+                            maxLength={10}
+                        />
                     </div>
                     <div>
                         <label className="admin-label">Group</label>
@@ -419,15 +464,25 @@ export default function ParticipantsTab({
                     </div>
                     <div>
                         <label className="admin-label">Country</label>
-                        <input value={form.country} onChange={(event) => setForm({ ...form, country: event.target.value })} className="admin-input" />
+                        <SearchableSelect
+                            value={form.country}
+                            onChange={(event) => setForm({ ...form, country: event.target.value })}
+                            placeholder="Choose a country"
+                            className="admin-input w-full"
+                        >
+                            <option value="">Choose a country</option>
+                            {countries.map((country) => (
+                                <option key={country.code} value={country.name}>{country.name}</option>
+                            ))}
+                        </SearchableSelect>
                     </div>
                     <div>
                         <label className="admin-label">City</label>
-                        <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" />
+                        <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                     </div>
                     <div>
                         <label className="admin-label">Phone</label>
-                        <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="admin-input" />
+                        <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="admin-input" placeholder="+257 69 123 456" />
                     </div>
                     <div>
                         <label className="admin-label">Level</label>
@@ -516,9 +571,12 @@ export default function ParticipantsTab({
                 <div className="glass-card p-12 text-center text-turquoise-600">No participants match these filters.</div>
             ) : (
                 <div className="space-y-3">
-                    {participants.map((participant) => (
+                    {participants.map((participant) => {
+                        const photoUrl = participantPhotoUrl(participant.id, participant.photoKey, participant.photoUpdatedAt);
+                        return (
                         <div key={participant.id} className="glass-card p-4 md:p-5">
                             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                                <ParticipantAvatar src={photoUrl} name={participant.name} size="md" />
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-3 flex-wrap">
                                         <h3 className="text-white font-black text-lg">{participant.name}</h3>
@@ -542,7 +600,7 @@ export default function ParticipantsTab({
                                         {participant.surahName || participant.surahNumber
                                             ? ` · Level ${participant.surahName || `#${participant.surahNumber}`}`
                                             : ''}
-                                        {participant.age ? ` · ${participant.age} yrs` : ''}
+                                        {participant.birthday ? ` · Born ${participant.birthday}` : ''}
                                         {participant.city || participant.country ? ` · ${[participant.city, participant.country].filter(Boolean).join(', ')}` : ''}
                                         {participant.phone ? ` · ${participant.phone}` : ''}
                                     </p>
@@ -589,12 +647,22 @@ export default function ParticipantsTab({
                                             )}
                                         </button>
                                         <button onClick={() => startEdit(participant)} title="Edit" className="p-2 text-turquoise-400 hover:text-white"><Edit3 size={17} /></button>
+                                        {photoUrl && (
+                                            <a
+                                                href={participantPhotoDownloadUrl(photoUrl)}
+                                                title="Download passport photo"
+                                                className="p-2 text-turquoise-400 hover:text-white"
+                                            >
+                                                <Download size={17} />
+                                            </a>
+                                        )}
                                         <button onClick={() => remove(participant)} disabled={busy !== ''} title="Delete" className="p-2 text-red-400/70 hover:text-red-300 disabled:opacity-40"><Trash2 size={17} /></button>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
                     <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
                 </div>
             )}
@@ -606,6 +674,21 @@ export default function ParticipantsTab({
                             <h2 className="text-xl font-black text-white">Edit {editing.name}</h2>
                             <button type="button" onClick={() => setEditing(null)} className="text-turquoise-400 hover:text-white"><X size={20} /></button>
                         </div>
+                        <div className="mb-5 max-w-md">
+                            <ParticipantPhotoInput
+                                photo={editPhoto}
+                                existingUrl={removeEditPhoto ? null : participantPhotoUrl(editing.id, editing.photoKey, editing.photoUpdatedAt)}
+                                onPhotoChange={(dataUrl) => {
+                                    setEditPhoto(dataUrl);
+                                    setRemoveEditPhoto(false);
+                                }}
+                                onRemove={() => {
+                                    setEditPhoto('');
+                                    setRemoveEditPhoto(true);
+                                }}
+                                disabled={busy !== ''}
+                            />
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="md:col-span-2">
                                 <label className="admin-label">Full name</label>
@@ -616,20 +699,38 @@ export default function ParticipantsTab({
                                 <input value={editForm.identifier} onChange={(event) => setEditForm({ ...editForm, identifier: event.target.value })} className="admin-input" />
                             </div>
                             <div>
-                                <label className="admin-label">Age</label>
-                                <input type="number" value={editForm.age} onChange={(event) => setEditForm({ ...editForm, age: event.target.value })} className="admin-input" />
+                                <label className="admin-label">Birthday</label>
+                                <input
+                                    value={editForm.birthday}
+                                    onChange={(event) => setEditForm({ ...editForm, birthday: event.target.value })}
+                                    className="admin-input"
+                                    placeholder="DD/MM/YYYY"
+                                    pattern="\d{2}/\d{2}/\d{4}"
+                                    title="Format: DD/MM/YYYY"
+                                    maxLength={10}
+                                />
                             </div>
                             <div>
                                 <label className="admin-label">Country</label>
-                                <input value={editForm.country} onChange={(event) => setEditForm({ ...editForm, country: event.target.value })} className="admin-input" />
+                                <SearchableSelect
+                                    value={editForm.country}
+                                    onChange={(event) => setEditForm({ ...editForm, country: event.target.value })}
+                                    placeholder="Choose a country"
+                                    className="admin-input w-full"
+                                >
+                                    <option value="">Choose a country</option>
+                                    {countries.map((country) => (
+                                        <option key={country.code} value={country.name}>{country.name}</option>
+                                    ))}
+                                </SearchableSelect>
                             </div>
                             <div>
                                 <label className="admin-label">City</label>
-                                <input value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" />
+                                <input value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                             </div>
                             <div>
                                 <label className="admin-label">Phone</label>
-                                <input value={editForm.phone} onChange={(event) => setEditForm({ ...editForm, phone: event.target.value })} className="admin-input" />
+                                <input value={editForm.phone} onChange={(event) => setEditForm({ ...editForm, phone: event.target.value })} className="admin-input" placeholder="+257 69 123 456" />
                             </div>
                             <div>
                                 <label className="admin-label">Group</label>

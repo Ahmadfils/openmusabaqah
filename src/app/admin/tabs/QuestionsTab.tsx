@@ -390,27 +390,28 @@ export default function QuestionsTab({
                 doc.setLineWidth(0.7);
                 doc.setDrawColor(190, 210, 206);
                 doc.setFillColor(255, 247, 230);
-                doc.roundedRect(x, y, columnWidth, 22, 5, 5, 'F');
+                doc.roundedRect(x, y, columnWidth, 26, 5, 5, 'F');
                 doc.roundedRect(x, y, columnWidth, blockHeight, 5, 5, 'S');
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(10);
+                doc.setFontSize(12);
                 doc.setTextColor(120, 80, 10);
-                doc.text(`Batch #${batch.batchNumber}`, x + 8, y + 15);
+                doc.text(`Batch #${batch.batchNumber}`, x + 8, y + 17);
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7);
+                doc.setFontSize(9);
                 doc.setTextColor(120, 130, 130);
                 doc.text(
                     `${batch.items.length} question${batch.items.length === 1 ? '' : 's'}`,
                     x + columnWidth - 8,
-                    y + 15,
+                    y + 17,
                     { align: 'right' },
                 );
                 doc.setDrawColor(235, 240, 238);
                 doc.setLineWidth(0.6);
-                doc.line(x, y + 22, x + columnWidth, y + 22);
+                doc.line(x, y + 26, x + columnWidth, y + 26);
 
-                let lineY = y + 34;
+                let lineY = y + 41;
+                const lineHeight = 14;
                 const bottom = y + blockHeight - 8;
                 let printed = 0;
                 for (const question of batch.items) {
@@ -422,17 +423,17 @@ export default function QuestionsTab({
                               : 'full surah';
                     const reference = `${question.surah} · ${range} · ${question.difficulty}`;
                     doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(8);
+                    doc.setFontSize(10.5);
                     doc.setTextColor(40, 55, 52);
                     const lines = doc.splitTextToSize(reference, columnWidth - 16) as string[];
-                    if (lineY + lines.length * 9.5 > bottom) {
-                        doc.setFontSize(7);
+                    if (lineY + lines.length * lineHeight > bottom) {
+                        doc.setFontSize(9);
                         doc.setTextColor(180, 120, 20);
                         doc.text(`+${batch.items.length - printed} more (see Excel export)`, x + 8, lineY + 3);
                         break;
                     }
                     doc.text(lines, x + 8, lineY);
-                    lineY += lines.length * 9.5 + 2;
+                    lineY += lines.length * lineHeight + 4;
                     printed += 1;
                 }
             };

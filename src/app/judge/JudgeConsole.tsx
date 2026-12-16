@@ -2,6 +2,8 @@
 
 import SearchableSelect from '@/components/SearchableSelect';
 import RealtimeBadge from '@/components/RealtimeBadge';
+import ParticipantAvatar from '@/components/ParticipantAvatar';
+import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -10,6 +12,7 @@ import {
     ArrowLeft,
     BookOpen,
     ChevronRight,
+    Download,
     Layers,
     Loader2,
     LogOut,
@@ -27,6 +30,9 @@ import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
 import { useSurahs } from '@/hooks/useSurahs';
 import { isRevisionCurrent } from '@/lib/live-revision';
 import { criterionCap, initialScoreValues, resetToFullMarks } from '@/lib/scoring';
+import { isValidBirthday } from '@/lib/birthday';
+import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import {
     applyJudgeWorkspacePatch,
     type JudgeLivePatch,
@@ -100,7 +106,19 @@ export default function JudgeConsole({
     const [mushafContext, setMushafContext] = useState<MushafContext | null>(null);
 
     const [showAdd, setShowAdd] = useState(false);
-    const [addForm, setAddForm] = useState({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
+    const [addForm, setAddForm] = useState({
+        name: '',
+        identifier: '',
+        birthday: '',
+        country: DEFAULT_COUNTRY,
+        city: '',
+        phone: '',
+        groupId: '',
+        surahNumber: '',
+        surahName: '',
+        photo: '',
+    });
+    const countries = getCountries();
     const [participantSearch, setParticipantSearch] = useState('');
     const [judgedFilter, setJudgedFilter] = useState<'all' | 'no' | 'yes'>('all');
     const { surahs, loading: surahLoading } = useSurahs();
@@ -522,6 +540,10 @@ export default function JudgeConsole({
     const addParticipant = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!addForm.name.trim()) return;
+        if (addForm.birthday && !isValidBirthday(addForm.birthday)) {
+            setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
         setBusy('add');
         setError('');
         try {
@@ -529,11 +551,27 @@ export default function JudgeConsole({
                 competitionId,
                 name: addForm.name,
                 identifier: addForm.identifier || undefined,
+                birthday: addForm.birthday || undefined,
+                country: addForm.country || undefined,
+                city: addForm.city || undefined,
+                phone: addForm.phone || undefined,
+                photo: addForm.photo || undefined,
                 groupId: addForm.groupId || undefined,
                 surahNumber: addForm.surahNumber ? Number(addForm.surahNumber) : undefined,
                 surahName: addForm.surahNumber ? addForm.surahName || undefined : undefined,
             });
-            setAddForm({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
+            setAddForm({
+                name: '',
+                identifier: '',
+                birthday: '',
+                country: DEFAULT_COUNTRY,
+                city: '',
+                phone: '',
+                groupId: '',
+                surahNumber: '',
+                surahName: '',
+                photo: '',
+            });
             setShowAdd(false);
             setNotice('Participant added.');
             await loadWorkspace();
@@ -606,12 +644,33 @@ export default function JudgeConsole({
             </div>
             {displayTarget ? (
                 <div className="rounded-xl border border-gold-500/20 bg-gold-500/5 p-3">
-                    <p className="text-sm font-bold text-white">{displayTarget.name}</p>
-                    <p className="mt-0.5 text-[10px] text-turquoise-400">
-                        {displayTarget.group?.name || 'No group'} ·{' '}
-                        {scoreBatch ? `Batch #${scoreBatch}` : 'No batch'} · submitted{' '}
-                        {displayTarget.submittedCount}/{judgeCount}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                        <ParticipantAvatar
+                            src={participantPhotoUrl(displayTarget.id, displayTarget.photoKey, displayTarget.photoUpdatedAt)}
+                            name={displayTarget.name}
+                            size="sm"
+                        />
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-bold text-white">{displayTarget.name}</p>
+                            <p className="mt-0.5 text-[10px] text-turquoise-400">
+                                {displayTarget.group?.name || 'No group'} ·{' '}
+                                {scoreBatch ? `Batch #${scoreBatch}` : 'No batch'} · submitted{' '}
+                                {displayTarget.submittedCount}/{judgeCount}
+                            </p>
+                        </div>
+                        {(() => {
+                            const photoUrl = participantPhotoUrl(displayTarget.id, displayTarget.photoKey, displayTarget.photoUpdatedAt);
+                            return photoUrl ? (
+                                <a
+                                    href={participantPhotoDownloadUrl(photoUrl)}
+                                    title="Download passport photo"
+                                    className="rounded-lg border border-gold-500/30 p-1.5 text-gold-300 hover:bg-gold-500/10"
+                                >
+                                    <Download size={13} />
+                                </a>
+                            ) : null;
+                        })()}
+                    </div>
                 </div>
             ) : (
                 <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-turquoise-400">
@@ -1015,18 +1074,39 @@ export default function JudgeConsole({
                                     {displayTarget ? (
                                         <>
                                             <div className="mb-3 rounded-xl border border-gold-500/20 bg-gold-500/5 p-3">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <p className="text-sm font-bold text-white">{displayTarget.name}</p>
-                                                    {liveStatus === 'judging' && displayTarget.id === activeParticipant?.id && (
-                                                        <span className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-widest text-emerald-300">
-                                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live
-                                                        </span>
-                                                    )}
+                                                <div className="flex items-center gap-2.5">
+                                                    <ParticipantAvatar
+                                                        src={participantPhotoUrl(displayTarget.id, displayTarget.photoKey, displayTarget.photoUpdatedAt)}
+                                                        name={displayTarget.name}
+                                                        size="sm"
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <p className="truncate text-sm font-bold text-white">{displayTarget.name}</p>
+                                                            {liveStatus === 'judging' && displayTarget.id === activeParticipant?.id && (
+                                                                <span className="flex shrink-0 items-center gap-1 text-[8px] font-bold uppercase tracking-widest text-emerald-300">
+                                                                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[10px] text-turquoise-400">
+                                                            {displayTarget.group?.name || 'No group'} · submitted{' '}
+                                                            {displayTarget.submittedCount}/{judgeCount}
+                                                        </p>
+                                                    </div>
+                                                    {(() => {
+                                                        const photoUrl = participantPhotoUrl(displayTarget.id, displayTarget.photoKey, displayTarget.photoUpdatedAt);
+                                                        return photoUrl ? (
+                                                            <a
+                                                                href={participantPhotoDownloadUrl(photoUrl)}
+                                                                title="Download passport photo"
+                                                                className="rounded-lg border border-gold-500/30 p-1.5 text-gold-300 hover:bg-gold-500/10"
+                                                            >
+                                                                <Download size={13} />
+                                                            </a>
+                                                        ) : null;
+                                                    })()}
                                                 </div>
-                                                <p className="text-[10px] text-turquoise-400">
-                                                    {displayTarget.group?.name || 'No group'} · submitted{' '}
-                                                    {displayTarget.submittedCount}/{judgeCount}
-                                                </p>
                                                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                                     {displayTarget.judged && (
                                                         <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-emerald-300">
@@ -1103,7 +1183,7 @@ export default function JudgeConsole({
                             </div>
 
                             {showAdd && (
-                                <form onSubmit={addParticipant} className="mb-5 grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 xl:grid-cols-5">
+                                <form onSubmit={addParticipant} className="mb-5 grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 xl:grid-cols-4">
                                     <input
                                         required
                                         placeholder="Full name"
@@ -1115,6 +1195,39 @@ export default function JudgeConsole({
                                         placeholder="Identifier (optional)"
                                         value={addForm.identifier}
                                         onChange={(event) => setAddForm({ ...addForm, identifier: event.target.value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
+                                    <input
+                                        placeholder="Birthday (DD/MM/YYYY)"
+                                        value={addForm.birthday}
+                                        onChange={(event) => setAddForm({ ...addForm, birthday: event.target.value })}
+                                        maxLength={10}
+                                        title="Format: DD/MM/YYYY"
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
+                                    <input
+                                        placeholder="+257 69 123 456"
+                                        value={addForm.phone}
+                                        onChange={(event) => setAddForm({ ...addForm, phone: event.target.value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
+                                    <SearchableSelect
+                                        value={addForm.country}
+                                        onChange={(event) => setAddForm({ ...addForm, country: event.target.value })}
+                                        placeholder="Country"
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    >
+                                        <option value="">No country</option>
+                                        {countries.map((country) => (
+                                            <option key={country.code} value={country.name} className="bg-turquoise-950">
+                                                {country.name}
+                                            </option>
+                                        ))}
+                                    </SearchableSelect>
+                                    <input
+                                        placeholder="Bujumbura"
+                                        value={addForm.city}
+                                        onChange={(event) => setAddForm({ ...addForm, city: event.target.value })}
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     />
                                     <SearchableSelect
@@ -1146,13 +1259,23 @@ export default function JudgeConsole({
                                             </option>
                                         ))}
                                     </SearchableSelect>
-                                    <button
-                                        type="submit"
-                                        disabled={busy !== ''}
-                                        className="btn-gold flex items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
-                                    >
-                                        {busy === 'add' && <Loader2 size={14} className="animate-spin" />} Add participant
-                                    </button>
+                                    <div className="sm:col-span-2">
+                                        <ParticipantPhotoInput
+                                            photo={addForm.photo}
+                                            onPhotoChange={(dataUrl) => setAddForm({ ...addForm, photo: dataUrl })}
+                                            onRemove={() => setAddForm({ ...addForm, photo: '' })}
+                                            disabled={busy !== ''}
+                                        />
+                                    </div>
+                                    <div className="flex items-end sm:col-span-2">
+                                        <button
+                                            type="submit"
+                                            disabled={busy !== ''}
+                                            className="btn-gold flex w-full items-center justify-center gap-2 px-4 py-2 text-sm disabled:opacity-50"
+                                        >
+                                            {busy === 'add' && <Loader2 size={14} className="animate-spin" />} Add participant
+                                        </button>
+                                    </div>
                                 </form>
                             )}
 
@@ -1201,25 +1324,37 @@ export default function JudgeConsole({
                                         }`}
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <div className="min-w-0">
-                                                <p className="font-semibold text-white">
-                                                    {participant.name}
-                                                    {participant.identifier && (
-                                                        <span className="ml-2 text-xs text-turquoise-500">({participant.identifier})</span>
-                                                    )}
-                                                    {participant.judged && (
-                                                        <span className="ml-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-emerald-300">
-                                                            Judged
-                                                        </span>
-                                                    )}
-                                                </p>
-                                                <p className="mt-0.5 text-[11px] text-turquoise-500">
-                                                    {participant.group?.name || 'No group'} · {participant.status}
-                                                    {participant.surahName || participant.surahNumber
-                                                        ? ` · Level ${participant.surahName || `#${participant.surahNumber}`}`
-                                                        : ''}
-                                                    {participant.id === liveState?.currentParticipantId ? ' · LIVE' : ''}
-                                                </p>
+                                            <div className="flex min-w-0 items-start gap-2.5">
+                                                <ParticipantAvatar
+                                                    src={participantPhotoUrl(participant.id, participant.photoKey, participant.photoUpdatedAt)}
+                                                    name={participant.name}
+                                                    size="sm"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-white">
+                                                        {participant.name}
+                                                        {participant.identifier && (
+                                                            <span className="ml-2 text-xs text-turquoise-500">({participant.identifier})</span>
+                                                        )}
+                                                        {participant.judged && (
+                                                            <span className="ml-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-emerald-300">
+                                                                Judged
+                                                            </span>
+                                                        )}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[11px] text-turquoise-500">
+                                                        {participant.group?.name || 'No group'} · {participant.status}
+                                                        {participant.surahName || participant.surahNumber
+                                                            ? ` · Level ${participant.surahName || `#${participant.surahNumber}`}`
+                                                            : ''}
+                                                        {participant.birthday ? ` · Born ${participant.birthday}` : ''}
+                                                        {participant.city || participant.country
+                                                            ? ` · ${[participant.city, participant.country].filter(Boolean).join(', ')}`
+                                                            : ''}
+                                                        {participant.phone ? ` · ${participant.phone}` : ''}
+                                                        {participant.id === liveState?.currentParticipantId ? ' · LIVE' : ''}
+                                                    </p>
+                                                </div>
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-turquoise-300">
@@ -1254,6 +1389,18 @@ export default function JudgeConsole({
                                                 >
                                                     Score
                                                 </button>
+                                                {(() => {
+                                                    const photoUrl = participantPhotoUrl(participant.id, participant.photoKey, participant.photoUpdatedAt);
+                                                    return photoUrl ? (
+                                                        <a
+                                                            href={participantPhotoDownloadUrl(photoUrl)}
+                                                            title="Download passport photo"
+                                                            className="rounded-lg border border-gold-500/30 p-1.5 text-gold-300 hover:bg-gold-500/10"
+                                                        >
+                                                            <Download size={13} />
+                                                        </a>
+                                                    ) : null;
+                                                })()}
                                                 <button
                                                     onClick={() => removeParticipant(participant)}
                                                     disabled={busy !== ''}

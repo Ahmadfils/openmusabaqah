@@ -27,7 +27,7 @@
 3. **Groups tab** — create groups (unique name per competition) with optional description. A group with participants or questions cannot be deleted.
 4. **Questions tab** — select a group, then add ayah ranges with batch number, difficulty, surah (loaded from `quranapi.pages.dev`, with a manual fallback), and start/end ayah. Rows sharing a batch number form one batch. Batches show Used/Available. The header **Excel** / **PDF** buttons export every question of the selected group, grouped into bordered batch blocks (PDF: ten batches per A4 page in two columns), independent of the on-screen search/filter.
 5. **Judges tab** — create judges (see flow 3) and assign them to the current competition.
-6. **Participants tab** — search/filter/paginate participants, add them directly (name, identifier, age, country, city, phone, group, optional **Level** surah, status), approve/reject public registrations, edit, delete, toggle **judged** (reopening a participant starts a new attempt), and export the filtered list to Excel or PDF. Batch assignment stays on the stage/participant row, not in the registration form.
+6. **Participants tab** — search/filter/paginate participants, add them directly (name, identifier, birthday in DD/MM/YYYY, country, city, phone, optional passport photo, group, optional **Level** surah, status), approve/reject public registrations, edit, delete, toggle **judged** (reopening a participant starts a new attempt), and export the filtered list to Excel or PDF. Batch assignment stays on the stage/participant row, not in the registration form.
 7. **Live stage tab** — set the active participant, watch judge progress, close the stage manually, reset it, and open the internal stage. All links are staff-only.
 
 All dropdowns are `SearchableSelect`s: they keep the native `<option>` values but open a popover with a search box, keyboard navigation, and a select-like `onChange` event. The group tabs on the leaderboard wrap onto multiple lines instead of scrolling horizontally.
@@ -68,7 +68,7 @@ Changes to visibility, points mode, and criteria apply immediately. Scores alrea
 
 1. Admin enables `publicRegistration` and `registrationOpen`.
 2. Visitor opens `/results`, selects **Register**, or navigates directly to `/register/[slug]`.
-3. Form requires name, age (3–120), country, city, one desired group (searchable select), and optional phone and Level (surah).
+3. Form requires name, birthday (DD/MM/YYYY), country (searchable select, defaults to Burundi), city, one desired group (searchable select), and optional phone, passport photo and Level (surah).
 4. `POST /api/public/competitions/[slug]/register` re-checks organization activity, registration flags, competition status, and that desired groups belong to the competition.
 5. A `PENDING` participant is created with source `PUBLIC_FORM`, a unique `OM-XXXXXXXX` reference code, the desired group, and the optional `surahNumber`/`surahName` level. The chosen group is stored as the provisional `groupId`.
 6. The page displays the reference code with a copy button.

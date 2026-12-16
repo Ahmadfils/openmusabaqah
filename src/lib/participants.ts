@@ -4,14 +4,17 @@ import { prisma } from '@/lib/prisma';
 import { HttpError } from '@/lib/http';
 import { uniqueRegistrationCode } from '@/lib/identifiers';
 import { summarizeScores } from '@/lib/scoring';
+import { removeParticipantPhoto } from '@/lib/participant-photo';
 
 export type ParticipantInput = {
     name: string;
     identifier?: string | null;
-    age?: number | null;
+    birthday?: string | null;
     country?: string | null;
     city?: string | null;
     phone?: string | null;
+    photoKey?: string | null;
+    photoUpdatedAt?: Date | null;
     groupId?: string | null;
     batchNumber?: number | null;
     surahNumber?: number | null;
@@ -53,10 +56,12 @@ export async function createParticipant(competitionId: string, input: Participan
                 registrationCode,
                 name: input.name,
                 identifier: input.identifier ?? null,
-                age: input.age ?? null,
+                birthday: input.birthday ?? null,
                 country: input.country ?? null,
                 city: input.city ?? null,
                 phone: input.phone ?? null,
+                photoKey: input.photoKey ?? null,
+                photoUpdatedAt: input.photoUpdatedAt ?? null,
                 groupId: input.groupId ?? null,
                 batchNumber: input.batchNumber ?? null,
                 surahNumber: input.surahNumber ?? null,
@@ -91,10 +96,12 @@ export async function updateParticipant(
     const data: Record<string, unknown> = {};
     if (input.name !== undefined) data.name = input.name;
     if (input.identifier !== undefined) data.identifier = input.identifier;
-    if (input.age !== undefined) data.age = input.age;
+    if (input.birthday !== undefined) data.birthday = input.birthday;
     if (input.country !== undefined) data.country = input.country;
     if (input.city !== undefined) data.city = input.city;
     if (input.phone !== undefined) data.phone = input.phone;
+    if (input.photoKey !== undefined) data.photoKey = input.photoKey;
+    if (input.photoUpdatedAt !== undefined) data.photoUpdatedAt = input.photoUpdatedAt;
     if (input.groupId !== undefined) data.groupId = input.groupId;
     if (input.batchNumber !== undefined) data.batchNumber = input.batchNumber;
     if (input.surahNumber !== undefined) {
@@ -122,11 +129,12 @@ export async function updateParticipant(
 export async function deleteParticipant(participantId: string) {
     const participant = await prisma.participant.findUnique({
         where: { id: participantId },
-        select: { id: true, competitionId: true },
+        select: { id: true, competitionId: true, photoKey: true },
     });
     if (!participant) throw new HttpError(404, 'Participant not found');
 
     await prisma.participant.delete({ where: { id: participantId } });
+    await removeParticipantPhoto(participant.photoKey);
     await prisma.liveState.updateMany({
         where: { competitionId: participant.competitionId, currentParticipantId: participantId },
         data: {

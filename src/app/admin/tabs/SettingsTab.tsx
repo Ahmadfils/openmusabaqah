@@ -23,6 +23,7 @@ export default function SettingsTab({
         publicRegistration: competition.publicRegistration,
         registrationOpen: competition.registrationOpen,
         publicLiveStage: competition.publicLiveStage,
+        showParticipantPhotos: competition.showParticipantPhotos !== false,
         pointsMode: competition.pointsMode,
         themeColor: competition.themeColor || '#14b8a6',
         logoUrl: competition.logoUrl || '',
@@ -43,6 +44,7 @@ export default function SettingsTab({
             publicRegistration: competition.publicRegistration,
             registrationOpen: competition.registrationOpen,
             publicLiveStage: competition.publicLiveStage,
+            showParticipantPhotos: competition.showParticipantPhotos !== false,
             pointsMode: competition.pointsMode,
             themeColor: competition.themeColor || '#14b8a6',
             logoUrl: competition.logoUrl || '',
@@ -162,6 +164,10 @@ export default function SettingsTab({
                         <label className="flex items-center gap-3 text-sm text-white">
                             <input type="checkbox" checked={form.publicLiveStage} onChange={(event) => setForm({ ...form, publicLiveStage: event.target.checked })} className="accent-gold-500 w-4 h-4" />
                             Public live stage button (requires code)
+                        </label>
+                        <label className="flex items-center gap-3 text-sm text-white">
+                            <input type="checkbox" checked={form.showParticipantPhotos} onChange={(event) => setForm({ ...form, showParticipantPhotos: event.target.checked })} className="accent-gold-500 w-4 h-4" />
+                            Show participant photos on leaderboards
                         </label>
 
                     </div>

@@ -21,6 +21,7 @@ export type LeaderboardVisibility = 'PUBLIC' | 'PRIVATE' | 'HIDDEN_POINTS';
 export type LeaderboardRow = {
     id: string;
     name: string;
+    photoUrl: string | null;
     registrationCode: string;
     groupId: string | null;
     groupName: string | null;

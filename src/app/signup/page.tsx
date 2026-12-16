@@ -3,15 +3,17 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from 'react';
 import Link from 'next/link';
-import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, MapPin, Phone, UserRound, ArrowLeft } from 'lucide-react';
+import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, Phone, UserRound, ArrowLeft } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
+import SearchableSelect from '@/components/SearchableSelect';
+import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 
 export default function OrganizationSignupPage() {
     const [form, setForm] = useState({
         organizationName: '',
         organizationEmail: '',
         organizationPhone: '',
-        country: '',
+        country: DEFAULT_COUNTRY,
         city: '',
         address: '',
         displayName: '',
@@ -19,6 +21,7 @@ export default function OrganizationSignupPage() {
         password: '',
         confirmPassword: '',
     });
+    const countries = getCountries();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState<{ email: string; sent: boolean; username?: string; verificationUrl?: string } | null>(null);
@@ -136,7 +139,7 @@ export default function OrganizationSignupPage() {
                                     <label className="admin-label">Phone</label>
                                     <div className="relative">
                                         <Phone size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.organizationPhone} onChange={update('organizationPhone')} className="admin-input pl-11" placeholder="+257 79 123 456" />
+                                        <input value={form.organizationPhone} onChange={update('organizationPhone')} className="admin-input pl-11" placeholder="+257 69 123 456" />
                                     </div>
                                 </div>
                                 <div>
@@ -145,14 +148,23 @@ export default function OrganizationSignupPage() {
                                 </div>
                                 <div>
                                     <label className="admin-label">Country</label>
-                                    <div className="relative">
-                                        <MapPin size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.country} onChange={update('country')} className="admin-input pl-11" placeholder="Djibouti" />
-                                    </div>
+                                    <SearchableSelect
+                                        value={form.country}
+                                        onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value }))}
+                                        placeholder="Choose a country"
+                                        className="admin-input w-full"
+                                    >
+                                        <option value="">Choose a country</option>
+                                        {countries.map((country) => (
+                                            <option key={country.code} value={country.name}>
+                                                {country.name}
+                                            </option>
+                                        ))}
+                                    </SearchableSelect>
                                 </div>
                                 <div>
                                     <label className="admin-label">City</label>
-                                    <input value={form.city} onChange={update('city')} className="admin-input" placeholder="Djibouti City" />
+                                    <input value={form.city} onChange={update('city')} className="admin-input" placeholder="Bujumbura" />
                                 </div>
                             </div>
                         </section>

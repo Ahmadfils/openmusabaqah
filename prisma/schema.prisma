@@ -123,6 +123,9 @@ model Competition {
   themeColor String?
   logoUrl    String?
 
+  // When false, participant photos stay private to staff and are hidden on public leaderboards.
+  showParticipantPhotos Boolean @default(true)
+
   groups           Group[]
   questions        Question[]
   participants     Participant[]
@@ -211,10 +214,14 @@ model Participant {
   identifier       String? // e.g. seat number or admin reference
   registrationCode String  @unique // public registration reference
 
-  age     Int?
-  country String?
-  city    String?
-  phone   String?
+  birthday String? // DD/MM/YYYY
+  country  String?
+  city     String?
+  phone    String?
+
+  // Passport-style photo stored in object storage (Supabase Storage or Cloudflare R2).
+  photoKey       String?
+  photoUpdatedAt DateTime?
 
   // Groups picked by the participant on the public form.
   desiredGroupIds String[] @default([])

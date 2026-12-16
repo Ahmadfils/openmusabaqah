@@ -125,7 +125,9 @@ Index: `@@index([competitionId, groupId, number])`.
 | `name` | `String` | |
 | `identifier` | `String?` | Optional seat/admin reference; unique per competition when present |
 | `registrationCode` | `String @unique` | `OM-XXXXXXXX`, generated for every participant |
-| `age` | `Int?` | Required by the public form; optional for admin-created participants |
+| `birthday` | `String?` | DD/MM/YYYY; required by the public form, optional for admin/judge-created participants |
+| `photoKey` | `String?` | Object-storage key for the compressed passport photo |
+| `photoUpdatedAt` | `DateTime?` | Version stamp used to cache-bust the photo URL |
 | `country`, `city`, `phone` | nullable | Phone optional |
 | `desiredGroupIds` | `String[]` | Groups selected on the public form |
 | `groupId` | `String?` | Actual competing group, set by admin/judge |

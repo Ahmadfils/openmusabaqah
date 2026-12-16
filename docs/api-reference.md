@@ -195,7 +195,7 @@ Manager. Body:
   "competitionId": "...",
   "name": "Participant",
   "identifier": "optional-unique-per-competition",
-  "age": 15,
+  "birthday": "15/03/2010",
   "country": "...",
   "city": "...",
   "phone": "...",
@@ -211,7 +211,7 @@ Manager. Body:
 
 ### `PUT /api/admin/participants`
 
-Manager. Send `id` plus any subset of `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `surahNumber`, `surahName`, `desiredGroupIds`, `status`, `isJudged`.
+Manager. Send `id` plus any subset of `name`, `identifier`, `birthday`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `surahNumber`, `surahName`, `desiredGroupIds`, `status`, `isJudged`, `photo` (compressed data URL), `removePhoto`.
 
 - `isJudged: true` marks the participant judged, marks their current batch used, and closes the live turn if they are active.
 - `isJudged: false` reopens the participant: clears their batch, sets `reopenedAt`, keeps historical scores but excludes them from the new attempt, and resets the live state if they were active.
@@ -225,7 +225,7 @@ Manager. Accepts the same `groupId`, `status`, and `q` filters as the list but r
   "competitionName": "...",
   "organizationName": "...",
   "groupName": "All groups",
-  "items": [{ "id": "...", "name": "...", "phone": "...", "city": "...", "age": 15, "groupName": "..." }]
+  "items": [{ "id": "...", "name": "...", "phone": "...", "city": "...", "birthday": "15/03/2010", "groupName": "..." }]
 }
 ```
 
@@ -401,11 +401,11 @@ Response:
 
 ### `POST /api/judge/participants`
 
-Scoring access. Creates an `APPROVED` participant. Accepts `competitionId`, `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`.
+Scoring access. Creates an `APPROVED` participant. Accepts `competitionId`, `name`, `identifier`, `birthday`, `country`, `city`, `phone`, `photo`, `groupId`, `batchNumber`.
 
 ### `PUT /api/judge/participants`
 
-Scoring access. Accepts `id` plus `name`, `identifier`, `age`, `country`, `city`, `phone`, `groupId`, `batchNumber`, `surahNumber`, `surahName`. Status and judged changes are not allowed here; admins use `/api/admin/participants`.
+Scoring access. Accepts `id` plus `name`, `identifier`, `birthday`, `country`, `city`, `phone`, `photo`, `removePhoto`, `groupId`, `batchNumber`, `surahNumber`, `surahName`. Status and judged changes are not allowed here; admins use `/api/admin/participants`.
 
 ### `DELETE /api/judge/participants?id=...`
 
@@ -446,7 +446,7 @@ Public. Body:
 ```json
 {
   "name": "Participant",
-  "age": 15,
+  "birthday": "15/03/2010",
   "country": "...",
   "city": "...",
   "phone": "optional",
