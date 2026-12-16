@@ -605,8 +605,8 @@ export default function JudgeConsole({
 
     return (
         <>
-        <main className="min-h-screen p-4 md:p-8">
-            <div className="mx-auto max-w-7xl space-y-5">
+        <main className="min-h-screen p-3 md:p-5">
+            <div className="mx-auto max-w-7xl space-y-4">
                 <header className="glass-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
                     <div className="flex flex-wrap items-center gap-4">
                         <Link href="/" className="gold-text flex items-center gap-2 font-bold">
@@ -779,10 +779,10 @@ export default function JudgeConsole({
                             </div>
                         )}
                         <div
-                            className={`grid gap-5 lg:grid-cols-12 lg:items-start ${contentView ? 'hidden' : ''}`}
+                            className={`grid gap-4 lg:grid-cols-12 lg:items-start ${contentView ? 'hidden' : ''}`}
                         >
-                            <div className="space-y-5 lg:col-span-3">
-                                <div className="glass-card p-5">
+                            <div className="space-y-4 lg:col-span-3">
+                                <div className="glass-card p-4">
                                     <div className="mb-4 flex items-center justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <ChevronRight size={16} className="text-gold-400" /> Turn Control
@@ -859,7 +859,7 @@ export default function JudgeConsole({
                                     )}
                                 </div>
 
-                                <div className="glass-card p-5">
+                                <div className="glass-card p-4">
                                     <div className="mb-3 flex items-center justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <Layers size={16} className="text-gold-400" /> Batches
@@ -941,7 +941,7 @@ export default function JudgeConsole({
                             </div>
 
                             <div className="lg:col-span-5 xl:col-span-6">
-                                <div className="mb-0 flex flex-wrap items-center justify-between gap-2">
+                                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-1">
                                     <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                         <BookOpen size={16} className="text-gold-400" /> Current recitation
                                     </h2>
@@ -962,7 +962,7 @@ export default function JudgeConsole({
                                         questions={passageQuestions}
                                         batchNumber={passageBatch}
                                         onOpenMushaf={mushafEnabled ? openMushaf : undefined}
-                                        className="min-h-[420px] lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
+                                        className="min-h-[420px] lg:max-h-[calc(100vh-9rem)]"
                                     />
                                 ) : (
                                     <div className="glass-card flex min-h-[420px] flex-col items-center justify-center border-2 border-dashed border-turquoise-500/20 p-8 text-center">
@@ -982,8 +982,8 @@ export default function JudgeConsole({
                             </div>
 
                             <div className="lg:col-span-4 xl:col-span-3">
-                                <div className="glass-card p-5 lg:sticky lg:top-6">
-                                    <div className="mb-3 flex items-start justify-between gap-2">
+                                <div className="glass-card p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+                                    <div className="mb-2 flex items-start justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <Trophy size={16} className="text-gold-400" /> Score Control
                                         </h2>

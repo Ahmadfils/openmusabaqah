@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { AlertCircle, Loader2, RefreshCw, WifiOff } from 'lucide-react';
 
 import { useMushafPage } from '@/hooks/useMushafPage';
@@ -15,6 +16,7 @@ export default function PageSlide({
     mounted,
     zoom,
     protectedKeys,
+    onSourceChange,
 }: {
     page: number;
     meta: PageMeta;
@@ -23,6 +25,7 @@ export default function PageSlide({
     mounted: boolean;
     zoom: number;
     protectedKeys: string[];
+    onSourceChange?: (source: 'cache' | 'network' | null) => void;
 }) {
     const expectation: ImageExpectation = {
         format: edition.format,
@@ -37,6 +40,19 @@ export default function PageSlide({
         enabled: mounted,
         protectedKeys,
     });
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = scrollRef.current;
+        if (!el || !active) return;
+        el.scrollTop = 0;
+        el.scrollLeft = 0;
+    }, [zoom, active]);
+
+    useEffect(() => {
+        if (!active) return;
+        onSourceChange?.(state.source);
+    }, [active, state.source, onSourceChange]);
 
     return (
         <div
@@ -74,9 +90,12 @@ export default function PageSlide({
                     </button>
                 </div>
             ) : (
-                <div className="relative flex h-full w-full items-center justify-center overflow-auto bg-[radial-gradient(ellipse_at_top,#fbf6e8_0%,#efe3c8_45%,#e2d2ae_100%)] p-2 sm:p-4">
+                <div
+                    ref={scrollRef}
+                    className="flex h-full w-full overflow-auto overscroll-contain bg-[radial-gradient(ellipse_at_top,#fbf6e8_0%,#efe3c8_45%,#e2d2ae_100%)] p-2 sm:p-4"
+                >
                     {state.status !== 'ready' || !state.url ? (
-                        <div className="flex flex-col items-center gap-2 text-[#8a744a]">
+                        <div className="m-auto flex flex-col items-center gap-2 text-[#8a744a]">
                             <Loader2 size={22} className="animate-spin" />
                             <span className="text-[10px] font-bold uppercase tracking-widest">Loading page {page}</span>
                         </div>
@@ -87,7 +106,7 @@ export default function PageSlide({
                             src={state.url}
                             alt={`Mushaf page ${page}`}
                             draggable={false}
-                            className="block select-none object-contain"
+                            className="m-auto block select-none object-contain"
                             style={{
                                 height: zoom <= 1 ? 'auto' : `${zoom * 100}%`,
                                 width: 'auto',
@@ -98,11 +117,6 @@ export default function PageSlide({
                                     '0 0 0 1px rgba(178,145,79,.9), 0 0 0 7px #fdf8ec, 0 0 0 8px rgba(178,145,79,.55), 0 24px 60px rgba(0,0,0,.45)',
                             }}
                         />
-                    )}
-                    {state.source && (
-                        <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-[#3b2f1a]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#f5e9cf]">
-                            {state.source === 'cache' ? 'Offline copy' : 'Saved for offline'}
-                        </span>
                     )}
                 </div>
             )}

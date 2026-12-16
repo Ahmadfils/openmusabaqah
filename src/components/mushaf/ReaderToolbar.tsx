@@ -20,6 +20,7 @@ export default function ReaderToolbar({
     fullscreen,
     scoreAvailable,
     scoreOpen,
+    source,
     onJump,
     onDownload,
     onToggleScore,
@@ -35,6 +36,7 @@ export default function ReaderToolbar({
     fullscreen: boolean;
     scoreAvailable: boolean;
     scoreOpen: boolean;
+    source?: 'cache' | 'network' | null;
     onJump: () => void;
     onDownload: () => void;
     onToggleScore: () => void;
@@ -55,6 +57,11 @@ export default function ReaderToolbar({
                 <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2 py-0.5 text-[11px] font-bold text-gold-300">
                     {page} / {total}
                 </span>
+                {source && (
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300">
+                        {source === 'cache' ? 'Offline copy' : 'Saved for offline'}
+                    </span>
+                )}
             </div>
 
             <div className="flex items-center gap-1">
@@ -63,8 +70,8 @@ export default function ReaderToolbar({
                         type="button"
                         className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[10px] font-bold uppercase tracking-widest transition ${
                             scoreOpen
-                                ? 'border-gold-500/40 bg-gold-500/20 text-gold-300'
-                                : 'border-white/10 bg-white/5 text-turquoise-300 hover:bg-white/10 hover:text-white'
+                                ? 'border-gold-500/60 bg-gold-500/30 text-gold-100'
+                                : 'border-gold-500/40 bg-gold-500/15 text-gold-300 hover:bg-gold-500/25 hover:text-white'
                         }`}
                         onClick={onToggleScore}
                         title={scoreOpen ? 'Hide score sheet' : 'Show score sheet'}

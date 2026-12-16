@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 
 import { useReaderPrefs } from '@/hooks/useReaderPrefs';
 import { getMushafCache } from '@/lib/mushaf/cache/store';
@@ -54,6 +54,7 @@ export default function MushafReader({
         contextPage ? Math.min(manifest.counts.pages, Math.max(1, contextPage)) : null,
     );
     const [activePage, setActivePage] = useState(resolvedPage ?? 1);
+    const [pageSource, setPageSource] = useState<'cache' | 'network' | null>(null);
     const [jumpOpen, setJumpOpen] = useState(false);
     const [downloadOpen, setDownloadOpen] = useState(false);
     const [scoreOpen, setScoreOpen] = useState(true);
@@ -155,6 +156,7 @@ export default function MushafReader({
                 fullscreen={fullscreen}
                 scoreAvailable={Boolean(scorePanel)}
                 scoreOpen={scoreOpen}
+                source={pageSource}
                 onJump={() => setJumpOpen(true)}
                 onDownload={() => setDownloadOpen(true)}
                 onToggleScore={() => setScoreOpen((value) => !value)}
@@ -196,9 +198,30 @@ export default function MushafReader({
                             zoom={zoom}
                             protectedKeys={protectedKeys}
                             onActivePageChange={handleActivePage}
+                            onSourceChange={setPageSource}
                         />
                     )}
                     <ReaderStatus />
+                    <button
+                        type="button"
+                        onClick={() => carouselRef.current?.scrollToPage(activePage - 1)}
+                        disabled={activePage <= 1}
+                        aria-label="Previous page"
+                        title="Previous page"
+                        className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-gold-500/40 bg-turquoise-950/85 p-2.5 text-gold-200 shadow-lg backdrop-blur transition hover:bg-gold-500/20 hover:text-white disabled:opacity-30"
+                    >
+                        <ChevronLeft size={20} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => carouselRef.current?.scrollToPage(activePage + 1)}
+                        disabled={activePage >= manifest.counts.pages}
+                        aria-label="Next page"
+                        title="Next page"
+                        className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-gold-500/40 bg-turquoise-950/85 p-2.5 text-gold-200 shadow-lg backdrop-blur transition hover:bg-gold-500/20 hover:text-white disabled:opacity-30"
+                    >
+                        <ChevronRight size={20} />
+                    </button>
                     {jumpOpen && (
                         <JumpPanel
                             manifest={manifest}

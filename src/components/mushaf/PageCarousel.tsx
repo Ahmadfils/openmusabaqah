@@ -18,11 +18,12 @@ type Props = {
     zoom: number;
     protectedKeys: string[];
     onActivePageChange?: (page: number) => void;
+    onSourceChange?: (source: 'cache' | 'network' | null) => void;
 };
 
 const PageCarousel = memo(
     forwardRef<PageCarouselHandle, Props>(function PageCarousel(
-    { pages, edition, initialPage, zoom, protectedKeys, onActivePageChange },
+    { pages, edition, initialPage, zoom, protectedKeys, onActivePageChange, onSourceChange },
     ref,
 ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -110,6 +111,7 @@ const PageCarousel = memo(
                         mounted
                         zoom={zoom}
                         protectedKeys={protectedKeys}
+                        onSourceChange={onSourceChange}
                     />
                 ) : (
                     <div
