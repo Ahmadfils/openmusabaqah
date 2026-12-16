@@ -64,7 +64,7 @@ export default function ScoreControl({
                             <th className="px-1.5 py-1.5 text-left text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Criterion
                             </th>
-                            <th className="w-[160px] px-1.5 py-1.5 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
+                            <th className="w-[172px] px-1.5 py-1.5 text-center text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                                 Score
                             </th>
                         </tr>
@@ -80,12 +80,11 @@ export default function ScoreControl({
                                 </td>
                                 <td className="px-1.5 py-1.5 align-middle">
                                     <div className="flex items-center justify-end gap-1">
-                                        <div className="min-w-[44px] rounded-md border border-turquoise-700/30 bg-turquoise-900/40 px-1 py-1 text-center">
+                                        <div className="min-w-[58px] shrink-0 whitespace-nowrap rounded-md border border-turquoise-700/30 bg-turquoise-900/40 px-1.5 py-1 text-center">
                                             <span className="text-xs font-bold text-white" aria-label={`${row.label} score`}>
                                                 {row.value}
                                             </span>
                                             <span className="text-[9px] text-turquoise-500">
-                                                {' '}
                                                 /{pointsMode === 'PERCENT' ? `${row.cap}%` : row.cap}
                                             </span>
                                         </div>

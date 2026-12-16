@@ -106,11 +106,20 @@ export default function JudgeConsole({
     const { surahs, loading: surahLoading } = useSurahs();
     const lastRevisionRef = useRef('');
     const lastPatchRef = useRef<JudgeLivePatch | null>(null);
+    const liveStatusRef = useRef('inactive');
 
     const surahNameFor = (value: string) => {
         const index = Number(value);
         return Number.isInteger(index) && index >= 1 ? surahs[index - 1]?.surahName || '' : '';
     };
+
+    const resetScoring = useCallback(() => {
+        setScoringParticipant(null);
+        setScoreBatch('');
+        setValues({});
+        setNotes('');
+        setPreviewBatch(null);
+    }, []);
 
     useEffect(() => {
         (async () => {
@@ -238,7 +247,10 @@ export default function JudgeConsole({
     const liveState = workspace?.liveState;
     const liveStatus: string = liveState?.status || 'inactive';
     const liveBatchNumber: number | null = liveState?.currentBatchNumber ?? null;
-    const activeParticipant = participants.find((participant) => participant.id === liveState?.currentParticipantId) || null;
+    const activeParticipant =
+        liveStatus === 'completed'
+            ? null
+            : participants.find((participant) => participant.id === liveState?.currentParticipantId) || null;
 
     const criteria: Criterion[] = competition?.scoringCriteria || [];
     const pointsMode: 'FIXED' | 'PERCENT' = competition?.pointsMode || 'FIXED';
@@ -328,6 +340,12 @@ export default function JudgeConsole({
         if (fresh && fresh !== scoringParticipant) setScoringParticipant(fresh);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [participants]);
+
+    useEffect(() => {
+        const previous = liveStatusRef.current;
+        liveStatusRef.current = liveStatus;
+        if (liveStatus === 'completed' && previous !== 'completed') resetScoring();
+    }, [liveStatus, resetScoring]);
 
     // Show the active participant in Score Control as soon as they are on stage.
     useEffect(() => {
@@ -441,6 +459,7 @@ export default function JudgeConsole({
         setNotice('');
         try {
             await post('/api/live', { competitionId, action: 'close' });
+            resetScoring();
             setNotice(`${activeParticipant.name} is now judged.`);
             await loadWorkspace();
         } catch (err) {
@@ -482,6 +501,7 @@ export default function JudgeConsole({
                 batchNumber: scoreBatch ? Number(scoreBatch) : undefined,
             };
             const result = await post<any>('/api/judge/score', payload);
+            if (result.completedNow) resetScoring();
             setNotice(
                 result.completedNow
                     ? `All judges submitted. Final average: ${result.average ?? result.score.points}`
