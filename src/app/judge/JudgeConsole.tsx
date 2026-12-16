@@ -5,6 +5,7 @@ import RealtimeBadge from '@/components/RealtimeBadge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
     ArrowLeft,
     BookOpen,
@@ -32,9 +33,13 @@ import {
     type JudgeLivePatchPayload,
 } from '@/lib/realtime-patch';
 import PassageViewer, { type PassageQuestion } from '@/components/PassageViewer';
+import ReaderErrorBoundary from '@/components/mushaf/ReaderErrorBoundary';
+import type { MushafContext } from '@/components/mushaf/MushafReader';
 import GroupsTab from '@/app/admin/tabs/GroupsTab';
 import QuestionsTab from '@/app/admin/tabs/QuestionsTab';
 import ScoreControl, { type ScoreCriterion } from './ScoreControl';
+
+const MushafReader = dynamic(() => import('@/components/mushaf/MushafReader'), { ssr: false });
 
 type Criterion = ScoreCriterion;
 
@@ -59,6 +64,7 @@ const statusTone: Record<string, string> = {
 
 export default function JudgeConsole({
     user,
+    mushafEnabled = true,
 }: {
     user: {
         username: string;
@@ -66,6 +72,7 @@ export default function JudgeConsole({
         role: 'JUDGE' | 'ADMIN' | 'SUPERADMIN';
         homeHref: string | null;
     };
+    mushafEnabled?: boolean;
 }) {
     const router = useRouter();
     const [competitions, setCompetitions] = useState<any[]>([]);
@@ -90,6 +97,7 @@ export default function JudgeConsole({
     const [values, setValues] = useState<Record<string, string>>({});
     const [notes, setNotes] = useState('');
     const [previewBatch, setPreviewBatch] = useState<{ groupId: string; batchNumber: number } | null>(null);
+    const [mushafContext, setMushafContext] = useState<MushafContext | null>(null);
 
     const [showAdd, setShowAdd] = useState(false);
     const [addForm, setAddForm] = useState({ name: '', identifier: '', groupId: '', surahNumber: '', surahName: '' });
@@ -98,11 +106,20 @@ export default function JudgeConsole({
     const { surahs, loading: surahLoading } = useSurahs();
     const lastRevisionRef = useRef('');
     const lastPatchRef = useRef<JudgeLivePatch | null>(null);
+    const liveStatusRef = useRef('inactive');
 
     const surahNameFor = (value: string) => {
         const index = Number(value);
         return Number.isInteger(index) && index >= 1 ? surahs[index - 1]?.surahName || '' : '';
     };
+
+    const resetScoring = useCallback(() => {
+        setScoringParticipant(null);
+        setScoreBatch('');
+        setValues({});
+        setNotes('');
+        setPreviewBatch(null);
+    }, []);
 
     useEffect(() => {
         (async () => {
@@ -230,7 +247,10 @@ export default function JudgeConsole({
     const liveState = workspace?.liveState;
     const liveStatus: string = liveState?.status || 'inactive';
     const liveBatchNumber: number | null = liveState?.currentBatchNumber ?? null;
-    const activeParticipant = participants.find((participant) => participant.id === liveState?.currentParticipantId) || null;
+    const activeParticipant =
+        liveStatus === 'completed'
+            ? null
+            : participants.find((participant) => participant.id === liveState?.currentParticipantId) || null;
 
     const criteria: Criterion[] = competition?.scoringCriteria || [];
     const pointsMode: 'FIXED' | 'PERCENT' = competition?.pointsMode || 'FIXED';
@@ -285,6 +305,22 @@ export default function JudgeConsole({
             : passageParticipant.batchNumber ?? null
         : previewBatch?.batchNumber ?? null;
 
+    const headerMushafQuestion = useMemo(
+        () => passageQuestions.find((question) => question.number === passageBatch) ?? passageQuestions[0],
+        [passageQuestions, passageBatch],
+    );
+
+    const openMushaf = (question: PassageQuestion) => {
+        const ayah = question.startAyah ?? 1;
+        const range =
+            question.endAyah && question.endAyah !== ayah ? `${ayah}–${question.endAyah}` : String(ayah);
+        setMushafContext({
+            label: `Batch #${question.number} · ${question.surah} · ${range}`,
+            surahNumber: question.surahNumber,
+            ayah,
+        });
+    };
+
     const startScoring = (participant: any, batchNumber?: number | null) => {
         setNotice('');
         setPreviewBatch(null);
@@ -304,6 +340,12 @@ export default function JudgeConsole({
         if (fresh && fresh !== scoringParticipant) setScoringParticipant(fresh);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [participants]);
+
+    useEffect(() => {
+        const previous = liveStatusRef.current;
+        liveStatusRef.current = liveStatus;
+        if (liveStatus === 'completed' && previous !== 'completed') resetScoring();
+    }, [liveStatus, resetScoring]);
 
     // Show the active participant in Score Control as soon as they are on stage.
     useEffect(() => {
@@ -417,6 +459,7 @@ export default function JudgeConsole({
         setNotice('');
         try {
             await post('/api/live', { competitionId, action: 'close' });
+            resetScoring();
             setNotice(`${activeParticipant.name} is now judged.`);
             await loadWorkspace();
         } catch (err) {
@@ -458,6 +501,7 @@ export default function JudgeConsole({
                 batchNumber: scoreBatch ? Number(scoreBatch) : undefined,
             };
             const result = await post<any>('/api/judge/score', payload);
+            if (result.completedNow) resetScoring();
             setNotice(
                 result.completedNow
                     ? `All judges submitted. Final average: ${result.average ?? result.score.points}`
@@ -533,9 +577,56 @@ export default function JudgeConsole({
 
     const judgeCount = workspace?.judgeCount ?? 0;
 
+    const scoreControl = (
+        <ScoreControl
+            criteria={criteria}
+            pointsMode={pointsMode}
+            values={scoringParticipant ? values : EMPTY_VALUES}
+            notes={scoringParticipant ? notes : ''}
+            busy={busy === 'score'}
+            disabled={!scoringParticipant || !scoreBatch}
+            disabledHint={displayTarget ? 'Waiting for the participant to pick a batch.' : undefined}
+            submitLabel={scoringParticipant?.myScore ? 'Update score' : 'Submit score'}
+            onValueChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
+            onNotesChange={setNotes}
+            onSubmit={submitScore}
+            onClear={clearScore}
+        />
+    );
+
+    const readerScorePanel = (
+        <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Trophy size={16} className="text-gold-400" /> Score
+                </h2>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-400">
+                    {pointsMode === 'PERCENT' ? 'Percent' : 'Fixed'} · {maxPoints}
+                </span>
+            </div>
+            {displayTarget ? (
+                <div className="rounded-xl border border-gold-500/20 bg-gold-500/5 p-3">
+                    <p className="text-sm font-bold text-white">{displayTarget.name}</p>
+                    <p className="mt-0.5 text-[10px] text-turquoise-400">
+                        {displayTarget.group?.name || 'No group'} ·{' '}
+                        {scoreBatch ? `Batch #${scoreBatch}` : 'No batch'} · submitted{' '}
+                        {displayTarget.submittedCount}/{judgeCount}
+                    </p>
+                </div>
+            ) : (
+                <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-turquoise-400">
+                    Start scoring a participant from the console, then the score sheet appears here while the
+                    Mushaf stays open.
+                </p>
+            )}
+            {scoreControl}
+        </div>
+    );
+
     return (
-        <main className="min-h-screen p-4 md:p-8">
-            <div className="mx-auto max-w-7xl space-y-5">
+        <>
+        <main className="min-h-screen p-3 md:p-5">
+            <div className="mx-auto max-w-7xl space-y-4">
                 <header className="glass-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
                     <div className="flex flex-wrap items-center gap-4">
                         <Link href="/" className="gold-text flex items-center gap-2 font-bold">
@@ -654,6 +745,15 @@ export default function JudgeConsole({
                                     <Layers size={15} /> Content
                                 </button>
                             )}
+                            {mushafEnabled && headerMushafQuestion && (
+                                <button
+                                    onClick={() => openMushaf(headerMushafQuestion)}
+                                    title="Open the current passage in the Mushaf reader"
+                                    className="glass-card ml-auto flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-turquoise-300 transition hover:text-white"
+                                >
+                                    <BookOpen size={15} /> Mushaf
+                                </button>
+                            )}
                         </div>
 
                         {view === 'content' && canManageContent && (
@@ -699,10 +799,10 @@ export default function JudgeConsole({
                             </div>
                         )}
                         <div
-                            className={`grid gap-5 lg:grid-cols-12 lg:items-start ${contentView ? 'hidden' : ''}`}
+                            className={`grid gap-4 lg:grid-cols-12 lg:items-start ${contentView ? 'hidden' : ''}`}
                         >
-                            <div className="space-y-5 lg:col-span-3">
-                                <div className="glass-card p-5">
+                            <div className="space-y-4 lg:col-span-3">
+                                <div className="glass-card p-4">
                                     <div className="mb-4 flex items-center justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <ChevronRight size={16} className="text-gold-400" /> Turn Control
@@ -779,7 +879,7 @@ export default function JudgeConsole({
                                     )}
                                 </div>
 
-                                <div className="glass-card p-5">
+                                <div className="glass-card p-4">
                                     <div className="mb-3 flex items-center justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <Layers size={16} className="text-gold-400" /> Batches
@@ -861,7 +961,7 @@ export default function JudgeConsole({
                             </div>
 
                             <div className="lg:col-span-5 xl:col-span-6">
-                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-1">
                                     <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                         <BookOpen size={16} className="text-gold-400" /> Current recitation
                                     </h2>
@@ -881,7 +981,8 @@ export default function JudgeConsole({
                                     <PassageViewer
                                         questions={passageQuestions}
                                         batchNumber={passageBatch}
-                                        className="min-h-[420px] lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
+                                        onOpenMushaf={mushafEnabled ? openMushaf : undefined}
+                                        className="min-h-[420px] lg:max-h-[calc(100vh-9rem)]"
                                     />
                                 ) : (
                                     <div className="glass-card flex min-h-[420px] flex-col items-center justify-center border-2 border-dashed border-turquoise-500/20 p-8 text-center">
@@ -901,8 +1002,8 @@ export default function JudgeConsole({
                             </div>
 
                             <div className="lg:col-span-4 xl:col-span-3">
-                                <div className="glass-card p-5 lg:sticky lg:top-6">
-                                    <div className="mb-3 flex items-start justify-between gap-2">
+                                <div className="glass-card p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+                                    <div className="mb-2 flex items-start justify-between gap-2">
                                         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                                             <Trophy size={16} className="text-gold-400" /> Score Control
                                         </h2>
@@ -979,20 +1080,7 @@ export default function JudgeConsole({
                                         </p>
                                     )}
 
-                                    <ScoreControl
-                                        criteria={criteria}
-                                        pointsMode={pointsMode}
-                                        values={scoringParticipant ? values : EMPTY_VALUES}
-                                        notes={scoringParticipant ? notes : ''}
-                                        busy={busy === 'score'}
-                                        disabled={!scoringParticipant || !scoreBatch}
-                                        disabledHint={displayTarget ? 'Waiting for the participant to pick a batch.' : undefined}
-                                        submitLabel={scoringParticipant?.myScore ? 'Update score' : 'Submit score'}
-                                        onValueChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-                                        onNotesChange={setNotes}
-                                        onSubmit={submitScore}
-                                        onClear={clearScore}
-                                    />
+                                    {scoreControl}
                                 </div>
                             </div>
                         </div>
@@ -1162,7 +1250,7 @@ export default function JudgeConsole({
                                                 </SearchableSelect>
                                                 <button
                                                     onClick={() => startScoring(participant)}
-                                                    className="rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
+                                                    className="shrink-0 whitespace-nowrap rounded-lg bg-gold-500 px-3 py-1.5 text-[11px] font-bold text-gray-900 hover:brightness-110"
                                                 >
                                                     Score
                                                 </button>
@@ -1194,5 +1282,15 @@ export default function JudgeConsole({
                 )}
             </div>
         </main>
+            {mushafEnabled && mushafContext && (
+                <ReaderErrorBoundary onClose={() => setMushafContext(null)}>
+                    <MushafReader
+                        context={mushafContext}
+                        scorePanel={readerScorePanel}
+                        onClose={() => setMushafContext(null)}
+                    />
+                </ReaderErrorBoundary>
+            )}
+        </>
     );
 }

@@ -10,6 +10,7 @@ export default async function JudgePage() {
 
     return (
         <JudgeConsole
+            mushafEnabled={process.env.MUSHAF_ENABLED !== 'false'}
             user={{
                 username: user.username,
                 displayName: user.displayName,

@@ -11,6 +11,7 @@ This is the technical companion to the [README](README.md). It covers requiremen
 - [Commands](#commands)
 - [How the platform is put together](#how-the-platform-is-put-together)
 - [Optional live updates](#optional-live-updates)
+- [Mushaf reader](#mushaf-reader)
 - [Email](#email)
 - [Deployment](#deployment)
 - [Security notes](#security-notes)
@@ -211,6 +212,29 @@ Realtime rules for this repository:
 - Do not enable RLS on domain tables; policies target `realtime.messages` only.
 - Do not move realtime policies into `prisma/migrations`.
 - Publishing is best-effort and must never fail the underlying mutation; polling catches up.
+
+## Mushaf reader
+
+The judge console can open the 604-page Madinah Mushaf. Pages are verified against committed checksums and cached in IndexedDB; a private Supabase Storage bucket mirrors them for faster, provider-independent reads. Full design, licensing, and runbook: [docs/mushaf-reader.md](docs/mushaf-reader.md).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MUSHAF_ENABLED` | `true` | Hides the reader and returns 404 from `/api/mushaf/*` when `false` |
+| `MUSHAF_STORAGE_BUCKET` | `mushaf` | Private bucket name |
+| `MUSHAF_IMAGE_PRIMARY` | `jsdelivr` | Primary pinned image host |
+| `MUSHAF_IMAGE_FALLBACK` | `raw-github` | Byte-identical fallback mirror |
+| `MUSHAF_VERIFY_CHECKSUM` | `true` | Verify sha256 before serving or caching |
+| `MUSHAF_ALLOW_REPAIR` | `false` | Allow overwriting a corrupt Storage object |
+
+Storage uses the existing `NEXT_PUBLIC_SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. The bucket is private and has **no `storage.objects` policies**; never expose the secret to the browser.
+
+```bash
+npm run mushaf:verify                 # manifest + anchors + checksums
+npm run mushaf:storage-setup         # or apply supabase/mushaf-storage.sql
+npm run mushaf:prewarm -- --from 1 --to 604
+```
+
+The edition and image commit are generated into `src/lib/mushaf/data/active.generated.ts`; changing them requires `npm run mushaf:manifest -- --edition <id>` and a redeploy. No Prisma migration is involved.
 
 ## Email
 

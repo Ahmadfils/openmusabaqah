@@ -4,6 +4,16 @@ const withPWA = require('next-pwa')({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
+  // Authenticated Mushaf page responses must never enter the service worker
+  // cache; IndexedDB is the only offline store for page images.
+  runtimeCaching: [
+    {
+      urlPattern: ({ url }) => url.pathname.startsWith('/api/mushaf/'),
+      handler: 'NetworkOnly',
+      method: 'GET',
+    },
+    ...require('next-pwa/cache'),
+  ],
 });
 
 const nextConfig = {

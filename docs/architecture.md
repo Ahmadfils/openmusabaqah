@@ -27,6 +27,7 @@ src/lib/participants.ts      Participant CRUD, judge counts, progress summaries
 src/lib/leaderboard.ts       Visibility-aware, per-group leaderboard construction
 src/lib/list-query.ts        Shared pagination/search/filter query parsing
 src/lib/identifiers.ts       Unique slugs, usernames, registration codes
+src/lib/mushaf/             604-page manifest, acquisition, cache policy, carousel math
 prisma/schema.prisma         Multi-tenant data model
 prisma/seed.js               Superadmin + admin bootstrap
 ```

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
+import { AlertCircle, BookOpen, ChevronLeft, ChevronRight, Loader2, Undo2 } from 'lucide-react';
 import { useSurahs } from '@/hooks/useSurahs';
 
 export type PassageQuestion = {
@@ -48,10 +48,12 @@ export default function PassageViewer({
     questions,
     batchNumber,
     className = '',
+    onOpenMushaf,
 }: {
     questions: PassageQuestion[];
     batchNumber: number | null;
     className?: string;
+    onOpenMushaf?: (question: PassageQuestion) => void;
 }) {
     const ordered = useMemo(
         () =>
@@ -172,10 +174,10 @@ export default function PassageViewer({
                 }
             }}
             aria-label="Quran passage"
-            className={`glass-card p-5 focus:outline-none focus:ring-2 focus:ring-gold-500/40 ${className}`}
+            className={`glass-card flex flex-col overflow-hidden focus:outline-none focus:ring-2 focus:ring-gold-500/40 ${className}`}
         >
-            <div className="z-20 -mx-5 -mt-5 mb-3 rounded-t-2xl border-b border-gold-500/20 bg-turquoise-950/95 px-5 pb-2.5 pt-3 backdrop-blur lg:sticky lg:top-0">
-                <div className="rounded-lg border border-gold-500/20 bg-gold-500/[0.06] px-2.5 py-2" aria-live="polite">
+            <div className="z-20 shrink-0 border-b border-gold-500/20 bg-turquoise-950/95 px-3 pb-2 pt-2 backdrop-blur">
+                <div className="rounded-lg border border-gold-500/20 bg-gold-500/[0.06] px-2.5 py-1.5" aria-live="polite">
                     <div className="flex items-center justify-between gap-2">
                         <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-500">
                             Reference
@@ -227,24 +229,36 @@ export default function PassageViewer({
                                     : `Ayah ${startAyah}–${endAyah}`}
                             </span>
                         </div>
-                        {browsingSurah ? (
-                            <button
-                                type="button"
-                                onClick={() => setBrowsingSurah(null)}
-                                className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
-                            >
-                                <Undo2 size={11} /> Back to question
-                            </button>
-                        ) : (
-                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-600">
-                                Question {index + 1}/{ordered.length}
-                            </span>
-                        )}
+                        <div className="flex shrink-0 items-center gap-1.5">
+                            {onOpenMushaf && !browsingSurah && (
+                                <button
+                                    type="button"
+                                    onClick={() => onOpenMushaf(current)}
+                                    title="Open this passage in the Mushaf reader"
+                                    className="flex items-center gap-1 rounded-md border border-gold-500/30 bg-gold-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-gold-300 transition hover:bg-gold-500/20"
+                                >
+                                    <BookOpen size={11} /> Mushaf
+                                </button>
+                            )}
+                            {browsingSurah ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setBrowsingSurah(null)}
+                                    className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-turquoise-300 transition hover:bg-white/10 hover:text-white"
+                                >
+                                    <Undo2 size={11} /> Back to question
+                                </button>
+                            ) : (
+                                <span className="shrink-0 text-[9px] font-bold uppercase tracking-widest text-turquoise-600">
+                                    Question {index + 1}/{ordered.length}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div className="space-y-2" aria-live="polite">
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-2" aria-live="polite">
                 {text.loading && (
                     <p className="flex items-center gap-2 text-xs text-turquoise-500">
                         <Loader2 size={14} className="animate-spin" /> Loading Arabic text…
@@ -270,7 +284,7 @@ export default function PassageViewer({
                 ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-2">
+            <div className="mt-0 flex shrink-0 items-center justify-between gap-2 border-t border-white/10 px-3 py-2">
                 <button
                     type="button"
                     onClick={() => previousSurahNumber && setBrowsingSurah(previousSurahNumber)}

@@ -132,7 +132,7 @@ export default function LiveStage({
                             <Clock size={64} className="text-gold-400" />
                         </div>
                         <h1 className="text-5xl font-black uppercase tracking-tight text-white md:text-7xl">
-                            Waiting <span className="gold-text">Questions</span>
+                            Waiting <span className="gold-text">for Questions</span>
                         </h1>
                     </section>
                 ) : selectedBatch !== null ? (
