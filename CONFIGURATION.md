@@ -251,7 +251,7 @@ If neither provider is configured, uploads are skipped silently and registration
 | `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | — | R2 secret access key (server only) |
 | `CLOUDFLARE_R2_BUCKET` | `participant-photos` | R2 bucket name |
 
-Supabase Storage reuses `NEXT_PUBLIC_SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. Create the private bucket with `supabase/participant-photos-storage.sql`; no `storage.objects` policies are needed because only the server accesses it.
+Supabase Storage reuses `NEXT_PUBLIC_SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. Create the private bucket with `supabase/participant-photos-storage.sql`; no `storage.objects` policies are needed because only the server accesses it. During `npm run build`, `scripts/participant-photos-storage-setup.mjs` (also available as `npm run photos:storage-setup`) ensures the bucket exists automatically; it skips safely without blocking deploys when storage is unconfigured, set to `none`, or using Cloudflare R2 (create the R2 bucket manually).
 
 ## Email
 

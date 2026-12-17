@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { HttpError, optionalString, requiredString } from '@/lib/http';
-import { isValidBirthday } from '@/lib/birthday';
+import { isValidBirthday, normalizeBirthday } from '@/lib/birthday';
 import {
     parsePhotoDataUrl,
     removeParticipantPhoto,
@@ -10,15 +10,16 @@ import {
 } from '@/lib/participant-photo';
 
 export function parseRequiredBirthday(value: unknown): string {
-    const birthday = requiredString(value, 'birthday', { max: 10 });
+    const birthday = normalizeBirthday(requiredString(value, 'birthday', { max: 20 }));
     if (!isValidBirthday(birthday)) throw new HttpError(400, 'birthday must use DD/MM/YYYY format');
     return birthday;
 }
 
 export function parseOptionalBirthday(value: unknown): string | null {
     if (value === undefined || value === null || value === '') return null;
-    const birthday = optionalString(value, 'birthday', { max: 10 });
-    if (!birthday) return null;
+    const raw = optionalString(value, 'birthday', { max: 20 });
+    if (!raw) return null;
+    const birthday = normalizeBirthday(raw);
     if (!isValidBirthday(birthday)) throw new HttpError(400, 'birthday must use DD/MM/YYYY format');
     return birthday;
 }

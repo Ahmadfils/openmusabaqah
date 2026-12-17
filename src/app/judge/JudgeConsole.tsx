@@ -30,7 +30,7 @@ import { useRealtimeChannel } from '@/hooks/useRealtimeChannel';
 import { useSurahs } from '@/hooks/useSurahs';
 import { isRevisionCurrent } from '@/lib/live-revision';
 import { criterionCap, initialScoreValues, resetToFullMarks } from '@/lib/scoring';
-import { isValidBirthday } from '@/lib/birthday';
+import { formatBirthdayInput, isValidBirthday, normalizeBirthday } from '@/lib/birthday';
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import {
@@ -551,7 +551,7 @@ export default function JudgeConsole({
                 competitionId,
                 name: addForm.name,
                 identifier: addForm.identifier || undefined,
-                birthday: addForm.birthday || undefined,
+                birthday: addForm.birthday ? normalizeBirthday(addForm.birthday) : undefined,
                 country: addForm.country || undefined,
                 city: addForm.city || undefined,
                 phone: addForm.phone || undefined,
@@ -1200,7 +1200,10 @@ export default function JudgeConsole({
                                     <input
                                         placeholder="Birthday (DD/MM/YYYY)"
                                         value={addForm.birthday}
-                                        onChange={(event) => setAddForm({ ...addForm, birthday: event.target.value })}
+                                        onChange={(event) =>
+                                            setAddForm({ ...addForm, birthday: formatBirthdayInput(event.target.value) })
+                                        }
+                                        inputMode="numeric"
                                         maxLength={10}
                                         title="Format: DD/MM/YYYY"
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"

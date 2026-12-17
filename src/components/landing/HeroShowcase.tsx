@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, Trophy } from 'lucide-react';
 
 const slides = [
-    { src: '/gallery/Capture-musabaq-1.PNG', alt: 'OpenMusabaqa platform preview 1' },
+    { src: '/gallery/Capture-musabaq-1.PNG?v=2', alt: 'OpenMusabaqa platform preview 1' },
     { src: '/gallery/Capture-musabaq-2.PNG', alt: 'OpenMusabaqa platform preview 2' },
     { src: '/gallery/Capture-musabaq-4.PNG', alt: 'OpenMusabaqa platform preview 3' },
 ];

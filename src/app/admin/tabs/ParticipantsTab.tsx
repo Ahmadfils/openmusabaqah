@@ -10,7 +10,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePolling } from '@/hooks/usePolling';
 import { useSurahs } from '@/hooks/useSurahs';
 import { loadIconDataUrl, slugify } from '@/lib/export-client';
-import { isValidBirthday } from '@/lib/birthday';
+import { formatBirthdayInput, isValidBirthday, normalizeBirthday } from '@/lib/birthday';
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import ListToolbar from '@/components/admin/ListToolbar';
@@ -57,7 +57,7 @@ function toPayload(form: ParticipantForm) {
     return {
         name: form.name,
         identifier: form.identifier || null,
-        birthday: form.birthday || null,
+        birthday: form.birthday ? normalizeBirthday(form.birthday) : null,
         country: form.country || null,
         city: form.city || null,
         phone: form.phone || null,
@@ -447,9 +447,10 @@ export default function ParticipantsTab({
                         <label className="admin-label">Birthday</label>
                         <input
                             value={form.birthday}
-                            onChange={(event) => setForm({ ...form, birthday: event.target.value })}
+                            onChange={(event) => setForm({ ...form, birthday: formatBirthdayInput(event.target.value) })}
                             className="admin-input"
                             placeholder="DD/MM/YYYY"
+                            inputMode="numeric"
                             pattern="\d{2}/\d{2}/\d{4}"
                             title="Format: DD/MM/YYYY"
                             maxLength={10}
@@ -702,9 +703,12 @@ export default function ParticipantsTab({
                                 <label className="admin-label">Birthday</label>
                                 <input
                                     value={editForm.birthday}
-                                    onChange={(event) => setEditForm({ ...editForm, birthday: event.target.value })}
+                                    onChange={(event) =>
+                                        setEditForm({ ...editForm, birthday: formatBirthdayInput(event.target.value) })
+                                    }
                                     className="admin-input"
                                     placeholder="DD/MM/YYYY"
+                                    inputMode="numeric"
                                     pattern="\d{2}/\d{2}/\d{4}"
                                     title="Format: DD/MM/YYYY"
                                     maxLength={10}

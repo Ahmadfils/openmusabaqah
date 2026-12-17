@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, Copy, Loader2, UserPlus } from 'lucide-react';
 import SearchableSelect from '@/components/SearchableSelect';
 import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
 import { useSurahs } from '@/hooks/useSurahs';
-import { isValidBirthday } from '@/lib/birthday';
+import { formatBirthdayInput, isValidBirthday } from '@/lib/birthday';
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 
 export default function RegisterPage() {
@@ -180,9 +180,12 @@ export default function RegisterPage() {
                                         <input
                                             required
                                             value={form.birthday}
-                                            onChange={(event) => setForm({ ...form, birthday: event.target.value })}
+                                            onChange={(event) =>
+                                                setForm({ ...form, birthday: formatBirthdayInput(event.target.value) })
+                                            }
                                             className="admin-input w-full"
                                             placeholder="DD/MM/YYYY"
+                                            inputMode="numeric"
                                             pattern="\d{2}/\d{2}/\d{4}"
                                             title="Format: DD/MM/YYYY"
                                             maxLength={10}

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "prisma migrate deploy && next build --webpack",
+    "build": "prisma migrate deploy && node scripts/participant-photos-storage-setup.mjs && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -24,7 +24,8 @@
     "mushaf:manifest": "node scripts/mushaf-manifest.mjs",
     "mushaf:verify": "node scripts/mushaf-verify.mjs",
     "mushaf:prewarm": "node scripts/mushaf-prewarm.mjs",
-    "mushaf:storage-setup": "node scripts/mushaf-storage-setup.mjs"
+    "mushaf:storage-setup": "node scripts/mushaf-storage-setup.mjs",
+    "photos:storage-setup": "node scripts/participant-photos-storage-setup.mjs"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
