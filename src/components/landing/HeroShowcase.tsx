@@ -44,7 +44,7 @@ export default function HeroShowcase() {
                     <span className="ml-3 text-[10px] font-bold uppercase tracking-[0.24em] text-turquoise-500">Platform preview</span>
                 </div>
 
-                <div className="relative aspect-[1366/604] bg-[#021a18]">
+                <div className="relative aspect-[3/2] bg-[#021a18]">
                     <div className="pointer-events-none absolute right-3 top-3 z-20 flex h-11 w-11 animate-float items-center justify-center rounded-2xl border border-gold-500/40 bg-[#042f2e]/85 text-gold-300 shadow-lg shadow-black/30 backdrop-blur">
                         <Trophy size={18} />
                     </div>
@@ -59,8 +59,8 @@ export default function HeroShowcase() {
                             src={slide.src}
                             alt={slide.alt}
                             loading={index === 0 ? 'eager' : 'lazy'}
-                            className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-700 ease-out ${
-                                index === active ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'
+                            className={`absolute inset-0 h-full w-full object-contain object-center transition-opacity duration-700 ease-out ${
+                                index === active ? 'opacity-100' : 'opacity-0'
                             }`}
                         />
                     ))}
