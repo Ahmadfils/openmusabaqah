@@ -5,9 +5,12 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, Trophy } from 'lucide-react';
 
 const slides = [
-    { src: '/gallery/Capture-musabaq-1.PNG?v=2', alt: 'OpenMusabaqa platform preview 1' },
-    { src: '/gallery/Capture-musabaq-2.PNG', alt: 'OpenMusabaqa platform preview 2' },
-    { src: '/gallery/Capture-musabaq-4.PNG', alt: 'OpenMusabaqa platform preview 3' },
+    { src: '/gallery/app-judge-mushaf.jpg', alt: 'Mushaf reader and scoring console' },
+    { src: '/gallery/app-live-stage-batches.jpg', alt: 'Live stage batch selection screen' },
+    { src: '/gallery/app-leaderboard.jpg', alt: 'Public competition leaderboard' },
+    { src: '/gallery/app-admin-live.jpg', alt: 'Organizer live stage control' },
+    { src: '/gallery/app-admin-groups.jpg', alt: 'Organizer groups management' },
+    { src: '/gallery/app-live-gate.jpg', alt: 'Public live stage access code' },
 ];
 
 export default function HeroShowcase() {
