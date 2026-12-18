@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>OpenMusabaqa — User Guide (English)</title>
+<style>
+  :root{
+    --teal-950:#042f2e; --teal-900:#063d3a; --teal-800:#0b5450; --teal-700:#0f766e;
+    --teal-500:#14b8a6; --gold:#d4a017; --gold-soft:#f0c34a; --cream:#f7f1e3; --line:#dcd3bf;
+    --ink:#12211f; --muted:#5d6d69;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);font-size:9.2pt;line-height:1.42;}
+  @page{size:A4;margin:0;}
+  .page{position:relative;width:210mm;height:296.6mm;overflow:hidden;page-break-after:always;break-after:page;background:#fbf8f0;}
+  .page:last-child{page-break-after:auto;break-after:auto;}
+  .page-inner{position:absolute;inset:0;padding:13mm 14mm 13mm 14mm;display:flex;flex-direction:column;}
+  .page.dark{background:var(--teal-950);color:#fff;}
+  .top-strip{display:flex;align-items:center;justify-content:space-between;font-size:7.2pt;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-700);font-weight:700;margin-bottom:3mm;flex:0 0 auto;}
+  .dark .top-strip{color:rgba(245,233,207,.62);}
+  .top-strip .brand{display:flex;align-items:center;gap:2mm;}
+  .mark{display:inline-block;width:4.5mm;height:4.5mm;border-radius:1.2mm;background:linear-gradient(135deg,var(--gold),#8f6a08);}
+  .footer{position:absolute;left:14mm;right:14mm;bottom:6mm;display:flex;justify-content:space-between;align-items:center;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:#8b958f;border-top:.4mm solid var(--line);padding-top:2.4mm;}
+  .dark .footer{color:rgba(245,233,207,.5);border-color:rgba(255,255,255,.12);}
+  h1,h2,h3,h4{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--teal-950);letter-spacing:-.01em;}
+  h2.chapter{font-size:19.5pt;line-height:1.07;margin:0 0 1.2mm;}
+  h3{font-size:11pt;margin:2.6mm 0 1.2mm;color:var(--teal-800);}
+  h4{font-size:9.5pt;margin:2mm 0 .8mm;color:var(--teal-800);font-family:"Segoe UI",Tahoma,Arial,sans-serif;}
+  p{margin:0 0 1.9mm;}
+  .lead{font-size:9.5pt;line-height:1.42;color:#324340;margin-bottom:2.4mm;}
+  .eyebrow{font-size:7.4pt;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:1.6mm;}
+  .chapter-head{display:flex;gap:4.5mm;align-items:flex-start;border-bottom:.6mm solid var(--line);padding-bottom:2.4mm;margin-bottom:2.8mm;flex:0 0 auto;}
+  .chapter-num{flex:0 0 auto;width:14.5mm;height:14.5mm;border-radius:3.6mm;background:linear-gradient(135deg,var(--teal-700),var(--teal-900));color:#fff;display:flex;align-items:center;justify-content:center;font:800 12pt Georgia,serif;box-shadow:0 2mm 5mm rgba(4,47,46,.22);}
+  .chapter-head .ch-text{flex:1;min-width:0;}
+  .chapter-head .kicker{font-size:7.1pt;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-700);margin-bottom:1.1mm;}
+  .cols-2{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
+  .cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:3.2mm;}
+  .card{background:#fff;border:.35mm solid var(--line);border-radius:3mm;padding:2.8mm;box-shadow:0 1mm 2.5mm rgba(20,40,36,.05);}
+  .card.tint{background:linear-gradient(160deg,#fffdf8,#f4efe2);}
+  .card h4{margin-top:0;}
+  .card p:last-child,.card ul:last-child{margin-bottom:0;}
+  ul,ol{margin:0 0 1.6mm;padding-left:4.4mm;}
+  li{margin-bottom:.55mm;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 1.8mm;}
+  .steps>li{counter-increment:step;position:relative;padding-left:8.2mm;margin-bottom:1.55mm;}
+  .steps>li::before{content:counter(step);position:absolute;left:0;top:.1mm;width:5.5mm;height:5.5mm;border-radius:50%;background:var(--teal-700);color:#fff;font:700 8pt "Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;}
+  .steps>li strong{color:var(--teal-950);}
+  .callout{border-radius:3mm;padding:2.2mm 2.8mm;margin:1.8mm 0;border-left:1.4mm solid var(--teal-500);background:#edf8f5;font-size:8.3pt;}
+  .callout.warn{border-left-color:#d97706;background:#fff6e5;}
+  .callout.gold{border-left-color:var(--gold);background:#fdf6e4;}
+  .callout.good{border-left-color:#059669;background:#ecfdf5;}
+  .callout b{color:var(--teal-950);}
+  .callout p:last-child{margin-bottom:0;}
+  .tag{display:inline-block;padding:.55mm 2mm;border-radius:99mm;font-size:6.9pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:#e6f4f1;color:var(--teal-800);border:.25mm solid #bfe1da;}
+  .tag.gold{background:#fbf0d4;color:#7a5a06;border-color:#ecd28f;}
+  code{font-family:"Consolas","SFMono-Regular",Menlo,monospace;font-size:8.1pt;background:#eef3f1;border:.25mm solid #d7e3df;border-radius:1.4mm;padding:.15mm 1.1mm;color:#0b4a45;}
+  table{width:100%;border-collapse:collapse;margin:1.2mm 0 2mm;font-size:8pt;}
+  th{background:var(--teal-900);color:#fff;text-align:left;padding:1.35mm 2mm;font-size:6.9pt;letter-spacing:.08em;text-transform:uppercase;font-weight:700;}
+  td{padding:1.3mm 2mm;border-bottom:.25mm solid var(--line);vertical-align:top;}
+  tr:nth-child(even) td{background:#f6f2e8;}
+  th:first-child{border-top-left-radius:1.8mm;} th:last-child{border-top-right-radius:1.8mm;}
+  .figure{margin:0;}
+  .figure img{display:block;width:100%;border-radius:2.8mm;border:.35mm solid rgba(6,61,58,.2);box-shadow:0 1.5mm 4mm rgba(4,47,46,.13);}
+  .figure img.crop{height:108mm;object-fit:cover;object-position:top left;}
+  .figure img.crop-lg{height:120mm;object-fit:cover;object-position:top left;}
+  .figure img.crop-md{height:90mm;object-fit:cover;object-position:top left;}
+  .figure img.crop-sm{height:78mm;object-fit:cover;object-position:top left;}
+  .figure figcaption{font-size:7pt;color:var(--muted);margin-top:1.4mm;font-style:italic;line-height:1.35;}
+  .figs-2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;margin-top:2mm;}
+  .side{display:grid;grid-template-columns:1.02fr .98fr;gap:4.5mm;align-items:start;margin-top:1mm;}
+  .side.wide-right{grid-template-columns:.9fr 1.1fr;}
+  .side.wide-left{grid-template-columns:1.12fr .88fr;}
+  .stack{display:flex;flex-direction:column;gap:2mm;}
+  .img-cover{width:100%;height:100%;object-fit:cover;display:block;}
+  .cover-overlay{position:absolute;inset:0;background:linear-gradient(105deg,rgba(2,26,24,.96) 0%,rgba(4,47,46,.88) 46%,rgba(4,47,46,.42) 76%,rgba(4,47,46,.2) 100%);}
+  .cover-content{position:relative;z-index:2;height:100%;padding:22mm 18mm 18mm;display:flex;flex-direction:column;color:#fff;}
+  .cover-kicker{font-size:8pt;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);}
+  .cover-title{font-family:Georgia,serif;font-size:41pt;line-height:1.02;margin:6mm 0 0;color:#fff;max-width:150mm;text-shadow:0 2mm 8mm rgba(0,0,0,.35);}
+  .cover-title span{color:var(--gold-soft);}
+  .cover-sub{font-size:12pt;line-height:1.5;color:#e9f5f1;max-width:125mm;margin-top:5mm;}
+  .cover-meta{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:.5mm solid rgba(255,255,255,.18);padding-top:5mm;font-size:8.4pt;letter-spacing:.06em;color:#d9ebe5;}
+  .cover-pill{display:inline-flex;align-items:center;gap:2mm;border:.35mm solid rgba(212,160,23,.55);background:rgba(4,47,46,.55);border-radius:99mm;padding:1.6mm 3.4mm;font-size:8pt;font-weight:700;color:#f6dc95;margin-top:6mm;width:max-content;}
+  .lang-badge{position:absolute;top:16mm;right:16mm;z-index:3;border:.35mm solid rgba(212,160,23,.6);background:rgba(4,47,46,.7);color:#f6dc95;border-radius:99mm;padding:1.8mm 4mm;font-size:8.4pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+  .note-box{background:linear-gradient(135deg,var(--teal-950),var(--teal-800));color:#e8f5f1;border-radius:3.5mm;padding:3.2mm 3.8mm;margin:2.2mm 0;font-size:8.4pt;}
+  .note-box h4{color:var(--gold-soft);margin-top:0;}
+  .note-box p:last-child{margin-bottom:0;}
+  .flow{display:flex;align-items:stretch;gap:1.8mm;margin:2mm 0 3mm;}
+  .flow .node{flex:1;background:#fff;border:.35mm solid var(--line);border-radius:2.6mm;padding:1.8mm 1.6mm;text-align:center;font-size:7.1pt;line-height:1.28;}
+  .flow .node b{display:block;font-size:8.1pt;color:var(--teal-900);margin-bottom:.5mm;}
+  .flow .arrow{align-self:center;color:var(--gold);font-weight:900;font-size:11pt;}
+  .toc{display:grid;grid-template-columns:1fr 1fr;gap:1.3mm 6mm;font-size:8.4pt;margin-bottom:1.5mm;}
+  .toc .item{display:flex;align-items:baseline;gap:2mm;border-bottom:.25mm dotted #c9c0ac;padding-bottom:.95mm;}
+  .toc .num{font-weight:800;color:var(--gold);font-family:Georgia,serif;min-width:6mm;}
+  .toc .title{flex:1;color:var(--teal-950);font-weight:600;}
+  .toc .pg{color:var(--muted);font-size:7.9pt;}
+  .checklist{list-style:none;padding:0;margin:0;}
+  .checklist li{position:relative;padding-left:6mm;margin-bottom:1.25mm;font-size:8.3pt;}
+  .checklist li::before{content:"";position:absolute;left:0;top:.5mm;width:3.4mm;height:3.4mm;border-radius:.9mm;border:.45mm solid var(--teal-700);background:#e5f4f0;}
+  .small{font-size:7.9pt;color:var(--muted);}
+  .spacer{flex:1;}
+  .pill-row{display:flex;gap:2mm;flex-wrap:wrap;margin:1.6mm 0;}
+  .ui-label{font-weight:700;color:var(--teal-800);}
+  .chapter-ribbon{display:inline-block;background:var(--gold);color:#2b2003;font-weight:800;font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;padding:1.2mm 2.8mm;border-radius:1.5mm;margin-bottom:1.8mm;}
+</style>
+</head>
+<body>
+<section class="page dark">
+  <img class="img-cover" src="../images/cover-hero.jpg" alt="" />
+  <div class="cover-overlay"></div>
+  <div class="lang-badge">EN</div>
+  <div class="cover-content">
+    <div class="cover-kicker">OpenMusabaqa · User Guide</div>
+    <h1 class="cover-title">Run your <span>Musabaqa</span> with calm and clarity</h1>
+    <p class="cover-sub">A step-by-step visual guide for organizations, judges, participants, stage hosts and audiences — built from the real application screens.</p>
+    <div class="cover-pill">English · User edition 2026</div>
+    <div class="cover-meta">
+      <div><div style="font-weight:800;color:#fff;font-size:9.5pt;letter-spacing:.04em;">OpenMusabaqa</div><div>Quran competition platform</div></div>
+      <div style="text-align:right;"><div>For organizations, judges &amp; participants</div><div>Contains 19 real application screenshots</div></div>
+    </div>
+  </div>
+</section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Start here</span></div>
+    
+    <div class="eyebrow">Start here</div>
+    <h2 class="chapter">One platform, four calm views</h2>
+    <p class="lead">OpenMusabaqa brings organizers, judges, stage hosts, participants and audiences into one shared space. Follow this guide in order to prepare a competition, then keep it beside you on competition day.</p>
+    <div class="flow"><div class="node"><b>Organization</b>Create your workspace</div><span class="arrow">→</span><div class="node"><b>Competition</b>Rules, groups &amp; criteria</div><span class="arrow">→</span><div class="node"><b>People</b>Judges &amp; participants</div><span class="arrow">→</span><div class="node"><b>Questions</b>Batches of ayahs</div><span class="arrow">→</span><div class="node"><b>Live turn</b>Pick batch, judge</div><span class="arrow">→</span><div class="node"><b>Results</b>Leaderboard &amp; photos</div></div>
+    <div class="side wide-left">
+      <div>
+        <h3>Who uses which screen</h3>
+        <table>
+          <tr><th>Role</th><th>Screen</th><th>Key abilities</th></tr>
+          <tr><td><b>Organizer (Admin)</b></td><td><code>/admin</code></td><td>Creates the competition, groups, questions, judges and participants; controls the live stage and monitors scores.</td></tr><tr><td><b>Judge</b></td><td><code>/judge</code></td><td>Reads the passage, opens the Mushaf, adjusts scores and submits independently. Can also add participants and manage content if granted access.</td></tr><tr><td><b>Stage host</b></td><td><code>/live/…</code></td><td>Shows available batch numbers on the venue screen and reveals the participant’s batch.</td></tr><tr><td><b>Participant</b></td><td><code>/register/…</code></td><td>Registers through the public form with optional passport photo, birthday and country.</td></tr><tr><td><b>Audience</b></td><td><code>/results &amp; /leaderboard/…</code></td><td>Finds competitions, follows the leaderboard and watches the live stage with the 6-character code.</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Contents</h3>
+        <div class="toc" style="grid-template-columns:1fr;"><div class="item"><span class="num">01</span><span class="title">Create your organization</span><span class="pg">p. 3</span></div><div class="item"><span class="num">02</span><span class="title">Sign in &amp; meet your workspace</span><span class="pg">p. 4</span></div><div class="item"><span class="num">03</span><span class="title">Groups &amp; judge accounts</span><span class="pg">p. 5</span></div><div class="item"><span class="num">04</span><span class="title">Questions &amp; batches</span><span class="pg">p. 6</span></div><div class="item"><span class="num">05</span><span class="title">Participants &amp; public registration</span><span class="pg">p. 7</span></div><div class="item"><span class="num">06</span><span class="title">Control the live stage</span><span class="pg">p. 8</span></div><div class="item"><span class="num">07</span><span class="title">Run a live turn on stage</span><span class="pg">p. 9</span></div><div class="item"><span class="num">08</span><span class="title">Judge console &amp; scoring</span><span class="pg">p. 10</span></div><div class="item"><span class="num">09</span><span class="title">Judge content management</span><span class="pg">p. 11</span></div><div class="item"><span class="num">10</span><span class="title">The Mushaf reader</span><span class="pg">p. 12</span></div><div class="item"><span class="num">11</span><span class="title">Leaderboards &amp; public pages</span><span class="pg">p. 13</span></div><div class="item"><span class="num">12</span><span class="title">Competition-day checklist</span><span class="pg">p. 14</span></div></div>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:auto;"><h4>Not sure where to start?</h4><p>Read chapters 1–6 before the event to prepare your workspace. Keep chapters 7–12 open on competition day for the live stage, judging, Mushaf reading and results.</p></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>02</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Getting started</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">01</div>
+      <div class="ch-text"><div class="kicker">Getting started</div><h2 class="chapter">Create your organization</h2></div>
+    </div>
+    <p class="lead">Every organization gets its own warm workspace. The account you create here becomes the organization administrator who manages competitions, judges and public pages.</p>
+    <ol class="steps"><li><strong>Open the homepage</strong> and choose <span class="ui-label">Start Musabaqa</span>, or go directly to <code>/signup</code>.</li><li><strong>Fill in the organization</strong>: name, email, phone, address, country and city. Country is searchable and starts on Burundi; city placeholder is Bujumbura and phone example is +257 69 123 456.</li><li><strong>Create the administrator account</strong>: display name, optional username (auto-generated if left blank), password and confirmation.</li><li><strong>Submit the form.</strong> OpenMusabaqa creates the organization and sends a verification email if email delivery is configured.</li><li><strong>Verify your email</strong> using the link in the message, then sign in. If no mail arrives, use “Resend verification email” on the sign-in page.</li></ol><div class="callout gold"><b>Good to know:</b> use a permanent organization email and a strong password. The administrator account is also a staff account and can open the Judge console from the dashboard.</div><figure class="figure"><img class="crop-lg" src="../images/guide/app-org-signup.jpg" alt="" /><figcaption>The organization signup page: organization details and the administrator account.</figcaption></figure>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>03</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Orientation</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">02</div>
+      <div class="ch-text"><div class="kicker">Orientation</div><h2 class="chapter">Sign in &amp; meet your workspace</h2></div>
+    </div>
+    <p class="lead">Administrators and judges use the same sign-in page. After login, administrators land on the organization dashboard where every part of the competition is one click away.</p>
+    <div class="side wide-left">
+          <div class="stack"><figure class="figure"><img class="crop-md" src="../images/guide/app-login.jpg" alt="" /><figcaption>The shared sign-in page for administrators and judges.</figcaption></figure><div class="callout gold"><b>Photo visibility:</b> Setup includes “Show participant photos on leaderboards”. Untick it if your organization prefers initials only on public leaderboards. Saved photos remain available to staff.</div></div>
+          <div class="stack"><ol class="steps"><li><strong>Sign in</strong> with your username and password. Forgot your password? Use “Forgot password?” to receive a reset link.</li><li><strong>Pick the competition</strong> from the selector at the top. Choose <span class="ui-label">New competition</span> to create another one.</li><li><strong>Use the tabs</strong>: <b>Setup</b>, <b>Groups</b>, <b>Questions</b>, <b>Participants</b>, <b>Judges</b> and <b>Live stage</b>.</li><li><strong>Open the competition Setup</strong> to set the name, public slug, status, description, leaderboard visibility, fixed or percent scoring, theme color and public registration switches.</li><li><strong>Add scoring criteria</strong> such as Tajweed and Memorization. Judges start at full marks; deductions use red buttons and restorations use green buttons.</li><li><strong>Share the links</strong> at the bottom: public registration form, leaderboard and the staff live stage.</li></ol></div>
+        </div>
+        <div class="figs-2" style="margin-top:2.4mm;"><figure class="figure"><img class="crop-sm" src="../images/guide/app-admin-setup.jpg" alt="" /><figcaption>Competition Setup: identity, visibility, scoring criteria and public links.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>04</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>People &amp; levels</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">03</div>
+      <div class="ch-text"><div class="kicker">People &amp; levels</div><h2 class="chapter">Groups &amp; judge accounts</h2></div>
+    </div>
+    <p class="lead">Groups divide participants by Juzu, age or level; judges are the staff who score independently. Both are managed from the same dashboard.</p>
+    <ol class="steps"><li><strong>Groups:</strong> enter a name (for example <code>JUZU 30</code> or <code>LEVEL 2</code>), optional description, then press <span class="ui-label">Add group</span>. Edit or delete with the pencil and bin icons.</li><li><strong>Judges:</strong> open the Judges tab, enter the display name and optional username, password, email and phone. Leave username/password blank to let OpenMusabaqa generate them.</li><li><strong>Assign the judge</strong> to this competition (keep “Assign to this competition” ticked) and press <span class="ui-label">Create judge</span>. Copy and share the credentials privately.</li><li><strong>Grant extra access if needed:</strong> use <span class="ui-label">Grant content</span> so a judge can also manage groups and questions, or <span class="ui-label">Unassign</span> to remove them from the competition.</li><li><strong>Deactivate or reset</strong> a judge from the row actions when access should stop or credentials need to change.</li></ol><div class="callout gold"><b>Independence matters:</b> each assigned active judge has one score per participant and submits separately. A turn closes when all active judges submit, or when the administrator closes it manually.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-admin-groups.jpg" alt="" /><figcaption>Groups tab: create categories and see participants and questions per group.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-admin-judges.jpg" alt="" /><figcaption>Judges tab: create judge credentials, assign them to the competition and control content access.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>05</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Content</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">04</div>
+      <div class="ch-text"><div class="kicker">Content</div><h2 class="chapter">Questions &amp; batches</h2></div>
+    </div>
+    <p class="lead">A batch is a small set of questions shown together to the judges for one turn. On stage, participants choose a batch number from the unused batches of their group.</p>
+    <ol class="steps"><li><strong>Choose the group</strong> at the top right of Questions & batches (for example JUZU 3).</li><li><strong>Set the batch number</strong>, difficulty and surah, then choose the start ayah and end ayah.</li><li><strong>Press <span class="ui-label">Add to batch</span></strong> to append another passage to the same batch, or <span class="ui-label">Add &amp; next batch</span> to save and advance to the next batch number.</li><li><strong>Search and filter</strong> the list by surah name or batch. Each card shows the passages inside and whether the batch is available, used or locked.</li><li><strong>Export</strong> the full question list with the Excel or PDF buttons. PDFs are formatted for printing and include batch headers.</li><li><strong>Printable flow:</strong> batches marked used cannot be selected again for new turns; edit or delete with row icons before the event starts.</li></ol><div class="callout gold"><b>Prepare enough batches:</b> create at least as many batches as participants in each group, plus spare batches, so every participant has a fresh choice on stage.</div><figure class="figure"><img class="crop-lg" src="../images/guide/app-admin-questions.jpg" alt="" /><figcaption>Questions &amp; batches tab: choose a group, add ayah ranges to a batch, and track used or available batches.</figcaption></figure>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>06</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Registration</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">05</div>
+      <div class="ch-text"><div class="kicker">Registration</div><h2 class="chapter">Participants &amp; public registration</h2></div>
+    </div>
+    <p class="lead">Organizers can add participants directly in the workspace, or share the public registration link. Each participant gets a reference code; passport photo and birthday details stay attached to their record.</p>
+    <ol class="steps"><li><strong>Share the registration link</strong> from Setup (<code>/register/&lt;slug&gt;</code>). It only accepts entries while public registration and “Registration currently open” are enabled.</li><li><strong>Participant fills the form:</strong> full name, optional passport photo (compressed automatically), birthday in <code>DD/MM/YYYY</code> (slashes are inserted while typing), searchable country defaulting to Burundi, city (placeholder Bujumbura), phone (example +257 69 123 456) and desired group.</li><li><strong>Organizer adds directly:</strong> in Participants tab fill the same details and choose status Approved to make the participant immediately available on stage.</li><li><strong>Manage photos:</strong> upload or replace a photo with the pencil action; download a photo from the row for certificates; delete removes the record.</li><li><strong>Filter and export:</strong> search by name or identifier, filter by group, status or judged state, then export Excel or PDF with larger readable fonts.</li></ol><div class="callout gold"><b>Photo storage is optional:</b> if photo storage is not configured, registrations still succeed without a photo. Participants without photos show a branded initials avatar everywhere.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-register.jpg" alt="" /><figcaption>Public registration form: photo, identity, birthday, searchable country (Burundi default), group and guardian/contact details.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-admin-participants.jpg" alt="" /><figcaption>Admin Participants tab: add or approve participants, upload photos and export the list.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>07</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Competition day</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">06</div>
+      <div class="ch-text"><div class="kicker">Competition day</div><h2 class="chapter">Control the live stage</h2></div>
+    </div>
+    <p class="lead">The Live stage tab is the organizer’s control room. You put one participant on stage, follow judge progress, and close or reset the turn.</p>
+    <ol class="steps"><li><strong>Open Live stage</strong> in the admin dashboard. The panel shows the status, the active participant, submitted judges and available batches.</li><li><strong>Select an approved, not-judged participant</strong> from the dropdown and press <span class="ui-label">Set active</span>. The venue screen now shows the unused batch numbers for that participant’s group.</li><li><strong>Optional override:</strong> if the stage host needs help, choose a batch in “Assign a batch” and press <span class="ui-label">Assign</span> to start judging immediately.</li><li><strong>Share the public stage code</strong> shown under Public stage access. Press <span class="ui-label">Regenerate</span> to replace a leaked code; viewers with the old code must enter the new one.</li><li><strong>Close stage &amp; mark judged</strong> when a turn must finish early; judges who have not submitted are skipped. <span class="ui-label">Reset stage</span> clears the active participant and batch without closing.</li></ol><div class="callout gold"><b>After completion:</b> the judge scoring screen resets to “Session inactive” while the Mushaf stays open, and the venue stage displays “Waiting for Questions” until the next participant is activated.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-admin-live-active.jpg" alt="" /><figcaption>Admin Live stage tab with an active participant and judge progress.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-live-gate.jpg" alt="" /><figcaption>Public viewers enter the 6-character stage code before watching read-only.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>08</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Venue screen</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">07</div>
+      <div class="ch-text"><div class="kicker">Venue screen</div><h2 class="chapter">Run a live turn on stage</h2></div>
+    </div>
+    <p class="lead">The venue screen is designed for projection: large batch tiles, large chosen number and calm judge progress. Staff keep their signed-in control view; the audience uses the read-only code view.</p>
+    <ol class="steps"><li><strong>Activate the participant</strong> in the admin Live stage tab. The stage shows their group and the available batch numbers.</li><li><strong>The participant chooses a number</strong> on stage; the host taps that number in the staff stage view. The turn moves to <span class="ui-label">Judging in progress</span>.</li><li><strong>Judges receive the passage</strong> in their console for the chosen batch. The venue screen shows the batch number and waits for judges to submit.</li><li><strong>Automatic finish:</strong> when every active judge submits, the turn completes, the batch is marked used, the participant becomes judged and the stage returns to waiting.</li><li><strong>Next participant:</strong> admin activates the next approved participant. The leaderboard updates automatically from the submitted scores.</li></ol><div class="callout gold"><b>Read-only audience access:</b> public viewers open <code>/live/&lt;slug&gt;</code>, enter the stage code once and watch the same stage screen without seeing scoring controls or judge names.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-live-stage-batches.jpg" alt="" /><figcaption>Venue stage waiting for batch selection: only unused batches from the participant’s group are shown.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-live-stage-judging.jpg" alt="" /><figcaption>Venue stage while judging: selected batch number and how many judges still need to submit.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>09</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Judging</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">08</div>
+      <div class="ch-text"><div class="kicker">Judging</div><h2 class="chapter">Judge console &amp; scoring</h2></div>
+    </div>
+    <p class="lead">The judge console keeps the current passage, the Mushaf and the score table together. Scores start at full marks; each judge works independently and may update their own submission until the turn closes.</p>
+    <ol class="steps"><li><strong>Sign in</strong> with the judge credentials created by the administrator (<code>/judge</code>). Use the COMPETITION and GROUP selectors at the top to filter.</li><li><strong>Read the current recitation:</strong> the reference header stays fixed while the ayah list scrolls underneath; use Previous/Next surah to move between passages in the batch.</li><li><strong>Open the Mushaf</strong> with the button in the header or the reference block to read the passage in the Madinah Mushaf, zoom and navigate pages.</li><li><strong>Enter the score:</strong> red buttons deduct −0.5 or −1 from a criterion; green restores +0.5. The calculated total updates instantly; use <span class="ui-label">Reset to full</span> to start over.</li><li><strong>Add optional notes</strong> and press <span class="ui-label">Submit score</span>. Submitting again replaces your previous score for that criterion, never another judge’s score.</li><li><strong>Turn Control:</strong> judges can also set the active participant, tap a batch tile to show its passage, or add/edit participants using the Add participant button.</li></ol><div class="callout gold"><b>Visibility:</b> each judge sees only their own entry and aggregate info; all active judges must submit before the turn completes automatically. The administrator can close a turn manually when needed.</div><figure class="figure"><img class="crop-lg" src="../images/guide/app-judge-console.jpg" alt="" /><figcaption>Judge scoring console: turn control, current recitation, batches and the compact Score Control panel.</figcaption></figure>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>10</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Shared content tools</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">09</div>
+      <div class="ch-text"><div class="kicker">Shared content tools</div><h2 class="chapter">Judge content management</h2></div>
+    </div>
+    <p class="lead">When the administrator grants content access to a judge, the Content tab appears beside Scoring. It offers the same groups and questions tools as the organizer dashboard.</p>
+    <ol class="steps"><li><strong>Ask the organizer</strong> to press <span class="ui-label">Grant content</span> in the Judges tab if you need to prepare groups or questions.</li><li><strong>Open the Content tab</strong> at the top of the judge console, then switch between <b>Groups</b> and <b>Questions</b>.</li><li><strong>Create groups</strong> with a clear name and optional description; counts update after saving.</li><li><strong>Create batches</strong> by choosing group, batch number, surah and ayah range, then Add to batch or Add &amp; next batch.</li><li><strong>Keep batches fresh</strong> before competition day: available batches are selectable on stage, used batches are locked.</li></ol><div class="callout gold"><b>Access is controlled by the organizer:</b> without content permission the Content tab is hidden. Score submission remains personal and independent in all cases.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-judge-content-groups.jpg" alt="" /><figcaption>Content → Groups: create or edit the participant categories for the event.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-judge-content-questions.jpg" alt="" /><figcaption>Content → Questions: add batches, search passages and export question lists.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>11</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Reading the passage</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">10</div>
+      <div class="ch-text"><div class="kicker">Reading the passage</div><h2 class="chapter">The Mushaf reader</h2></div>
+    </div>
+    <p class="lead">The built-in Mushaf reader opens the exact passage for the active batch in the 604-page Madinah Mushaf. Only signed-in users can load pages, and every page is verified before display.</p>
+    <ol class="steps"><li><strong>Open the Mushaf</strong> from the judge console. The reader jumps to the first page covering the current passage and highlights the reference.</li><li><strong>Navigate pages</strong> with the floating previous/next arrows, touch swipe or keyboard arrows; use the page indicator (for example 568 / 604) to jump directly by page, surah, juz or hizb.</li><li><strong>Zoom</strong> from 75% to 300% with the toolbar buttons. Use fit/reset to return to the full page view.</li><li><strong>Score while reading:</strong> the docked Score panel keeps red/green score controls and Submit score beside the page; press <span class="ui-label">Back to question</span> to return.</li><li><strong>Offline reading:</strong> pages you open are cached in the browser (Saved for offline). The badge shows Online or Offline; download pages while connected before relying on them offline.</li></ol><div class="callout gold"><b>Session safe:</b> when a turn finishes, the score panel shows “Session inactive” and the open Mushaf remains available for reading until you close it.</div><div style="margin-top:1.8mm;"><figure class="figure"><img class="" src="../images/guide/app-judge-mushaf.jpg" alt="" /><figcaption>Mushaf reader with the current passage, zoom toolbar, page navigation and the docked score panel.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>12</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Results</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">11</div>
+      <div class="ch-text"><div class="kicker">Results</div><h2 class="chapter">Leaderboards &amp; public pages</h2></div>
+    </div>
+    <p class="lead">Results become public as soon as scores are submitted and visibility is public. Participants appear with their photo when available, or a clean initials avatar when no photo is stored.</p>
+    <ol class="steps"><li><strong>Set leaderboard visibility</strong> in Setup: Public shows names and points; other options limit what the public can see.</li><li><strong>Control photos</strong> with “Show participant photos on leaderboards”. When off, the leaderboard shows initials avatars only.</li><li><strong>Share the leaderboard link</strong> from Setup (<code>/leaderboard/&lt;slug&gt;</code>). Visitors can switch groups and refresh for updated scores.</li><li><strong>Public results page:</strong> visitors discover published competitions at <code>/results</code> and the homepage “Find a competition”.</li><li><strong>Staff always see more:</strong> admins and judges can view photos, download them and export participant lists even when public photos are hidden.</li></ol><div class="callout gold"><b>Fair by design:</b> the leaderboard is computed from active judge submissions; removed or reopened turns are excluded, and ordering is derived from stored score timestamps, not browser refresh time.</div><div class="figs-2"><figure class="figure"><img class="crop" src="../images/guide/app-leaderboard.jpg" alt="" /><figcaption>Public leaderboard: groups, ranks, participant photos or initials and scores.</figcaption></figure><figure class="figure"><img class="crop" src="../images/guide/app-results.jpg" alt="" /><figcaption>Public results page listing published competitions from verified organizations.</figcaption></figure></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>13</span></div>
+  </div></section>
+<section class="page"><div class="page-inner">
+    <div class="top-strip"><span class="brand"><span class="mark"></span> OpenMusabaqa User Guide</span><span>Ready for the event</span></div>
+    
+    <div class="chapter-head">
+      <div class="chapter-num">12</div>
+      <div class="ch-text"><div class="kicker">Ready for the event</div><h2 class="chapter">Competition-day checklist</h2></div>
+    </div>
+    <p class="lead">A calm event is prepared in advance. Use this checklist the day before and on competition morning, then keep the live stage tab open during the turns.</p>
+    <div class="cols-2"><div class="card tint"><h4>Before the event</h4><ul class="checklist"><li>Organization verified and administrator can sign in.</li><li>Competition Setup saved: scoring criteria, visibility, registration and photos choice.</li><li>Groups created with clear names and levels.</li><li>Judges created, assigned and credentials shared privately.</li><li>Questions organised into enough batches per group.</li><li>Participants registered with correct birthdays and groups; photos uploaded for certificates.</li><li>Leaderboard and registration links shared with participants and audience.</li></ul></div><div class="card tint"><h4>On competition day</h4><ul class="checklist"><li>Open the Live stage tab as organizer and open the venue screen on the projector.</li><li>Share the 6-character stage code with public viewers if they should follow live.</li><li>Judges signed in, competition and group selected, Mushaf pages downloaded for offline safety.</li><li>Activate one participant at a time; confirm the chosen batch on stage.</li><li>Watch judge progress; close manually only if a judge is unavailable.</li><li>Confirm the stage returns to Waiting for Questions and choose the next participant.</li><li>After the last turn, verify the leaderboard and download photos needed for certificates.</li></ul></div></div>
+        <div class="side" style="margin-top:2.8mm;">
+          <div><h3 style="margin-top:0;">Quick page reference</h3><table><tr><td><b>Organization signup</b></td><td><code>/signup</code></td></tr><tr><td><b>Sign in (all staff)</b></td><td><code>/login</code></td></tr><tr><td><b>Organizer dashboard</b></td><td><code>/admin</code></td></tr><tr><td><b>Judge console</b></td><td><code>/judge</code></td></tr><tr><td><b>Public registration</b></td><td><code>/register/&lt;competition&gt;</code></td></tr><tr><td><b>Public live stage</b></td><td><code>/live/&lt;competition&gt;</code></td></tr><tr><td><b>Public leaderboard</b></td><td><code>/leaderboard/&lt;competition&gt;</code></td></tr><tr><td><b>Competition directory</b></td><td><code>/results</code></td></tr></table></div>
+          <div><h3 style="margin-top:0;">If something looks stuck</h3><ul class="checklist"><li>Ask every active judge to refresh the judge console; the workspace reloads the current passage from the server.</li><li>If a judge cannot submit, the organizer can press Close stage &amp; mark judged to finish the turn.</li><li>If a photo does not appear, check Setup’s leaderboard photo switch and confirm the participant has an uploaded photo.</li><li>If a page is not cached in the Mushaf reader, reconnect and reopen it before going offline.</li></ul></div>
+        </div>
+        <div class="note-box" style="margin-top:3mm;"><p><b style="color:#f6dc95;">OpenMusabaqa</b> — Calm stage. Fair judges. Clear path to the leaderboard.</p></div>
+    <div class="footer"><span>OpenMusabaqa · User Guide</span><span>14</span></div>
+  </div></section>
+</body>
+</html>
