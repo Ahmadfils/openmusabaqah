@@ -4,10 +4,13 @@ import {
     handleRoute,
     HttpError,
     normalizeUsername,
+    optionalEmail,
+    optionalPhone,
     optionalString,
     readJson,
     validatePassword,
 } from '@/lib/http';
+import { MAX_DISPLAY_NAME_LENGTH } from '@/lib/validation';
 import { requireOrganizationJudge } from '@/lib/access';
 import { generatePassword, hashPassword } from '@/lib/auth';
 import { sendJudgePasswordResetEmail } from '@/lib/email';
@@ -20,10 +23,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
 
         const data: Record<string, unknown> = {};
         if (body.displayName !== undefined) {
-            data.displayName = optionalString(body.displayName, 'displayName', { max: 120 });
+            data.displayName = optionalString(body.displayName, 'displayName', { max: MAX_DISPLAY_NAME_LENGTH });
         }
-        if (body.email !== undefined) data.email = optionalString(body.email, 'email', { max: 200 });
-        if (body.phone !== undefined) data.phone = optionalString(body.phone, 'phone', { max: 40 });
+        if (body.email !== undefined) data.email = optionalEmail(body.email, 'email');
+        if (body.phone !== undefined) data.phone = optionalPhone(body.phone, 'phone');
         if (body.username !== undefined) {
             const username = normalizeUsername(body.username);
             const existing = await prisma.user.findFirst({

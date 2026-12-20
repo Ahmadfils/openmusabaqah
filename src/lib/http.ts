@@ -1,4 +1,15 @@
 import { NextResponse } from 'next/server';
+import {
+    MAX_EMAIL_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MAX_PHONE_LENGTH,
+    MAX_USERNAME_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    MIN_USERNAME_LENGTH,
+    PHONE_ERROR_MESSAGE,
+    isValidPhone,
+    validateEmailAddress,
+} from '@/lib/validation';
 
 export class HttpError extends Error {
     status: number;
@@ -106,12 +117,36 @@ export function optionalFloat(
     return parsed;
 }
 
-export function normalizeEmail(value: unknown): string {
-    const email = requiredString(value, 'email', { max: 200 }).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        throw new HttpError(400, 'Enter a valid email address');
-    }
+export function normalizeEmail(value: unknown, field = 'email'): string {
+    const email = requiredString(value, field, { max: MAX_EMAIL_LENGTH }).toLowerCase();
+    const error = validateEmailAddress(email);
+    if (error) throw new HttpError(400, error);
     return email;
+}
+
+export function optionalEmail(value: unknown, field = 'email'): string | null {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'string') throw new HttpError(400, `${field} must be a string`);
+    const email = value.trim().toLowerCase();
+    if (!email) return null;
+    if (email.length > MAX_EMAIL_LENGTH) {
+        throw new HttpError(400, `${field} must be at most ${MAX_EMAIL_LENGTH} characters`);
+    }
+    const error = validateEmailAddress(email);
+    if (error) throw new HttpError(400, error);
+    return email;
+}
+
+export function optionalPhone(value: unknown, field = 'phone'): string | null {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'string') throw new HttpError(400, `${field} must be a string`);
+    const phone = value.trim();
+    if (!phone) return null;
+    if (phone.length > MAX_PHONE_LENGTH) {
+        throw new HttpError(400, `${field} must be at most ${MAX_PHONE_LENGTH} characters`);
+    }
+    if (!isValidPhone(phone)) throw new HttpError(400, PHONE_ERROR_MESSAGE);
+    return phone;
 }
 
 export function requestIp(request: Request): string {
@@ -123,7 +158,8 @@ export function requestIp(request: Request): string {
     return request.headers.get('x-real-ip')?.trim() || 'unknown';
 }
 
-export function normalizeUsername(value: unknown): string {    const username = requiredString(value, 'username', { min: 3, max: 32 }).toLowerCase();
+export function normalizeUsername(value: unknown): string {
+    const username = requiredString(value, 'username', { min: MIN_USERNAME_LENGTH, max: MAX_USERNAME_LENGTH }).toLowerCase();
     if (!/^[a-z0-9._-]+$/.test(username)) {
         throw new HttpError(400, 'username may only contain letters, numbers, dots, underscores and dashes');
     }
@@ -131,7 +167,7 @@ export function normalizeUsername(value: unknown): string {    const username = 
 }
 
 export function validatePassword(value: unknown): string {
-    return requiredString(value, 'password', { min: 6, max: 128 });
+    return requiredString(value, 'password', { min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH });
 }
 
 export function slugify(value: string): string {

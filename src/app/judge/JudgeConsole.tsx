@@ -34,6 +34,17 @@ import { formatBirthdayInput, isValidBirthday, normalizeBirthday } from '@/lib/b
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import {
+    MAX_CITY_LENGTH,
+    MAX_IDENTIFIER_LENGTH,
+    MAX_NAME_LENGTH,
+    MAX_PHONE_LENGTH,
+    PHONE_ERROR_MESSAGE,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    isValidPhone,
+} from '@/lib/validation';
+import {
     applyJudgeWorkspacePatch,
     type JudgeLivePatch,
     type JudgeLivePatchPayload,
@@ -542,6 +553,10 @@ export default function JudgeConsole({
         if (!addForm.name.trim()) return;
         if (addForm.birthday && !isValidBirthday(addForm.birthday)) {
             setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
+        if (addForm.phone && !isValidPhone(addForm.phone)) {
+            setError(PHONE_ERROR_MESSAGE);
             return;
         }
         setBusy('add');
@@ -1186,12 +1201,14 @@ export default function JudgeConsole({
                                 <form onSubmit={addParticipant} className="mb-5 grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2 xl:grid-cols-4">
                                     <input
                                         required
+                                        maxLength={MAX_NAME_LENGTH}
                                         placeholder="Full name"
                                         value={addForm.name}
                                         onChange={(event) => setAddForm({ ...addForm, name: event.target.value })}
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     />
                                     <input
+                                        maxLength={MAX_IDENTIFIER_LENGTH}
                                         placeholder="Identifier (optional)"
                                         value={addForm.identifier}
                                         onChange={(event) => setAddForm({ ...addForm, identifier: event.target.value })}
@@ -1209,9 +1226,14 @@ export default function JudgeConsole({
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     />
                                     <input
-                                        placeholder="+257 69 123 456"
+                                        placeholder={PHONE_PLACEHOLDER}
                                         value={addForm.phone}
-                                        onChange={(event) => setAddForm({ ...addForm, phone: event.target.value })}
+                                        onChange={(event) => setAddForm({ ...addForm, phone: formatPhoneInput(event.target.value) })}
+                                        inputMode="tel"
+                                        autoComplete="tel"
+                                        maxLength={MAX_PHONE_LENGTH}
+                                        pattern={PHONE_PATTERN}
+                                        title={`Format: ${PHONE_PLACEHOLDER}`}
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     />
                                     <SearchableSelect
@@ -1229,6 +1251,7 @@ export default function JudgeConsole({
                                     </SearchableSelect>
                                     <input
                                         placeholder="Bujumbura"
+                                        maxLength={MAX_CITY_LENGTH}
                                         value={addForm.city}
                                         onChange={(event) => setAddForm({ ...addForm, city: event.target.value })}
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"

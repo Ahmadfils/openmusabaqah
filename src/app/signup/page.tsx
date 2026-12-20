@@ -7,6 +7,23 @@ import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, Phone, UserRound, 
 import PasswordInput from '@/components/PasswordInput';
 import SearchableSelect from '@/components/SearchableSelect';
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import {
+    MAX_ADDRESS_LENGTH,
+    MAX_CITY_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_EMAIL_LENGTH,
+    MAX_ORGANIZATION_NAME_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MAX_PHONE_LENGTH,
+    MAX_USERNAME_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    MIN_USERNAME_LENGTH,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    validateEmailAddress,
+    validatePhone,
+} from '@/lib/validation';
 
 export default function OrganizationSignupPage() {
     const [form, setForm] = useState({
@@ -33,6 +50,18 @@ export default function OrganizationSignupPage() {
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         setError('');
+        const emailError = validateEmailAddress(form.organizationEmail);
+        if (emailError) {
+            setError(emailError);
+            return;
+        }
+        if (form.organizationPhone) {
+            const phoneError = validatePhone(form.organizationPhone);
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
+        }
         if (form.password !== form.confirmPassword) {
             setError('Passwords do not match');
             return;
@@ -42,7 +71,7 @@ export default function OrganizationSignupPage() {
             const res = await fetch('/api/auth/register-organization', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
+                body: JSON.stringify({ ...form, organizationEmail: form.organizationEmail.trim().toLowerCase() }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Unable to create the organization');
@@ -125,26 +154,36 @@ export default function OrganizationSignupPage() {
                                     <label className="admin-label">Organization name *</label>
                                     <div className="relative">
                                         <Building2 size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required value={form.organizationName} onChange={update('organizationName')} className="admin-input pl-11" placeholder="Al-Noor Quran Institute" />
+                                        <input required minLength={2} maxLength={MAX_ORGANIZATION_NAME_LENGTH} value={form.organizationName} onChange={update('organizationName')} className="admin-input pl-11" placeholder="Al-Noor Quran Institute" />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="admin-label">Organization email *</label>
                                     <div className="relative">
                                         <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input required type="email" value={form.organizationEmail} onChange={update('organizationEmail')} className="admin-input pl-11" placeholder="contact@example.org" />
+                                        <input required type="email" maxLength={MAX_EMAIL_LENGTH} autoComplete="email" spellCheck={false} value={form.organizationEmail} onChange={update('organizationEmail')} className="admin-input pl-11" placeholder="contact@example.org" />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="admin-label">Phone</label>
                                     <div className="relative">
                                         <Phone size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.organizationPhone} onChange={update('organizationPhone')} className="admin-input pl-11" placeholder="+257 69 123 456" />
+                                        <input
+                                            value={form.organizationPhone}
+                                            onChange={(event) => setForm((prev) => ({ ...prev, organizationPhone: formatPhoneInput(event.target.value) }))}
+                                            className="admin-input pl-11"
+                                            placeholder={PHONE_PLACEHOLDER}
+                                            inputMode="tel"
+                                            autoComplete="tel"
+                                            maxLength={MAX_PHONE_LENGTH}
+                                            pattern={PHONE_PATTERN}
+                                            title={`Format: ${PHONE_PLACEHOLDER}`}
+                                        />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="admin-label">Address</label>
-                                    <input value={form.address} onChange={update('address')} className="admin-input" placeholder="Street / district" />
+                                    <input maxLength={MAX_ADDRESS_LENGTH} value={form.address} onChange={update('address')} className="admin-input" placeholder="Street / district" />
                                 </div>
                                 <div>
                                     <label className="admin-label">Country</label>
@@ -164,7 +203,7 @@ export default function OrganizationSignupPage() {
                                 </div>
                                 <div>
                                     <label className="admin-label">City</label>
-                                    <input value={form.city} onChange={update('city')} className="admin-input" placeholder="Bujumbura" />
+                                    <input maxLength={MAX_CITY_LENGTH} value={form.city} onChange={update('city')} className="admin-input" placeholder="Bujumbura" />
                                 </div>
                             </div>
                         </section>
@@ -176,34 +215,49 @@ export default function OrganizationSignupPage() {
                                     <label className="admin-label">Display name</label>
                                     <div className="relative">
                                         <UserRound size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input value={form.displayName} onChange={update('displayName')} className="admin-input pl-11" placeholder="Your name" />
+                                        <input maxLength={MAX_DISPLAY_NAME_LENGTH} value={form.displayName} onChange={update('displayName')} className="admin-input pl-11" placeholder="Your name" />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="admin-label">Username (optional — auto-generated)</label>
-                                    <input value={form.username} onChange={update('username')} className="admin-input" placeholder="admin.org" />
+                                    <input
+                                        maxLength={MAX_USERNAME_LENGTH}
+                                        minLength={MIN_USERNAME_LENGTH}
+                                        autoCapitalize="none"
+                                        spellCheck={false}
+                                        value={form.username}
+                                        onChange={update('username')}
+                                        className="admin-input"
+                                        placeholder="admin.org"
+                                        pattern="[A-Za-z0-9._-]+"
+                                        title="3–32 letters, numbers, dots, underscores or dashes"
+                                    />
                                 </div>
                                 <div>
                                     <label className="admin-label">Password *</label>
                                     <PasswordInput
                                         required
-                                        minLength={6}
+                                        minLength={MIN_PASSWORD_LENGTH}
+                                        maxLength={MAX_PASSWORD_LENGTH}
                                         value={form.password}
                                         onChange={update('password')}
                                         leftIcon={<LockKeyhole size={15} />}
                                         className="admin-input"
-                                        placeholder="At least 6 characters"
+                                        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                                        autoComplete="new-password"
                                     />
                                 </div>
                                 <div>
                                     <label className="admin-label">Confirm password *</label>
                                     <PasswordInput
                                         required
-                                        minLength={6}
+                                        minLength={MIN_PASSWORD_LENGTH}
+                                        maxLength={MAX_PASSWORD_LENGTH}
                                         value={form.confirmPassword}
                                         onChange={update('confirmPassword')}
                                         className="admin-input"
                                         placeholder="Repeat password"
+                                        autoComplete="new-password"
                                     />
                                 </div>
                             </div>

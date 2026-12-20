@@ -15,6 +15,17 @@ import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
+import {
+    MAX_CITY_LENGTH,
+    MAX_IDENTIFIER_LENGTH,
+    MAX_NAME_LENGTH,
+    MAX_PHONE_LENGTH,
+    PHONE_ERROR_MESSAGE,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    isValidPhone,
+} from '@/lib/validation';
 
 type ParticipantForm = {
     name: string;
@@ -295,6 +306,10 @@ export default function ParticipantsTab({
             setError('Birthday must use DD/MM/YYYY format.');
             return;
         }
+        if (form.phone && !isValidPhone(form.phone)) {
+            setError(PHONE_ERROR_MESSAGE);
+            return;
+        }
         setBusy('create');
         try {
             await post('/api/admin/participants', {
@@ -323,7 +338,7 @@ export default function ParticipantsTab({
             birthday: participant.birthday || '',
             country: participant.country || DEFAULT_COUNTRY,
             city: participant.city || '',
-            phone: participant.phone || '',
+            phone: participant.phone ? formatPhoneInput(participant.phone) : '',
             groupId: participant.groupId || '',
             surahNumber: participant.surahNumber?.toString() || '',
             surahName: participant.surahName || '',
@@ -337,6 +352,10 @@ export default function ParticipantsTab({
         setError('');
         if (editForm.birthday && !isValidBirthday(editForm.birthday)) {
             setError('Birthday must use DD/MM/YYYY format.');
+            return;
+        }
+        if (editForm.phone && !isValidPhone(editForm.phone)) {
+            setError(PHONE_ERROR_MESSAGE);
             return;
         }
         setBusy('edit');
@@ -437,11 +456,11 @@ export default function ParticipantsTab({
                 <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3">
                     <div className="xl:col-span-2">
                         <label className="admin-label">Full name *</label>
-                        <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="admin-input" required />
+                        <input maxLength={MAX_NAME_LENGTH} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="admin-input" required />
                     </div>
                     <div>
                         <label className="admin-label">Identifier</label>
-                        <input value={form.identifier} onChange={(event) => setForm({ ...form, identifier: event.target.value })} className="admin-input" placeholder="Seat / ID" />
+                        <input maxLength={MAX_IDENTIFIER_LENGTH} value={form.identifier} onChange={(event) => setForm({ ...form, identifier: event.target.value })} className="admin-input" placeholder="Seat / ID" />
                     </div>
                     <div>
                         <label className="admin-label">Birthday</label>
@@ -479,11 +498,21 @@ export default function ParticipantsTab({
                     </div>
                     <div>
                         <label className="admin-label">City</label>
-                        <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
+                        <input maxLength={MAX_CITY_LENGTH} value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                     </div>
                     <div>
                         <label className="admin-label">Phone</label>
-                        <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="admin-input" placeholder="+257 69 123 456" />
+                        <input
+                            value={form.phone}
+                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
+                            className="admin-input"
+                            placeholder={PHONE_PLACEHOLDER}
+                            inputMode="tel"
+                            autoComplete="tel"
+                            maxLength={MAX_PHONE_LENGTH}
+                            pattern={PHONE_PATTERN}
+                            title={`Format: ${PHONE_PLACEHOLDER}`}
+                        />
                     </div>
                     <div>
                         <label className="admin-label">Level</label>
@@ -693,11 +722,11 @@ export default function ParticipantsTab({
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="md:col-span-2">
                                 <label className="admin-label">Full name</label>
-                                <input value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} className="admin-input" required />
+                                <input maxLength={MAX_NAME_LENGTH} value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} className="admin-input" required />
                             </div>
                             <div>
                                 <label className="admin-label">Identifier</label>
-                                <input value={editForm.identifier} onChange={(event) => setEditForm({ ...editForm, identifier: event.target.value })} className="admin-input" />
+                                <input maxLength={MAX_IDENTIFIER_LENGTH} value={editForm.identifier} onChange={(event) => setEditForm({ ...editForm, identifier: event.target.value })} className="admin-input" />
                             </div>
                             <div>
                                 <label className="admin-label">Birthday</label>
@@ -730,11 +759,21 @@ export default function ParticipantsTab({
                             </div>
                             <div>
                                 <label className="admin-label">City</label>
-                                <input value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
+                                <input maxLength={MAX_CITY_LENGTH} value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                             </div>
                             <div>
                                 <label className="admin-label">Phone</label>
-                                <input value={editForm.phone} onChange={(event) => setEditForm({ ...editForm, phone: event.target.value })} className="admin-input" placeholder="+257 69 123 456" />
+                                <input
+                                    value={editForm.phone}
+                                    onChange={(event) => setEditForm({ ...editForm, phone: formatPhoneInput(event.target.value) })}
+                                    className="admin-input"
+                                    placeholder={PHONE_PLACEHOLDER}
+                                    inputMode="tel"
+                                    autoComplete="tel"
+                                    maxLength={MAX_PHONE_LENGTH}
+                                    pattern={PHONE_PATTERN}
+                                    title={`Format: ${PHONE_PLACEHOLDER}`}
+                                />
                             </div>
                             <div>
                                 <label className="admin-label">Group</label>

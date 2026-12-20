@@ -8,6 +8,20 @@ import PasswordInput from '@/components/PasswordInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
+import {
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_EMAIL_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MAX_PHONE_LENGTH,
+    MAX_USERNAME_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    MIN_USERNAME_LENGTH,
+    PHONE_ERROR_MESSAGE,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    isValidPhone,
+} from '@/lib/validation';
 
 const PAGE_SIZE = 20;
 
@@ -93,6 +107,11 @@ export default function JudgesTab({
         event.preventDefault();
         setBusy(true);
         setError('');
+        if (form.phone && !isValidPhone(form.phone)) {
+            setBusy(false);
+            setError(PHONE_ERROR_MESSAGE);
+            return;
+        }
         try {
             const result = await post('/api/admin/judges', {
                 displayName: form.displayName,
@@ -217,16 +236,17 @@ export default function JudgesTab({
                 <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3">
                     <div>
                         <label className="admin-label">Display name *</label>
-                        <input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="admin-input" required />
+                        <input maxLength={MAX_DISPLAY_NAME_LENGTH} value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="admin-input" required />
                     </div>
                     <div>
                         <label className="admin-label">Username (optional)</label>
-                        <input value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} className="admin-input" placeholder="Auto-generated" />
+                        <input maxLength={MAX_USERNAME_LENGTH} minLength={MIN_USERNAME_LENGTH} autoCapitalize="none" spellCheck={false} value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} className="admin-input" placeholder="Auto-generated" />
                     </div>
                     <div>
                         <label className="admin-label">Password (optional)</label>
                         <PasswordInput
-                            minLength={6}
+                            minLength={MIN_PASSWORD_LENGTH}
+                            maxLength={MAX_PASSWORD_LENGTH}
                             value={form.password}
                             onChange={(event) => setForm({ ...form, password: event.target.value })}
                             className="admin-input"
@@ -236,11 +256,21 @@ export default function JudgesTab({
                     </div>
                     <div>
                         <label className="admin-label">Email</label>
-                        <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="admin-input" />
+                        <input type="email" maxLength={MAX_EMAIL_LENGTH} autoComplete="email" spellCheck={false} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="admin-input" />
                     </div>
                     <div>
                         <label className="admin-label">Phone</label>
-                        <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="admin-input" />
+                        <input
+                            value={form.phone}
+                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
+                            className="admin-input"
+                            placeholder={PHONE_PLACEHOLDER}
+                            inputMode="tel"
+                            autoComplete="tel"
+                            maxLength={MAX_PHONE_LENGTH}
+                            pattern={PHONE_PATTERN}
+                            title={`Format: ${PHONE_PLACEHOLDER}`}
+                        />
                     </div>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-5">
@@ -381,7 +411,8 @@ export default function JudgesTab({
                         </div>
                         <p className="text-sm text-turquoise-400 mb-4">For <strong className="text-white">{resetTarget.displayName || resetTarget.username}</strong>. Leave blank to generate a secure password.</p>
                         <PasswordInput
-                            minLength={6}
+                            minLength={MIN_PASSWORD_LENGTH}
+                            maxLength={MAX_PASSWORD_LENGTH}
                             value={resetValue}
                             onChange={(event) => setResetValue(event.target.value)}
                             className="admin-input"

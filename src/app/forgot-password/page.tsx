@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Loader2, Mail, MailCheck } from 'lucide-react';
+import { MAX_EMAIL_LENGTH } from '@/lib/validation';
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState('');
@@ -81,6 +82,9 @@ export default function ForgotPasswordPage() {
                                         <input
                                             required
                                             type="email"
+                                            maxLength={MAX_EMAIL_LENGTH}
+                                            autoComplete="email"
+                                            spellCheck={false}
                                             value={email}
                                             onChange={(event) => setEmail(event.target.value)}
                                             className="admin-input w-full pl-11"

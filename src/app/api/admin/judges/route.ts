@@ -4,11 +4,17 @@ import {
     handleRoute,
     HttpError,
     normalizeUsername,
+    optionalEmail,
+    optionalPhone,
     optionalString,
     readJson,
     requiredString,
     validatePassword,
 } from '@/lib/http';
+import {
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_USERNAME_LENGTH,
+} from '@/lib/validation';
 import { requireOrganizationAdmin } from '@/lib/access';
 import { generatePassword, hashPassword } from '@/lib/auth';
 import { uniqueUsername } from '@/lib/identifiers';
@@ -89,11 +95,11 @@ export async function POST(request: Request) {
         const admin = await requireOrganizationAdmin();
         const body = await readJson(request);
 
-        const displayName = requiredString(body.displayName, 'displayName', { min: 2, max: 120 });
-        const email = optionalString(body.email, 'email', { max: 200 });
-        const phone = optionalString(body.phone, 'phone', { max: 40 });
+        const displayName = requiredString(body.displayName, 'displayName', { min: 2, max: MAX_DISPLAY_NAME_LENGTH });
+        const email = optionalEmail(body.email, 'email');
+        const phone = optionalPhone(body.phone, 'phone');
 
-        const requestedUsername = optionalString(body.username, 'username', { max: 32 });
+        const requestedUsername = optionalString(body.username, 'username', { max: MAX_USERNAME_LENGTH });
         const username = requestedUsername
             ? normalizeUsername(requestedUsername)
             : await uniqueUsername(email?.split('@')[0] || displayName);

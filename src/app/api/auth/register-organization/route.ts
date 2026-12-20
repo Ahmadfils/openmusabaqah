@@ -5,7 +5,9 @@ import { hashPassword } from '@/lib/auth';
 import {
     handleRoute,
     HttpError,
+    normalizeEmail,
     normalizeUsername,
+    optionalPhone,
     optionalString,
     readJson,
     requiredString,
@@ -14,27 +16,29 @@ import {
 import { uniqueOrganizationSlug, uniqueUsername } from '@/lib/identifiers';
 import { issueVerificationToken } from '@/lib/verification';
 import { sendVerificationEmail, shouldExposeDevLinks, verificationUrl } from '@/lib/email';
-
-function validateEmail(value: unknown): string {
-    const email = requiredString(value, 'email', { max: 200 }).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Invalid email address');
-    return email;
-}
+import {
+    MAX_ADDRESS_LENGTH,
+    MAX_CITY_LENGTH,
+    MAX_COUNTRY_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_ORGANIZATION_NAME_LENGTH,
+    MAX_USERNAME_LENGTH,
+} from '@/lib/validation';
 
 export async function POST(request: Request) {
     return handleRoute(async () => {
         const body = await readJson(request);
 
-        const organizationName = requiredString(body.organizationName, 'organizationName', { min: 2, max: 120 });
-        const organizationEmail = validateEmail(body.organizationEmail);
-        const organizationPhone = optionalString(body.organizationPhone, 'organizationPhone', { max: 40 });
-        const country = optionalString(body.country, 'country', { max: 80 });
-        const city = optionalString(body.city, 'city', { max: 80 });
-        const address = optionalString(body.address, 'address', { max: 200 });
+        const organizationName = requiredString(body.organizationName, 'organizationName', { min: 2, max: MAX_ORGANIZATION_NAME_LENGTH });
+        const organizationEmail = normalizeEmail(body.organizationEmail);
+        const organizationPhone = optionalPhone(body.organizationPhone, 'organizationPhone');
+        const country = optionalString(body.country, 'country', { max: MAX_COUNTRY_LENGTH });
+        const city = optionalString(body.city, 'city', { max: MAX_CITY_LENGTH });
+        const address = optionalString(body.address, 'address', { max: MAX_ADDRESS_LENGTH });
 
         const password = validatePassword(body.password);
-        const displayName = optionalString(body.displayName, 'displayName', { max: 120 }) ?? `${organizationName} Admin`;
-        const requestedUsername = optionalString(body.username, 'username', { max: 32 });
+        const displayName = optionalString(body.displayName, 'displayName', { max: MAX_DISPLAY_NAME_LENGTH }) ?? `${organizationName} Admin`;
+        const requestedUsername = optionalString(body.username, 'username', { max: MAX_USERNAME_LENGTH });
         const username = requestedUsername
             ? normalizeUsername(requestedUsername)
             : await uniqueUsername(organizationEmail.split('@')[0] || organizationName);

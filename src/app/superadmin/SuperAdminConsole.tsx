@@ -22,6 +22,25 @@ import CmsEditor from './CmsEditor';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
+import {
+    MAX_ADDRESS_LENGTH,
+    MAX_CITY_LENGTH,
+    MAX_COUNTRY_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_EMAIL_LENGTH,
+    MAX_ORGANIZATION_NAME_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MAX_PHONE_LENGTH,
+    MAX_USERNAME_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    MIN_USERNAME_LENGTH,
+    PHONE_ERROR_MESSAGE,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    isValidPhone,
+    validateEmailAddress,
+} from '@/lib/validation';
 
 const PAGE_SIZE = 20;
 
@@ -156,9 +175,18 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
 
     const createOrganization = async (event: React.FormEvent) => {
         event.preventDefault();
-        setBusy('create');
         setError('');
         setNotice('');
+        const emailError = validateEmailAddress(form.organizationEmail);
+        if (emailError) {
+            setError(emailError);
+            return;
+        }
+        if (form.organizationPhone && !isValidPhone(form.organizationPhone)) {
+            setError(PHONE_ERROR_MESSAGE);
+            return;
+        }
+        setBusy('create');
         try {
             const result = await post('/api/superadmin/organizations', {
                 organizationName: form.organizationName,
@@ -343,29 +371,73 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                     ['displayName', 'Admin display name', true],
                                     ['username', 'Admin username (optional)', false],
                                     ['password', 'Admin password', true],
-                                ].map(([field, label, required]) => (
-                                    <div key={field as string}>
+                                ].map(([field, label, required]) => {
+                                    const key = field as string;
+                                    const maxLength =
+                                        key === 'organizationEmail' ? MAX_EMAIL_LENGTH :
+                                        key === 'organizationPhone' ? MAX_PHONE_LENGTH :
+                                        key === 'organizationName' ? MAX_ORGANIZATION_NAME_LENGTH :
+                                        key === 'displayName' ? MAX_DISPLAY_NAME_LENGTH :
+                                        key === 'username' ? MAX_USERNAME_LENGTH :
+                                        key === 'address' ? MAX_ADDRESS_LENGTH :
+                                        key === 'city' ? MAX_CITY_LENGTH :
+                                        key === 'country' ? MAX_COUNTRY_LENGTH :
+                                        undefined;
+                                    const phoneProps =
+                                        key === 'organizationPhone'
+                                            ? {
+                                                  placeholder: PHONE_PLACEHOLDER,
+                                                  inputMode: 'tel' as const,
+                                                  autoComplete: 'tel',
+                                                  pattern: PHONE_PATTERN,
+                                                  title: `Format: ${PHONE_PLACEHOLDER}`,
+                                                  onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+                                                      setForm((prev) => ({ ...prev, organizationPhone: formatPhoneInput(event.target.value) })),
+                                              }
+                                            : {
+                                                  placeholder: label as string,
+                                                  onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+                                                      setForm({ ...form, [key]: event.target.value }),
+                                              };
+                                    return (
+                                    <div key={key}>
                                         <label className="admin-label">{label as string}</label>
-                                        {field === 'password' ? (
+                                        {key === 'password' ? (
                                             <PasswordInput
                                                 required
-                                                minLength={6}
-                                                value={(form as any)[field as string]}
-                                                onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                                minLength={MIN_PASSWORD_LENGTH}
+                                                maxLength={MAX_PASSWORD_LENGTH}
+                                                value={(form as any)[key]}
+                                                onChange={(event) => setForm({ ...form, [key]: event.target.value })}
                                                 className="admin-input w-full"
-                                                placeholder="Minimum 6 characters"
+                                                placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
+                                                autoComplete="new-password"
                                             />
                                         ) : (
                                             <input
                                                 required={required as boolean}
-                                                value={(form as any)[field as string]}
-                                                onChange={(event) => setForm({ ...form, [field as string]: event.target.value })}
+                                                type={key === 'organizationEmail' ? 'email' : 'text'}
+                                                autoComplete={
+                                                    key === 'organizationEmail'
+                                                        ? 'email'
+                                                        : key === 'username'
+                                                          ? 'off'
+                                                          : key === 'organizationPhone'
+                                                            ? 'tel'
+                                                            : undefined
+                                                }
+                                                autoCapitalize={key === 'username' ? 'none' : undefined}
+                                                spellCheck={key === 'organizationEmail' || key === 'username' ? false : undefined}
+                                                minLength={key === 'username' ? MIN_USERNAME_LENGTH : key === 'organizationName' ? 2 : undefined}
+                                                maxLength={maxLength}
+                                                value={(form as any)[key]}
+                                                {...phoneProps}
                                                 className="admin-input w-full"
-                                                placeholder={label as string}
                                             />
                                         )}
                                     </div>
-                                ))}
+                                    );
+                                })}
                                 <div className="sm:col-span-2">
                                     <button type="submit" disabled={busy !== ''} className="btn-gold flex items-center justify-center gap-2 px-5 py-2 text-sm disabled:opacity-50">
                                         {busy === 'create' ? <Loader2 size={14} className="animate-spin" /> : <Building2 size={14} />} Create organization
@@ -548,11 +620,12 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                             <label className="admin-label">New password</label>
                             <PasswordInput
                                 required
-                                minLength={6}
+                                minLength={MIN_PASSWORD_LENGTH}
+                                maxLength={MAX_PASSWORD_LENGTH}
                                 value={resetPassword}
                                 onChange={(event) => setResetPassword(event.target.value)}
                                 className="admin-input w-full"
-                                placeholder="Minimum 6 characters"
+                                placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
                                 autoComplete="new-password"
                             />
                         </div>
@@ -560,7 +633,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                             <label className="admin-label">Confirm password</label>
                             <PasswordInput
                                 required
-                                minLength={6}
+                                minLength={MIN_PASSWORD_LENGTH}
+                                maxLength={MAX_PASSWORD_LENGTH}
                                 value={resetPasswordConfirm}
                                 onChange={(event) => setResetPasswordConfirm(event.target.value)}
                                 className="admin-input w-full"

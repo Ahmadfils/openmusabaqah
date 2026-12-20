@@ -1,36 +1,30 @@
 import { HttpError } from '@/lib/http';
-
-type Attempt = { count: number; resetAt: number };
+import { clearAttempts, getRateLimitStore, limitedMinutes, recordAttempt } from '@/lib/rate-limit';
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_ATTEMPTS = 8;
+const MAX_CLIENT_ATTEMPTS = 5;
+const MAX_IP_ATTEMPTS = 15;
 
-const globalStore = globalThis as typeof globalThis & {
-    __omLiveCodeAttempts?: Map<string, Attempt>;
-};
+const attempts = getRateLimitStore('live-code');
 
-const attempts = globalStore.__omLiveCodeAttempts ?? new Map<string, Attempt>();
-globalStore.__omLiveCodeAttempts = attempts;
-
-export function assertLiveCodeAllowed(key: string): void {
-    const now = Date.now();
-    const entry = attempts.get(key);
-    if (entry && entry.resetAt > now && entry.count >= MAX_ATTEMPTS) {
-        const minutes = Math.max(1, Math.ceil((entry.resetAt - now) / 60000));
+function assertAllowed(key: string, maxAttempts: number): void {
+    const minutes = limitedMinutes(attempts, key, maxAttempts);
+    if (minutes !== null) {
         throw new HttpError(429, `Too many attempts. Try again in ${minutes} minute(s).`);
     }
 }
 
-export function recordLiveCodeFailure(key: string): void {
+export function assertLiveCodeAllowed(key: string, ipKey?: string): void {
+    assertAllowed(key, MAX_CLIENT_ATTEMPTS);
+    if (ipKey) assertAllowed(ipKey, MAX_IP_ATTEMPTS);
+}
+
+export function recordLiveCodeFailure(key: string, ipKey?: string): void {
     const now = Date.now();
-    const entry = attempts.get(key);
-    if (!entry || entry.resetAt <= now) {
-        attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
-        return;
-    }
-    entry.count += 1;
+    recordAttempt(attempts, key, WINDOW_MS, now);
+    if (ipKey) recordAttempt(attempts, ipKey, WINDOW_MS, now);
 }
 
 export function clearLiveCodeFailures(key: string): void {
-    attempts.delete(key);
+    clearAttempts(attempts, key);
 }

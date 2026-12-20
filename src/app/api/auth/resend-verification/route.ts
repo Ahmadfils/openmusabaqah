@@ -1,14 +1,22 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { handleRoute, HttpError, readJson, requiredString } from '@/lib/http';
+import { handleRoute, HttpError, normalizeEmail, readJson, requestIp } from '@/lib/http';
+import { assertLoginAllowed, recordLoginFailure } from '@/lib/login-rate-limit';
 import { issueVerificationToken } from '@/lib/verification';
 import { sendVerificationEmail, shouldExposeDevLinks, verificationUrl } from '@/lib/email';
 
 export async function POST(request: Request) {
     return handleRoute(async () => {
+        const rateKey = `verify-resend:${requestIp(request)}`;
+        try {
+            assertLoginAllowed(rateKey);
+        } catch {
+            throw new HttpError(429, 'Too many verification requests. Try again later.');
+        }
+        recordLoginFailure(rateKey);
+
         const body = await readJson(request);
-        const email = requiredString(body.email, 'email', { max: 200 }).toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Invalid email address');
+        const email = normalizeEmail(body.email);
 
         const organization = await prisma.organization.findUnique({
             where: { email },

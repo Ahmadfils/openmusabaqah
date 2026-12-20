@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Loader2, Mail, RefreshCw, XCircle } from 'lucide-react';
+import { MAX_EMAIL_LENGTH } from '@/lib/validation';
 
 type Status = 'verifying' | 'success' | 'error' | 'missing';
 
@@ -122,6 +123,9 @@ export default function VerifyEmailClient() {
                             <input
                                 required
                                 type="email"
+                                maxLength={MAX_EMAIL_LENGTH}
+                                autoComplete="email"
+                                spellCheck={false}
                                 value={email}
                                 onChange={(event) => setEmail(event.target.value)}
                                 className="admin-input"

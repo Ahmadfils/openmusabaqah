@@ -9,6 +9,15 @@ import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
 import { useSurahs } from '@/hooks/useSurahs';
 import { formatBirthdayInput, isValidBirthday } from '@/lib/birthday';
 import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import {
+    MAX_CITY_LENGTH,
+    MAX_NAME_LENGTH,
+    MAX_PHONE_LENGTH,
+    PHONE_PATTERN,
+    PHONE_PLACEHOLDER,
+    formatPhoneInput,
+    validatePhone,
+} from '@/lib/validation';
 
 export default function RegisterPage() {
     const params = useParams<{ slug: string }>();
@@ -59,6 +68,13 @@ export default function RegisterPage() {
         if (!form.country) {
             setError('Choose your country.');
             return;
+        }
+        if (form.phone) {
+            const phoneError = validatePhone(form.phone);
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
         }
         setSubmitting(true);
         try {
@@ -162,6 +178,7 @@ export default function RegisterPage() {
                                     <label className="admin-label">Full name</label>
                                     <input
                                         required
+                                        maxLength={MAX_NAME_LENGTH}
                                         value={form.name}
                                         onChange={(event) => setForm({ ...form, name: event.target.value })}
                                         className="admin-input w-full"
@@ -195,9 +212,14 @@ export default function RegisterPage() {
                                         <label className="admin-label">Phone (optional)</label>
                                         <input
                                             value={form.phone}
-                                            onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
                                             className="admin-input w-full"
-                                            placeholder="+257 69 123 456"
+                                            placeholder={PHONE_PLACEHOLDER}
+                                            inputMode="tel"
+                                            autoComplete="tel"
+                                            maxLength={MAX_PHONE_LENGTH}
+                                            pattern={PHONE_PATTERN}
+                                            title={`Format: ${PHONE_PLACEHOLDER}`}
                                         />
                                     </div>
                                     <div>
@@ -220,6 +242,7 @@ export default function RegisterPage() {
                                         <label className="admin-label">City</label>
                                         <input
                                             required
+                                            maxLength={MAX_CITY_LENGTH}
                                             value={form.city}
                                             onChange={(event) => setForm({ ...form, city: event.target.value })}
                                             className="admin-input w-full"

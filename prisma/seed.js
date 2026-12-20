@@ -47,7 +47,7 @@ async function main() {
             name: 'OpenMusabaqa Demo',
             slug: 'openmusabaqa-demo',
             email: 'admin@openmusabaqah.org',
-            phone: '+257 77 123456',
+            phone: '+257 77 12 34 56',
             country: 'Local',
             city: 'Local',
             isVerified: true,

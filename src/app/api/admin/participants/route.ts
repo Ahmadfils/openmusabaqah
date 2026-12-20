@@ -4,6 +4,7 @@ import {
     handleRoute,
     HttpError,
     optionalInt,
+    optionalPhone,
     optionalString,
     readJson,
     requiredString,
@@ -141,7 +142,7 @@ export async function POST(request: Request) {
             birthday: parseOptionalBirthday(body.birthday),
             country: optionalString(body.country, 'country', { max: 80 }),
             city: optionalString(body.city, 'city', { max: 80 }),
-            phone: optionalString(body.phone, 'phone', { max: 40 }),
+            phone: optionalPhone(body.phone, 'phone'),
             groupId: optionalString(body.groupId, 'groupId'),
             batchNumber: optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 }),
             surahNumber: optionalInt(body.surahNumber, 'surahNumber', { min: 1, max: 114 }),
@@ -180,7 +181,7 @@ export async function PUT(request: Request) {
         if (body.birthday !== undefined) input.birthday = parseOptionalBirthday(body.birthday);
         if (body.country !== undefined) input.country = optionalString(body.country, 'country', { max: 80 });
         if (body.city !== undefined) input.city = optionalString(body.city, 'city', { max: 80 });
-        if (body.phone !== undefined) input.phone = optionalString(body.phone, 'phone', { max: 40 });
+        if (body.phone !== undefined) input.phone = optionalPhone(body.phone, 'phone');
         if (body.groupId !== undefined) input.groupId = optionalString(body.groupId, 'groupId');
         if (body.batchNumber !== undefined) {
             input.batchNumber = optionalInt(body.batchNumber, 'batchNumber', { min: 1, max: 999 });

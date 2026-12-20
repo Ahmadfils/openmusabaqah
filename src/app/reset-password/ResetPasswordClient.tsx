@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LockKeyhole, XCircle } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/validation';
 
 export default function ResetPasswordClient() {
     const router = useRouter();
@@ -93,20 +94,22 @@ export default function ResetPasswordClient() {
                                     <label className="admin-label">New password</label>
                                     <PasswordInput
                                         required
-                                        minLength={6}
+                                        minLength={MIN_PASSWORD_LENGTH}
+                                        maxLength={MAX_PASSWORD_LENGTH}
                                         value={password}
                                         onChange={(event) => setPassword(event.target.value)}
                                         autoComplete="new-password"
                                         leftIcon={<LockKeyhole size={16} />}
                                         className="admin-input w-full"
-                                        placeholder="At least 6 characters"
+                                        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
                                     />
                                 </div>
                                 <div>
                                     <label className="admin-label">Confirm password</label>
                                     <PasswordInput
                                         required
-                                        minLength={6}
+                                        minLength={MIN_PASSWORD_LENGTH}
+                                        maxLength={MAX_PASSWORD_LENGTH}
                                         value={confirmPassword}
                                         onChange={(event) => setConfirmPassword(event.target.value)}
                                         autoComplete="new-password"

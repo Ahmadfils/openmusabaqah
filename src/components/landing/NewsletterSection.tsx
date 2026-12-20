@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2, Mail } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import { MAX_EMAIL_LENGTH } from '@/lib/validation';
 
 export default function NewsletterSection() {
     const [email, setEmail] = useState('');
@@ -51,6 +52,9 @@ export default function NewsletterSection() {
                                 id="newsletter-email"
                                 required
                                 type="email"
+                                maxLength={MAX_EMAIL_LENGTH}
+                                autoComplete="email"
+                                spellCheck={false}
                                 value={email}
                                 onChange={(event) => setEmail(event.target.value)}
                                 className="admin-input pl-11"

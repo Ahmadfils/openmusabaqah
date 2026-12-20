@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2 } from 'lucide-react';
+import { MAX_EMAIL_LENGTH } from '@/lib/validation';
 
 export default function UnsubscribeClient({ initialEmail, token }: { initialEmail: string; token: string }) {
     const [email, setEmail] = useState(initialEmail);
@@ -46,6 +47,9 @@ export default function UnsubscribeClient({ initialEmail, token }: { initialEmai
                         id="unsubscribe-email"
                         required
                         type="email"
+                        maxLength={MAX_EMAIL_LENGTH}
+                        autoComplete="email"
+                        spellCheck={false}
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
                         className="admin-input"

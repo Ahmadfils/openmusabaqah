@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, LockKeyhole, UserRound } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
+import { MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH, MIN_USERNAME_LENGTH } from '@/lib/validation';
 
 const roleHome: Record<string, string> = {
     SUPERADMIN: '/superadmin',
@@ -108,6 +109,10 @@ export default function LoginPage() {
                                     onChange={(event) => setUsername(event.target.value)}
                                     autoComplete="username"
                                     required
+                                    minLength={MIN_USERNAME_LENGTH}
+                                    maxLength={MAX_USERNAME_LENGTH}
+                                    autoCapitalize="none"
+                                    spellCheck={false}
                                     className="admin-input w-full pl-11"
                                     placeholder="your.username"
                                 />
@@ -126,6 +131,7 @@ export default function LoginPage() {
                                 onChange={(event) => setPassword(event.target.value)}
                                 autoComplete="current-password"
                                 required
+                                maxLength={MAX_PASSWORD_LENGTH}
                                 className="admin-input w-full"
                                 placeholder="••••••••"
                             />
