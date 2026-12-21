@@ -499,7 +499,9 @@ Only `judged` participants receive an `average` and a `rank`. In `HIDDEN_POINTS`
 
 ### `GET /api/superadmin/backup`
 
-Superadmin. Downloads a JSON snapshot (`Content-Disposition: attachment`) of platform data: organizations, users (including password hashes), competitions, groups, questions, participants, judge assignments, scores, newsletter subscribers, email logs, live states, and CMS content. Ephemeral password-reset and email-verification tokens are omitted. Response includes `generatedAt`, `generatedBy`, per-model `counts`, and `data`.
+Superadmin. Downloads a database backup with `Content-Disposition: attachment`. The route first tries the `pg_dump` binary (`PG_DUMP_PATH` or `pg_dump` on `PATH`) against `DIRECT_URL` (falling back to `DATABASE_URL`) using plain SQL for the `public` schema with `--no-owner --no-privileges --clean --if-exists`. On success it returns `application/sql` with `X-Backup-Format: pg_dump` and a `.sql` filename.
+
+If `pg_dump` is unavailable or fails — for example in a Vercel serverless runtime, which does not ship PostgreSQL client binaries — the route falls back to a JSON snapshot of platform data: organizations, users (including password hashes), competitions, groups, questions, participants, judge assignments, scores, newsletter subscribers, email logs, live states, and CMS content, with `X-Backup-Format: json`. Ephemeral password-reset and email-verification tokens are omitted from the JSON snapshot.
 
 ### `GET /api/superadmin/organizations?q=...&active=...&page=...&pageSize=...`
 

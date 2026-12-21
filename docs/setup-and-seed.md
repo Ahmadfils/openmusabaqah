@@ -20,6 +20,7 @@ cp .env.example .env
 | `DIRECT_URL` | Yes | Direct PostgreSQL connection used by Prisma CLI (`db push`, migrations, seed). Can equal `DATABASE_URL` locally. |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Base URL used when the admin UI renders public links |
 | `AUTH_SECRET` | Yes in production | HMAC secret for session cookies, minimum 16 characters |
+| `PG_DUMP_PATH` | No | Path to a `pg_dump` binary; defaults to `pg_dump` on `PATH`. Used by the superadmin SQL backup when available. |
 
 Generate a secret:
 

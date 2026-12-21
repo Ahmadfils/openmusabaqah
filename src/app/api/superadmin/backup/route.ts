@@ -2,10 +2,28 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute } from '@/lib/http';
 import { requireRole } from '@/lib/access';
+import { dumpDatabaseWithPgDump } from '@/lib/pg-dump';
+
+export const runtime = 'nodejs';
 
 export async function GET() {
     return handleRoute(async () => {
         const user = await requireRole('SUPERADMIN');
+        const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');
+        const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
+        const sqlDump = connectionString ? await dumpDatabaseWithPgDump(connectionString) : null;
+
+        if (sqlDump) {
+            return new NextResponse(sqlDump, {
+                status: 200,
+                headers: {
+                    'Content-Type': 'application/sql; charset=utf-8',
+                    'Content-Disposition': `attachment; filename="openmusabaqa-backup-${stamp()}.sql"`,
+                    'Cache-Control': 'no-store',
+                    'X-Backup-Format': 'pg_dump',
+                },
+            });
+        }
 
         const [
             organization,
@@ -102,6 +120,7 @@ export async function GET() {
                 'Content-Type': 'application/json; charset=utf-8',
                 'Content-Disposition': `attachment; filename="${fileName}"`,
                 'Cache-Control': 'no-store',
+                'X-Backup-Format': 'json',
             },
         });
     });

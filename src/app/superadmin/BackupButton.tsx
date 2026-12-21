@@ -38,9 +38,10 @@ export default function BackupButton({
                 throw new Error(payload?.error || 'Unable to download backup');
             }
             const blob = await res.blob();
+            const format = res.headers.get('x-backup-format');
             const fileName =
                 fileNameFromDisposition(res.headers.get('content-disposition')) ||
-                `openmusabaqa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                `openmusabaqa-backup-${new Date().toISOString().slice(0, 10)}.${format === 'pg_dump' ? 'sql' : 'json'}`;
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -49,7 +50,11 @@ export default function BackupButton({
             link.click();
             link.remove();
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-            onDone?.('Backup downloaded. Store it securely.');
+            onDone?.(
+                format === 'pg_dump'
+                    ? 'SQL backup downloaded via pg_dump. Store it securely.'
+                    : 'JSON backup downloaded. pg_dump was unavailable or failed on this server; store it securely.',
+            );
         } catch (err) {
             onError?.(errorMessage(err));
         } finally {
