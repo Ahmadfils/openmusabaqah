@@ -6,16 +6,13 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Copy, Loader2, UserPlus } from 'lucide-react';
 import SearchableSelect from '@/components/SearchableSelect';
 import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
+import PhoneInput from '@/components/PhoneInput';
 import { useSurahs } from '@/hooks/useSurahs';
 import { formatBirthdayInput, isValidBirthday } from '@/lib/birthday';
-import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import {
     MAX_CITY_LENGTH,
     MAX_NAME_LENGTH,
-    MAX_PHONE_LENGTH,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
-    formatPhoneInput,
     validatePhone,
 } from '@/lib/validation';
 
@@ -70,7 +67,7 @@ export default function RegisterPage() {
             return;
         }
         if (form.phone) {
-            const phoneError = validatePhone(form.phone);
+            const phoneError = validatePhone(form.phone, countryCodeFor(form.country));
             if (phoneError) {
                 setError(phoneError);
                 return;
@@ -209,24 +206,10 @@ export default function RegisterPage() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="admin-label">Phone (optional)</label>
-                                        <input
-                                            value={form.phone}
-                                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
-                                            className="admin-input w-full"
-                                            placeholder={PHONE_PLACEHOLDER}
-                                            inputMode="tel"
-                                            autoComplete="tel"
-                                            maxLength={MAX_PHONE_LENGTH}
-                                            pattern={PHONE_PATTERN}
-                                            title={`Format: ${PHONE_PLACEHOLDER}`}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="admin-label">Country</label>
+                                        <label className="admin-label">Country *</label>
                                         <SearchableSelect
                                             value={form.country}
-                                            onChange={(event) => setForm({ ...form, country: event.target.value })}
+                                            onChange={(event) => setForm({ ...form, country: event.target.value, phone: '' })}
                                             placeholder="Choose a country"
                                             className="admin-input w-full"
                                         >
@@ -237,6 +220,15 @@ export default function RegisterPage() {
                                                 </option>
                                             ))}
                                         </SearchableSelect>
+                                    </div>
+                                    <div>
+                                        <label className="admin-label">Phone (optional)</label>
+                                        <PhoneInput
+                                            value={form.phone}
+                                            country={form.country}
+                                            onChange={(value) => setForm({ ...form, phone: value })}
+                                            className="admin-input w-full"
+                                        />
                                     </div>
                                     <div>
                                         <label className="admin-label">City</label>

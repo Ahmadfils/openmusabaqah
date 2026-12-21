@@ -5,22 +5,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Copy, KeyRound, Loader2, Plus, Power, ShieldCheck, ShieldOff, UserPlus, X } from 'lucide-react';
 import { del, errorMessage, patch, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
+import PhoneInput from '@/components/PhoneInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import {
     MAX_DISPLAY_NAME_LENGTH,
     MAX_EMAIL_LENGTH,
     MAX_PASSWORD_LENGTH,
-    MAX_PHONE_LENGTH,
     MAX_USERNAME_LENGTH,
     MIN_PASSWORD_LENGTH,
     MIN_USERNAME_LENGTH,
-    PHONE_ERROR_MESSAGE,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
-    formatPhoneInput,
-    isValidPhone,
+    validatePhone,
 } from '@/lib/validation';
 
 const PAGE_SIZE = 20;
@@ -46,11 +43,13 @@ export default function JudgesTab({
     const [credentials, setCredentials] = useState<{ username: string; password: string; title: string; note?: string } | null>(null);
     const [resetTarget, setResetTarget] = useState<any>(null);
     const [resetValue, setResetValue] = useState('');
+    const countries = getCountries();
     const [form, setForm] = useState({
         displayName: '',
         username: '',
         password: '',
         email: '',
+        country: DEFAULT_COUNTRY,
         phone: '',
         assign: true,
     });
@@ -107,10 +106,18 @@ export default function JudgesTab({
         event.preventDefault();
         setBusy(true);
         setError('');
-        if (form.phone && !isValidPhone(form.phone)) {
+        if (!form.country) {
             setBusy(false);
-            setError(PHONE_ERROR_MESSAGE);
+            setError('Choose a country.');
             return;
+        }
+        if (form.phone) {
+            const phoneError = validatePhone(form.phone, countryCodeFor(form.country));
+            if (phoneError) {
+                setBusy(false);
+                setError(phoneError);
+                return;
+            }
         }
         try {
             const result = await post('/api/admin/judges', {
@@ -118,6 +125,7 @@ export default function JudgesTab({
                 username: form.username || undefined,
                 password: form.password || undefined,
                 email: form.email || undefined,
+                country: form.country,
                 phone: form.phone || undefined,
                 competitionIds: form.assign ? [competition.id] : [],
             });
@@ -131,7 +139,7 @@ export default function JudgesTab({
                         : 'The judge was created, but the invitation email could not be sent. Share the credentials manually.'
                     : 'No email was provided. Share these credentials with the judge manually.',
             });
-            setForm({ displayName: '', username: '', password: '', email: '', phone: '', assign: true });
+            setForm({ displayName: '', username: '', password: '', email: '', country: DEFAULT_COUNTRY, phone: '', assign: true });
             await fetchJudges();
             await onChanged();
         } catch (err) {
@@ -233,7 +241,7 @@ export default function JudgesTab({
                     <UserPlus size={18} className="text-gold-400" />
                     <h2 className="text-xl font-black text-white uppercase tracking-tight">Create judge</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <div>
                         <label className="admin-label">Display name *</label>
                         <input maxLength={MAX_DISPLAY_NAME_LENGTH} value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="admin-input" required />
@@ -259,17 +267,26 @@ export default function JudgesTab({
                         <input type="email" maxLength={MAX_EMAIL_LENGTH} autoComplete="email" spellCheck={false} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="admin-input" />
                     </div>
                     <div>
+                        <label className="admin-label">Country *</label>
+                        <SearchableSelect
+                            value={form.country}
+                            onChange={(event) => setForm({ ...form, country: event.target.value, phone: '' })}
+                            placeholder="Choose a country"
+                            className="admin-input w-full"
+                        >
+                            <option value="">Choose a country</option>
+                            {countries.map((country) => (
+                                <option key={country.code} value={country.name}>{country.name}</option>
+                            ))}
+                        </SearchableSelect>
+                    </div>
+                    <div>
                         <label className="admin-label">Phone</label>
-                        <input
+                        <PhoneInput
                             value={form.phone}
-                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
+                            country={form.country}
+                            onChange={(value) => setForm({ ...form, phone: value })}
                             className="admin-input"
-                            placeholder={PHONE_PLACEHOLDER}
-                            inputMode="tel"
-                            autoComplete="tel"
-                            maxLength={MAX_PHONE_LENGTH}
-                            pattern={PHONE_PATTERN}
-                            title={`Format: ${PHONE_PLACEHOLDER}`}
                         />
                     </div>
                 </div>

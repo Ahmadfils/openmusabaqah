@@ -18,28 +18,24 @@ import {
 } from 'lucide-react';
 import { errorMessage, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
+import PhoneInput from '@/components/PhoneInput';
 import CmsEditor from './CmsEditor';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import {
     MAX_ADDRESS_LENGTH,
     MAX_CITY_LENGTH,
-    MAX_COUNTRY_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
     MAX_EMAIL_LENGTH,
     MAX_ORGANIZATION_NAME_LENGTH,
     MAX_PASSWORD_LENGTH,
-    MAX_PHONE_LENGTH,
     MAX_USERNAME_LENGTH,
     MIN_PASSWORD_LENGTH,
     MIN_USERNAME_LENGTH,
-    PHONE_ERROR_MESSAGE,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
-    formatPhoneInput,
-    isValidPhone,
     validateEmailAddress,
+    validatePhone,
 } from '@/lib/validation';
 
 const PAGE_SIZE = 20;
@@ -48,7 +44,7 @@ const emptyForm = {
     organizationName: '',
     organizationEmail: '',
     organizationPhone: '',
-    country: '',
+    country: DEFAULT_COUNTRY,
     city: '',
     address: '',
     displayName: '',
@@ -177,14 +173,21 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
         event.preventDefault();
         setError('');
         setNotice('');
+        if (!form.country) {
+            setError('Choose a country.');
+            return;
+        }
         const emailError = validateEmailAddress(form.organizationEmail);
         if (emailError) {
             setError(emailError);
             return;
         }
-        if (form.organizationPhone && !isValidPhone(form.organizationPhone)) {
-            setError(PHONE_ERROR_MESSAGE);
-            return;
+        if (form.organizationPhone) {
+            const phoneError = validatePhone(form.organizationPhone, countryCodeFor(form.country));
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
         }
         setBusy('create');
         try {
@@ -362,43 +365,25 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                     <p className="text-xs text-turquoise-500">The admin account manages competitions, judges, and participants.</p>
                                 </div>
                                 {[
-                                    ['organizationName', 'Organization name', true],
-                                    ['organizationEmail', 'Organization email', true],
+                                    ['organizationName', 'Organization name *', true],
+                                    ['organizationEmail', 'Organization email *', true],
+                                    ['country', 'Country *', true],
                                     ['organizationPhone', 'Phone (optional)', false],
-                                    ['country', 'Country', false],
                                     ['city', 'City', false],
                                     ['address', 'Address (optional)', false],
-                                    ['displayName', 'Admin display name', true],
+                                    ['displayName', 'Admin display name *', true],
                                     ['username', 'Admin username (optional)', false],
-                                    ['password', 'Admin password', true],
+                                    ['password', 'Admin password *', true],
                                 ].map(([field, label, required]) => {
                                     const key = field as string;
                                     const maxLength =
                                         key === 'organizationEmail' ? MAX_EMAIL_LENGTH :
-                                        key === 'organizationPhone' ? MAX_PHONE_LENGTH :
                                         key === 'organizationName' ? MAX_ORGANIZATION_NAME_LENGTH :
                                         key === 'displayName' ? MAX_DISPLAY_NAME_LENGTH :
                                         key === 'username' ? MAX_USERNAME_LENGTH :
                                         key === 'address' ? MAX_ADDRESS_LENGTH :
                                         key === 'city' ? MAX_CITY_LENGTH :
-                                        key === 'country' ? MAX_COUNTRY_LENGTH :
                                         undefined;
-                                    const phoneProps =
-                                        key === 'organizationPhone'
-                                            ? {
-                                                  placeholder: PHONE_PLACEHOLDER,
-                                                  inputMode: 'tel' as const,
-                                                  autoComplete: 'tel',
-                                                  pattern: PHONE_PATTERN,
-                                                  title: `Format: ${PHONE_PLACEHOLDER}`,
-                                                  onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-                                                      setForm((prev) => ({ ...prev, organizationPhone: formatPhoneInput(event.target.value) })),
-                                              }
-                                            : {
-                                                  placeholder: label as string,
-                                                  onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-                                                      setForm({ ...form, [key]: event.target.value }),
-                                              };
                                     return (
                                     <div key={key}>
                                         <label className="admin-label">{label as string}</label>
@@ -413,6 +398,25 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                                 placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
                                                 autoComplete="new-password"
                                             />
+                                        ) : key === 'country' ? (
+                                            <SearchableSelect
+                                                value={form.country}
+                                                onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value, organizationPhone: '' }))}
+                                                placeholder="Choose a country"
+                                                className="admin-input w-full"
+                                            >
+                                                <option value="">Choose a country</option>
+                                                {getCountries().map((country) => (
+                                                    <option key={country.code} value={country.name}>{country.name}</option>
+                                                ))}
+                                            </SearchableSelect>
+                                        ) : key === 'organizationPhone' ? (
+                                            <PhoneInput
+                                                value={form.organizationPhone}
+                                                country={form.country}
+                                                onChange={(value) => setForm((prev) => ({ ...prev, organizationPhone: value }))}
+                                                className="admin-input w-full"
+                                            />
                                         ) : (
                                             <input
                                                 required={required as boolean}
@@ -421,9 +425,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                                     key === 'organizationEmail'
                                                         ? 'email'
                                                         : key === 'username'
-                                                          ? 'off'
-                                                          : key === 'organizationPhone'
-                                                            ? 'tel'
+                                                            ? 'off'
                                                             : undefined
                                                 }
                                                 autoCapitalize={key === 'username' ? 'none' : undefined}
@@ -431,7 +433,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                                 minLength={key === 'username' ? MIN_USERNAME_LENGTH : key === 'organizationName' ? 2 : undefined}
                                                 maxLength={maxLength}
                                                 value={(form as any)[key]}
-                                                {...phoneProps}
+                                                placeholder={label as string}
+                                                onChange={(event) => setForm({ ...form, [key]: event.target.value })}
                                                 className="admin-input w-full"
                                             />
                                         )}

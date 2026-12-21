@@ -10,6 +10,7 @@ import {
     optionalPhone,
     optionalString,
     readJson,
+    requiredCountry,
     requiredString,
     validatePassword,
 } from '@/lib/http';
@@ -19,7 +20,6 @@ import { sendVerificationEmail, shouldExposeDevLinks, verificationUrl } from '@/
 import {
     MAX_ADDRESS_LENGTH,
     MAX_CITY_LENGTH,
-    MAX_COUNTRY_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
     MAX_ORGANIZATION_NAME_LENGTH,
     MAX_USERNAME_LENGTH,
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
 
         const organizationName = requiredString(body.organizationName, 'organizationName', { min: 2, max: MAX_ORGANIZATION_NAME_LENGTH });
         const organizationEmail = normalizeEmail(body.organizationEmail);
-        const organizationPhone = optionalPhone(body.organizationPhone, 'organizationPhone');
-        const country = optionalString(body.country, 'country', { max: MAX_COUNTRY_LENGTH });
+        const country = requiredCountry(body.country, 'country');
+        const organizationPhone = optionalPhone(body.organizationPhone, 'organizationPhone', country);
         const city = optionalString(body.city, 'city', { max: MAX_CITY_LENGTH });
         const address = optionalString(body.address, 'address', { max: MAX_ADDRESS_LENGTH });
 

@@ -4,6 +4,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import RealtimeBadge from '@/components/RealtimeBadge';
 import ParticipantAvatar from '@/components/ParticipantAvatar';
 import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
+import PhoneInput from '@/components/PhoneInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -31,18 +32,13 @@ import { useSurahs } from '@/hooks/useSurahs';
 import { isRevisionCurrent } from '@/lib/live-revision';
 import { criterionCap, initialScoreValues, resetToFullMarks } from '@/lib/scoring';
 import { formatBirthdayInput, isValidBirthday, normalizeBirthday } from '@/lib/birthday';
-import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import {
     MAX_CITY_LENGTH,
     MAX_IDENTIFIER_LENGTH,
     MAX_NAME_LENGTH,
-    MAX_PHONE_LENGTH,
-    PHONE_ERROR_MESSAGE,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
-    formatPhoneInput,
-    isValidPhone,
+    validatePhone,
 } from '@/lib/validation';
 import {
     applyJudgeWorkspacePatch,
@@ -551,13 +547,20 @@ export default function JudgeConsole({
     const addParticipant = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!addForm.name.trim()) return;
+        if (!addForm.country) {
+            setError('Choose a country.');
+            return;
+        }
         if (addForm.birthday && !isValidBirthday(addForm.birthday)) {
             setError('Birthday must use DD/MM/YYYY format.');
             return;
         }
-        if (addForm.phone && !isValidPhone(addForm.phone)) {
-            setError(PHONE_ERROR_MESSAGE);
-            return;
+        if (addForm.phone) {
+            const phoneError = validatePhone(addForm.phone, countryCodeFor(addForm.country));
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
         }
         setBusy('add');
         setError('');
@@ -1225,30 +1228,25 @@ export default function JudgeConsole({
                                         title="Format: DD/MM/YYYY"
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     />
-                                    <input
-                                        placeholder={PHONE_PLACEHOLDER}
-                                        value={addForm.phone}
-                                        onChange={(event) => setAddForm({ ...addForm, phone: formatPhoneInput(event.target.value) })}
-                                        inputMode="tel"
-                                        autoComplete="tel"
-                                        maxLength={MAX_PHONE_LENGTH}
-                                        pattern={PHONE_PATTERN}
-                                        title={`Format: ${PHONE_PLACEHOLDER}`}
-                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
-                                    />
                                     <SearchableSelect
                                         value={addForm.country}
-                                        onChange={(event) => setAddForm({ ...addForm, country: event.target.value })}
+                                        onChange={(event) => setAddForm({ ...addForm, country: event.target.value, phone: '' })}
                                         placeholder="Country"
                                         className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
                                     >
-                                        <option value="">No country</option>
+                                        <option value="">Choose a country</option>
                                         {countries.map((country) => (
                                             <option key={country.code} value={country.name} className="bg-turquoise-950">
                                                 {country.name}
                                             </option>
                                         ))}
                                     </SearchableSelect>
+                                    <PhoneInput
+                                        value={addForm.phone}
+                                        country={addForm.country}
+                                        onChange={(value) => setAddForm({ ...addForm, phone: value })}
+                                        className="rounded-lg border border-turquoise-700/40 bg-turquoise-900/30 px-3 py-2 text-sm text-white focus:outline-none"
+                                    />
                                     <input
                                         placeholder="Bujumbura"
                                         maxLength={MAX_CITY_LENGTH}

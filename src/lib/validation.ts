@@ -1,3 +1,6 @@
+import { AsYouType, getCountryCallingCode, isSupportedCountry, parsePhoneNumberFromString } from 'libphonenumber-js';
+import type { CountryCode } from 'libphonenumber-js';
+
 export const MIN_USERNAME_LENGTH = 3;
 export const MAX_USERNAME_LENGTH = 32;
 export const MIN_PASSWORD_LENGTH = 6;
@@ -12,39 +15,80 @@ export const MAX_ADDRESS_LENGTH = 200;
 export const MAX_IDENTIFIER_LENGTH = 80;
 export const MAX_SURAH_NAME_LENGTH = 80;
 export const MAX_TOKEN_LENGTH = 200;
-export const MAX_PHONE_LENGTH = 16;
+export const MAX_PHONE_LENGTH = 24;
+export const PHONE_COUNTRY_REQUIRED_MESSAGE = 'Select a country before entering a phone number';
 
-export const PHONE_PREFIX = '+257';
-export const PHONE_PLACEHOLDER = '+257 69 35 23 15';
-export const PHONE_PATTERN = '\\+257 [1-9][0-9] [0-9]{2} [0-9]{2} [0-9]{2}';
-export const PHONE_ERROR_MESSAGE = `Phone must use the format ${PHONE_PLACEHOLDER}`;
-
-const PHONE_REGEX = new RegExp(`^${PHONE_PATTERN}$`);
-
-export function phoneDigits(value: string): string {
-    let digits = String(value ?? '').replace(/\D/g, '');
-    if (digits.startsWith('257')) digits = digits.slice(3);
-    digits = digits.replace(/^0+/, '');
-    return digits.slice(0, 8);
+function supportedCountry(countryCode: string | null | undefined): CountryCode | null {
+    const code = String(countryCode ?? '').trim().toUpperCase();
+    if (!code || !isSupportedCountry(code as CountryCode)) return null;
+    return code as CountryCode;
 }
 
-export function formatPhoneInput(value: string): string {
+export function supportsPhoneCountry(countryCode: string | null | undefined): boolean {
+    return supportedCountry(countryCode) !== null;
+}
+
+export function phonePlaceholder(countryCode: string | null | undefined): string {
+    const code = supportedCountry(countryCode);
+    if (!code) return 'Select a country first';
+    if (code === 'BI') return '+257 69 35 23 15';
+    try {
+        return `+${getCountryCallingCode(code)} ...`;
+    } catch {
+        return 'Phone number';
+    }
+}
+
+export function formatPhoneInput(value: string, countryCode?: string | null): string {
     const raw = String(value ?? '');
+    const code = supportedCountry(countryCode);
+    if (!code) return '';
     if (!raw.trim()) return '';
-    const digits = phoneDigits(raw);
+    const digits = raw.replace(/\D/g, '');
     if (!digits) return '';
-    const groups = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean);
-    return `${PHONE_PREFIX} ${groups.join(' ')}`;
+
+    const callingCode = getCountryCallingCode(code);
+    let international: string;
+    if (raw.trim().startsWith('+')) {
+        international = `+${digits}`;
+    } else {
+        const maybeInternational = digits.startsWith(callingCode)
+            ? parsePhoneNumberFromString(`+${digits}`)
+            : undefined;
+        if (maybeInternational && maybeInternational.isValid() && maybeInternational.country === code) {
+            international = `+${digits}`;
+        } else {
+            const national = digits.replace(/^0+/, '');
+            if (!national) return '';
+            international = `+${callingCode}${national}`;
+        }
+    }
+    return new AsYouType(code).input(international);
 }
 
-export function isValidPhone(value: string): boolean {
-    return PHONE_REGEX.test(String(value ?? '').trim());
-}
-
-export function validatePhone(value: string): string | null {
+export function validatePhone(value: string, countryCode: string | null | undefined): string | null {
     const phone = String(value ?? '').trim();
     if (!phone) return 'Phone is required';
-    return isValidPhone(phone) ? null : PHONE_ERROR_MESSAGE;
+    if (!String(countryCode ?? '').trim()) return PHONE_COUNTRY_REQUIRED_MESSAGE;
+    const code = supportedCountry(countryCode);
+    if (!code) return 'Phone numbers are not supported for the selected country';
+
+    const parsed = parsePhoneNumberFromString(phone);
+    if (!parsed || !parsed.isValid()) {
+        return `Enter a valid phone number for the selected country (format: ${phonePlaceholder(code)})`;
+    }
+    if (parsed.country !== code) {
+        return 'Phone number does not match the selected country';
+    }
+    const canonical = parsed.formatInternational();
+    if (phone !== canonical) {
+        return `Phone must use the format ${canonical}`;
+    }
+    return null;
+}
+
+export function isValidPhone(value: string, countryCode?: string | null): boolean {
+    return validatePhone(value, countryCode) === null;
 }
 
 const EMAIL_REGEX = /^(?=.{3,200}$)(?=.{1,64}@)(?!.*\.\.)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{2,59})$/i;

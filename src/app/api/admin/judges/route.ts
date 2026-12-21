@@ -4,6 +4,7 @@ import {
     handleRoute,
     HttpError,
     normalizeUsername,
+    optionalCountry,
     optionalEmail,
     optionalPhone,
     optionalString,
@@ -97,7 +98,8 @@ export async function POST(request: Request) {
 
         const displayName = requiredString(body.displayName, 'displayName', { min: 2, max: MAX_DISPLAY_NAME_LENGTH });
         const email = optionalEmail(body.email, 'email');
-        const phone = optionalPhone(body.phone, 'phone');
+        const country = optionalCountry(body.country, 'country');
+        const phone = optionalPhone(body.phone, 'phone', country);
 
         const requestedUsername = optionalString(body.username, 'username', { max: MAX_USERNAME_LENGTH });
         const username = requestedUsername

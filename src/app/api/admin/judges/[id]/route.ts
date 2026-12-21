@@ -4,6 +4,7 @@ import {
     handleRoute,
     HttpError,
     normalizeUsername,
+    optionalCountry,
     optionalEmail,
     optionalPhone,
     optionalString,
@@ -26,7 +27,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
             data.displayName = optionalString(body.displayName, 'displayName', { max: MAX_DISPLAY_NAME_LENGTH });
         }
         if (body.email !== undefined) data.email = optionalEmail(body.email, 'email');
-        if (body.phone !== undefined) data.phone = optionalPhone(body.phone, 'phone');
+        if (body.phone !== undefined) {
+            const country = optionalCountry(body.country, 'country');
+            data.phone = optionalPhone(body.phone, 'phone', country);
+        }
         if (body.username !== undefined) {
             const username = normalizeUsername(body.username);
             const existing = await prisma.user.findFirst({

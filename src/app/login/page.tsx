@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, LockKeyhole, UserRound } from 'lucide-react';
+import { ArrowLeft, Loader2, LockKeyhole, UserRound } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
 import { MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH, MIN_USERNAME_LENGTH } from '@/lib/validation';
 
@@ -158,7 +158,14 @@ export default function LoginPage() {
                     </div>
                 </div>
 
-                <p className="text-center text-xs text-turquoise-700 mt-6">
+                <Link
+                    href="/"
+                    className="mt-6 flex items-center justify-center gap-2 text-xs text-turquoise-400 hover:text-gold-300"
+                >
+                    <ArrowLeft size={14} /> Back to homepage
+                </Link>
+
+                <p className="text-center text-xs text-turquoise-700 mt-3">
                     <Link href="/results" className="hover:text-turquoise-400">Browse public leaderboards</Link>
                 </p>
             </div>

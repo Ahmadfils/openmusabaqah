@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
+import { countryCodeFor } from '@/lib/countries';
 import {
+    MAX_COUNTRY_LENGTH,
     MAX_EMAIL_LENGTH,
     MAX_PASSWORD_LENGTH,
     MAX_PHONE_LENGTH,
     MAX_USERNAME_LENGTH,
     MIN_PASSWORD_LENGTH,
     MIN_USERNAME_LENGTH,
-    PHONE_ERROR_MESSAGE,
-    isValidPhone,
+    PHONE_COUNTRY_REQUIRED_MESSAGE,
     validateEmailAddress,
+    validatePhone,
 } from '@/lib/validation';
 
 export class HttpError extends Error {
@@ -137,7 +139,25 @@ export function optionalEmail(value: unknown, field = 'email'): string | null {
     return email;
 }
 
-export function optionalPhone(value: unknown, field = 'phone'): string | null {
+export function requiredCountry(value: unknown, field = 'country'): string {
+    const country = requiredString(value, field, { min: 2, max: MAX_COUNTRY_LENGTH });
+    if (!countryCodeFor(country)) throw new HttpError(400, 'Select a valid country');
+    return country;
+}
+
+export function optionalCountry(value: unknown, field = 'country'): string | null {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'string') throw new HttpError(400, `${field} must be a string`);
+    const country = value.trim();
+    if (!country) return null;
+    if (country.length > MAX_COUNTRY_LENGTH) {
+        throw new HttpError(400, `${field} must be at most ${MAX_COUNTRY_LENGTH} characters`);
+    }
+    if (!countryCodeFor(country)) throw new HttpError(400, 'Select a valid country');
+    return country;
+}
+
+export function optionalPhone(value: unknown, field = 'phone', country?: unknown): string | null {
     if (value === undefined || value === null) return null;
     if (typeof value !== 'string') throw new HttpError(400, `${field} must be a string`);
     const phone = value.trim();
@@ -145,7 +165,12 @@ export function optionalPhone(value: unknown, field = 'phone'): string | null {
     if (phone.length > MAX_PHONE_LENGTH) {
         throw new HttpError(400, `${field} must be at most ${MAX_PHONE_LENGTH} characters`);
     }
-    if (!isValidPhone(phone)) throw new HttpError(400, PHONE_ERROR_MESSAGE);
+    const countryValue = typeof country === 'string' ? country.trim() : '';
+    if (!countryValue) throw new HttpError(400, PHONE_COUNTRY_REQUIRED_MESSAGE);
+    const countryCode = countryCodeFor(countryValue);
+    if (!countryCode) throw new HttpError(400, 'Select a valid country before entering a phone number');
+    const error = validatePhone(phone, countryCode);
+    if (error) throw new HttpError(400, error);
     return phone;
 }
 

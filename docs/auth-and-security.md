@@ -5,7 +5,7 @@
 - Passwords are hashed with Node's built-in `crypto.scryptSync` (N=16384 default, 64-byte key, 16-byte random salt).
 - Stored format: `scrypt$<saltHex>$<hashHex>`.
 - Verification re-derives the hash and compares with `crypto.timingSafeEqual`.
-- Password policy: 8–128 characters, at least one letter and one digit.
+- Password policy: 6–128 characters (matching `validatePassword` in `src/lib/validation.ts` / `src/lib/http.ts`).
 
 ## Sessions
 
@@ -41,12 +41,15 @@ Incrementing `sessionVersion` invalidates every existing token for that user on 
 
 ## Login rate limiting
 
-`src/lib/login-rate-limit.ts` keeps an in-memory map of failures keyed by `clientIp:username`.
+`src/lib/login-rate-limit.ts` keeps an in-memory map of failures keyed by IP + username and by IP, using the shared helper in `src/lib/rate-limit.ts`.
 
 - Window: 15 minutes.
-- Maximum: 10 failed attempts.
-- Successful login clears the counter.
+- Maximum: 5 failed attempts per IP + username, and 20 failed attempts per IP across usernames.
+- Successful login clears only the IP + username counter.
+- Password reset requests and verification resend are throttled at 5 requests per 15 minutes per IP.
 - Client IP comes from `x-forwarded-for` (first value) or `x-real-ip`.
+
+Live stage code entry is limited by `src/lib/live-code-rate-limit.ts`: 5 attempts per 10 minutes per IP + competition, and 15 attempts per 10 minutes per IP across competitions. Invalid formats and unavailable-stage responses count as failures. See [mdr.md](./mdr.md) for all validation and rate-limit requirements.
 
 Limitations: the counter is per process, so a multi-instance deployment effectively multiplies the limit. Replace with a shared store (Redis) if stricter protection is required.
 

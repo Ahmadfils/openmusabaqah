@@ -16,7 +16,7 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 1. **Organization onboarding** — `/signup` creates an organization and its first admin in a single transaction and signs the admin in.
 2. **Competition management** — admins create competitions, groups, question batches, scoring criteria, leaderboards, and judge accounts. Judges are attached per competition.
 3. **Judge credentials** — admins can create judges with a custom or generated username/password, reset passwords (generated or chosen), and disable/enable access. Password changes and disabling increment `sessionVersion`, invalidating existing cookies.
-4. **Public registration** — when enabled, `/register/[slug]` collects name, birthday (DD/MM/YYYY), one desired group selected through a searchable picker, an optional Level (surah), country (searchable, default Burundi), city, optional phone, and an optional passport photo. Registrations arrive as `PENDING` with a reference code; admins approve or reject.
+4. **Public registration** — when enabled, `/register/[slug]` collects name, birthday (DD/MM/YYYY), one desired group selected through a searchable picker, an optional Level (surah), country first (searchable, required, default Burundi), city, optional phone formatted and validated for the selected country, and an optional passport photo. Registrations arrive as `PENDING` with a reference code; admins approve or reject.
 5. **Independent judging** — each judge submits one score per participant. The turn completes when every active assigned judge has submitted. Admins can submit an official score that is included in the average but does not count toward completion. Judged participants can be reopened for a clean new attempt without deleting history.
 6. **Participant and batch management** — admins and assigned judges can search/paginate participants, add/edit/delete them, assign groups/batches, activate the on-stage participant, and toggle the judged flag.
 7. **Per-group leaderboards** — `PUBLIC`, `PRIVATE`, or `HIDDEN_POINTS`, with group tabs. Ranks restart inside each group; groups are never combined.
@@ -31,6 +31,7 @@ OpenMusabaqa is a multi-organization Quran competition platform. Organizations r
 | [architecture.md](./architecture.md) | System structure, request pipeline, tenant isolation, real-time strategy |
 | [data-model.md](./data-model.md) | Prisma models, enums, relationships, invariants |
 | [auth-and-security.md](./auth-and-security.md) | Password hashing, sessions, revocation, rate limiting, guards |
+| [mdr.md](./mdr.md) | Minimum Data Requirements (MDR): field lengths, real-email rules, country-driven phone format, rate limits |
 | [flows.md](./flows.md) | End-to-end product flows for every role |
 | [api-reference.md](./api-reference.md) | Every HTTP endpoint, payload, and response |
 | [setup-and-seed.md](./setup-and-seed.md) | Environment, database setup, seeding, scripts, troubleshooting |

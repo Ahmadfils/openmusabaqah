@@ -7,6 +7,7 @@ import {
     optionalPhone,
     optionalString,
     readJson,
+    requiredCountry,
     requiredString,
 } from '@/lib/http';
 import { createParticipant, updateParticipant } from '@/lib/participants';
@@ -55,13 +56,15 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
         const surahName = surahNumber ? optionalString(body.surahName, 'surahName', { max: 80 }) : null;
         const birthday = parseRequiredBirthday(body.birthday);
         const photo = parseOptionalPhoto(body.photo);
+        const country = requiredCountry(body.country, 'country');
+        const phone = optionalPhone(body.phone, 'phone', country);
 
         let participant = await createParticipant(competition.id, {
             name: requiredString(body.name, 'name', { min: 1, max: 120 }),
             birthday,
-            country: requiredString(body.country, 'country', { min: 1, max: 80 }),
+            country,
             city: requiredString(body.city, 'city', { min: 1, max: 80 }),
-            phone: optionalPhone(body.phone, 'phone'),
+            phone,
             surahNumber,
             surahName,
             desiredGroupIds,

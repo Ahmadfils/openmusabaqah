@@ -5,8 +5,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Building2, CheckCircle2, Loader2, LockKeyhole, Mail, Phone, UserRound, ArrowLeft } from 'lucide-react';
 import PasswordInput from '@/components/PasswordInput';
+import PhoneInput from '@/components/PhoneInput';
 import SearchableSelect from '@/components/SearchableSelect';
-import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import {
     MAX_ADDRESS_LENGTH,
     MAX_CITY_LENGTH,
@@ -14,13 +15,9 @@ import {
     MAX_EMAIL_LENGTH,
     MAX_ORGANIZATION_NAME_LENGTH,
     MAX_PASSWORD_LENGTH,
-    MAX_PHONE_LENGTH,
     MAX_USERNAME_LENGTH,
     MIN_PASSWORD_LENGTH,
     MIN_USERNAME_LENGTH,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
-    formatPhoneInput,
     validateEmailAddress,
     validatePhone,
 } from '@/lib/validation';
@@ -50,13 +47,17 @@ export default function OrganizationSignupPage() {
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         setError('');
+        if (!form.country) {
+            setError('Choose a country.');
+            return;
+        }
         const emailError = validateEmailAddress(form.organizationEmail);
         if (emailError) {
             setError(emailError);
             return;
         }
         if (form.organizationPhone) {
-            const phoneError = validatePhone(form.organizationPhone);
+            const phoneError = validatePhone(form.organizationPhone, countryCodeFor(form.country));
             if (phoneError) {
                 setError(phoneError);
                 return;
@@ -165,31 +166,10 @@ export default function OrganizationSignupPage() {
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="admin-label">Phone</label>
-                                    <div className="relative">
-                                        <Phone size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
-                                        <input
-                                            value={form.organizationPhone}
-                                            onChange={(event) => setForm((prev) => ({ ...prev, organizationPhone: formatPhoneInput(event.target.value) }))}
-                                            className="admin-input pl-11"
-                                            placeholder={PHONE_PLACEHOLDER}
-                                            inputMode="tel"
-                                            autoComplete="tel"
-                                            maxLength={MAX_PHONE_LENGTH}
-                                            pattern={PHONE_PATTERN}
-                                            title={`Format: ${PHONE_PLACEHOLDER}`}
-                                        />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className="admin-label">Address</label>
-                                    <input maxLength={MAX_ADDRESS_LENGTH} value={form.address} onChange={update('address')} className="admin-input" placeholder="Street / district" />
-                                </div>
-                                <div>
-                                    <label className="admin-label">Country</label>
+                                    <label className="admin-label">Country *</label>
                                     <SearchableSelect
                                         value={form.country}
-                                        onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value }))}
+                                        onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value, organizationPhone: '' }))}
                                         placeholder="Choose a country"
                                         className="admin-input w-full"
                                     >
@@ -200,6 +180,22 @@ export default function OrganizationSignupPage() {
                                             </option>
                                         ))}
                                     </SearchableSelect>
+                                </div>
+                                <div>
+                                    <label className="admin-label">Phone</label>
+                                    <div className="relative">
+                                        <Phone size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-turquoise-500" />
+                                        <PhoneInput
+                                            value={form.organizationPhone}
+                                            country={form.country}
+                                            onChange={(value) => setForm((prev) => ({ ...prev, organizationPhone: value }))}
+                                            className="admin-input pl-11"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="admin-label">Address</label>
+                                    <input maxLength={MAX_ADDRESS_LENGTH} value={form.address} onChange={update('address')} className="admin-input" placeholder="Street / district" />
                                 </div>
                                 <div>
                                     <label className="admin-label">City</label>

@@ -50,3 +50,12 @@ export function getCountries(): CountryOption[] {
     })).sort((left, right) => left.name.localeCompare(right.name));
     return cached;
 }
+
+export function countryCodeFor(country: string | null | undefined): string | null {
+    const needle = String(country ?? '').trim().toLowerCase();
+    if (!needle) return null;
+    const match = getCountries().find(
+        (option) => option.name.toLowerCase() === needle || option.code.toLowerCase() === needle,
+    );
+    return match?.code ?? null;
+}

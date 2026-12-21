@@ -3,6 +3,7 @@
 import SearchableSelect from '@/components/SearchableSelect';
 import ParticipantAvatar from '@/components/ParticipantAvatar';
 import ParticipantPhotoInput from '@/components/ParticipantPhotoInput';
+import PhoneInput from '@/components/PhoneInput';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, CheckCircle2, Download, Edit3, FileSpreadsheet, FileText, Loader2, Plus, RotateCcw, Save, Trash2, UserCheck, UserX, X } from 'lucide-react';
 import { del, errorMessage, post, put } from '@/lib/client-api';
@@ -11,7 +12,7 @@ import { usePolling } from '@/hooks/usePolling';
 import { useSurahs } from '@/hooks/useSurahs';
 import { loadIconDataUrl, slugify } from '@/lib/export-client';
 import { formatBirthdayInput, isValidBirthday, normalizeBirthday } from '@/lib/birthday';
-import { DEFAULT_COUNTRY, getCountries } from '@/lib/countries';
+import { DEFAULT_COUNTRY, countryCodeFor, getCountries } from '@/lib/countries';
 import { participantPhotoDownloadUrl, participantPhotoUrl } from '@/lib/photo-url';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
@@ -19,12 +20,8 @@ import {
     MAX_CITY_LENGTH,
     MAX_IDENTIFIER_LENGTH,
     MAX_NAME_LENGTH,
-    MAX_PHONE_LENGTH,
-    PHONE_ERROR_MESSAGE,
-    PHONE_PATTERN,
-    PHONE_PLACEHOLDER,
     formatPhoneInput,
-    isValidPhone,
+    validatePhone,
 } from '@/lib/validation';
 
 type ParticipantForm = {
@@ -302,13 +299,20 @@ export default function ParticipantsTab({
     const create = async (event: React.FormEvent) => {
         event.preventDefault();
         setError('');
+        if (!form.country) {
+            setError('Choose a country.');
+            return;
+        }
         if (form.birthday && !isValidBirthday(form.birthday)) {
             setError('Birthday must use DD/MM/YYYY format.');
             return;
         }
-        if (form.phone && !isValidPhone(form.phone)) {
-            setError(PHONE_ERROR_MESSAGE);
-            return;
+        if (form.phone) {
+            const phoneError = validatePhone(form.phone, countryCodeFor(form.country));
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
         }
         setBusy('create');
         try {
@@ -338,7 +342,9 @@ export default function ParticipantsTab({
             birthday: participant.birthday || '',
             country: participant.country || DEFAULT_COUNTRY,
             city: participant.city || '',
-            phone: participant.phone ? formatPhoneInput(participant.phone) : '',
+            phone: participant.phone
+                ? formatPhoneInput(participant.phone, countryCodeFor(participant.country || DEFAULT_COUNTRY))
+                : '',
             groupId: participant.groupId || '',
             surahNumber: participant.surahNumber?.toString() || '',
             surahName: participant.surahName || '',
@@ -350,13 +356,20 @@ export default function ParticipantsTab({
         event.preventDefault();
         if (!editing) return;
         setError('');
+        if (!editForm.country) {
+            setError('Choose a country.');
+            return;
+        }
         if (editForm.birthday && !isValidBirthday(editForm.birthday)) {
             setError('Birthday must use DD/MM/YYYY format.');
             return;
         }
-        if (editForm.phone && !isValidPhone(editForm.phone)) {
-            setError(PHONE_ERROR_MESSAGE);
-            return;
+        if (editForm.phone) {
+            const phoneError = validatePhone(editForm.phone, countryCodeFor(editForm.country));
+            if (phoneError) {
+                setError(phoneError);
+                return;
+            }
         }
         setBusy('edit');
         try {
@@ -483,10 +496,10 @@ export default function ParticipantsTab({
                         </SearchableSelect>
                     </div>
                     <div>
-                        <label className="admin-label">Country</label>
+                        <label className="admin-label">Country *</label>
                         <SearchableSelect
                             value={form.country}
-                            onChange={(event) => setForm({ ...form, country: event.target.value })}
+                            onChange={(event) => setForm({ ...form, country: event.target.value, phone: '' })}
                             placeholder="Choose a country"
                             className="admin-input w-full"
                         >
@@ -497,22 +510,17 @@ export default function ParticipantsTab({
                         </SearchableSelect>
                     </div>
                     <div>
-                        <label className="admin-label">City</label>
-                        <input maxLength={MAX_CITY_LENGTH} value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
+                        <label className="admin-label">Phone</label>
+                        <PhoneInput
+                            value={form.phone}
+                            country={form.country}
+                            onChange={(value) => setForm({ ...form, phone: value })}
+                            className="admin-input"
+                        />
                     </div>
                     <div>
-                        <label className="admin-label">Phone</label>
-                        <input
-                            value={form.phone}
-                            onChange={(event) => setForm({ ...form, phone: formatPhoneInput(event.target.value) })}
-                            className="admin-input"
-                            placeholder={PHONE_PLACEHOLDER}
-                            inputMode="tel"
-                            autoComplete="tel"
-                            maxLength={MAX_PHONE_LENGTH}
-                            pattern={PHONE_PATTERN}
-                            title={`Format: ${PHONE_PLACEHOLDER}`}
-                        />
+                        <label className="admin-label">City</label>
+                        <input maxLength={MAX_CITY_LENGTH} value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                     </div>
                     <div>
                         <label className="admin-label">Level</label>
@@ -744,10 +752,10 @@ export default function ParticipantsTab({
                                 />
                             </div>
                             <div>
-                                <label className="admin-label">Country</label>
+                                <label className="admin-label">Country *</label>
                                 <SearchableSelect
                                     value={editForm.country}
-                                    onChange={(event) => setEditForm({ ...editForm, country: event.target.value })}
+                                    onChange={(event) => setEditForm({ ...editForm, country: event.target.value, phone: '' })}
                                     placeholder="Choose a country"
                                     className="admin-input w-full"
                                 >
@@ -758,22 +766,17 @@ export default function ParticipantsTab({
                                 </SearchableSelect>
                             </div>
                             <div>
-                                <label className="admin-label">City</label>
-                                <input maxLength={MAX_CITY_LENGTH} value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
+                                <label className="admin-label">Phone</label>
+                                <PhoneInput
+                                    value={editForm.phone}
+                                    country={editForm.country}
+                                    onChange={(value) => setEditForm({ ...editForm, phone: value })}
+                                    className="admin-input"
+                                />
                             </div>
                             <div>
-                                <label className="admin-label">Phone</label>
-                                <input
-                                    value={editForm.phone}
-                                    onChange={(event) => setEditForm({ ...editForm, phone: formatPhoneInput(event.target.value) })}
-                                    className="admin-input"
-                                    placeholder={PHONE_PLACEHOLDER}
-                                    inputMode="tel"
-                                    autoComplete="tel"
-                                    maxLength={MAX_PHONE_LENGTH}
-                                    pattern={PHONE_PATTERN}
-                                    title={`Format: ${PHONE_PLACEHOLDER}`}
-                                />
+                                <label className="admin-label">City</label>
+                                <input maxLength={MAX_CITY_LENGTH} value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} className="admin-input" placeholder="Bujumbura" />
                             </div>
                             <div>
                                 <label className="admin-label">Group</label>
