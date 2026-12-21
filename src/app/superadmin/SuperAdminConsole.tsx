@@ -22,6 +22,7 @@ import PasswordInput from '@/components/PasswordInput';
 import PhoneInput from '@/components/PhoneInput';
 import CmsEditor from './CmsEditor';
 import DashboardTab from './DashboardTab';
+import ExportButtons from './ExportButtons';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
@@ -278,6 +279,15 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
 
     const title = view === 'cms' ? 'Landing page CMS' : view === 'users' ? 'Users' : view === 'organizations' ? 'Organizations' : 'Dashboard';
 
+    const orgExportParams = new URLSearchParams();
+    if (debouncedOrgSearch) orgExportParams.set('q', debouncedOrgSearch);
+    if (orgActive) orgExportParams.set('active', orgActive);
+
+    const userExportParams = new URLSearchParams();
+    if (debouncedUserSearch) userExportParams.set('q', debouncedUserSearch);
+    if (userRole) userExportParams.set('role', userRole);
+    if (userActive) userExportParams.set('active', userActive);
+
     return (
         <main className="min-h-screen p-4 md:p-8">
             <div className="mx-auto max-w-6xl space-y-6">
@@ -364,6 +374,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                 <option value="true">Active</option>
                                 <option value="false">Disabled</option>
                             </SearchableSelect>
+                            <ExportButtons kind="organizations" query={orgExportParams.toString()} onError={setError} />
                             <button
                                 onClick={() => setShowCreate((value) => !value)}
                                 className="flex items-center gap-2 rounded-xl border border-gold-500/30 px-3 py-2 text-xs font-semibold text-gold-300 hover:bg-gold-500/10"
@@ -558,6 +569,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                                 <option value="true">Active</option>
                                 <option value="false">Disabled</option>
                             </SearchableSelect>
+                            <ExportButtons kind="users" query={userExportParams.toString()} onError={setError} />
                         </ListToolbar>
 
                         {usersLoading ? (

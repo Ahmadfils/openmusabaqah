@@ -23,39 +23,15 @@ import {
 } from '@/lib/validation';
 import { requireRole } from '@/lib/access';
 import { uniqueOrganizationSlug, uniqueUsername } from '@/lib/identifiers';
-import { paged, parseBooleanFilter, parsePagination, parseSearch } from '@/lib/list-query';
+import { paged, parsePagination } from '@/lib/list-query';
+import { parseOrganizationFilters } from '@/lib/superadmin-filters';
 
 export async function GET(request: Request) {
     return handleRoute(async () => {
         await requireRole('SUPERADMIN');
         const { searchParams } = new URL(request.url);
         const { page, pageSize, skip, take } = parsePagination(searchParams);
-        const search = parseSearch(searchParams);
-        const active = parseBooleanFilter(searchParams, 'active');
-
-        const where = {
-            ...(active !== null ? { isActive: active } : {}),
-            ...(search
-                ? {
-                      OR: [
-                          { name: { contains: search, mode: 'insensitive' as const } },
-                          { email: { contains: search, mode: 'insensitive' as const } },
-                          {
-                              users: {
-                                  some: {
-                                      role: 'ADMIN' as const,
-                                      OR: [
-                                          { displayName: { contains: search, mode: 'insensitive' as const } },
-                                          { username: { contains: search, mode: 'insensitive' as const } },
-                                          { email: { contains: search, mode: 'insensitive' as const } },
-                                      ],
-                                  },
-                              },
-                          },
-                      ],
-                  }
-                : {}),
-        };
+        const { where } = parseOrganizationFilters(searchParams);
 
         const [organizations, total] = await Promise.all([
             prisma.organization.findMany({
