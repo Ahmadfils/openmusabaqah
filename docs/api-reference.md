@@ -497,6 +497,10 @@ Only `judged` participants receive an `average` and a `rank`. In `HIDDEN_POINTS`
 
 ## Superadmin
 
+### `GET /api/superadmin/backup`
+
+Superadmin. Downloads a JSON snapshot (`Content-Disposition: attachment`) of platform data: organizations, users (including password hashes), competitions, groups, questions, participants, judge assignments, scores, newsletter subscribers, email logs, live states, and CMS content. Ephemeral password-reset and email-verification tokens are omitted. Response includes `generatedAt`, `generatedBy`, per-model `counts`, and `data`.
+
 ### `GET /api/superadmin/organizations?q=...&active=...&page=...&pageSize=...`
 
 Superadmin. Paginated organizations with admins, user counts, and competition counts. `q` searches organization name/email and admin display name/username/email. `active=true|false` filters status. Response: `{ items, total, page, pageSize, totalPages }`.
