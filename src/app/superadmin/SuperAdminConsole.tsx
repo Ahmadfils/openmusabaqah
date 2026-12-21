@@ -24,6 +24,7 @@ import CmsEditor from './CmsEditor';
 import DashboardTab from './DashboardTab';
 import ExportButtons from './ExportButtons';
 import BackupButton from './BackupButton';
+import RestoreBackupButton from './RestoreBackupButton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
@@ -308,6 +309,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                             Home
                         </Link>
                         <BackupButton onError={setError} onDone={setNotice} />
+                        <RestoreBackupButton onError={setError} onDone={setNotice} />
                         <button onClick={logout} className="rounded-lg border border-white/10 p-2 text-turquoise-400 hover:bg-white/10 hover:text-white" title="Sign out">
                             <LogOut size={16} />
                         </button>

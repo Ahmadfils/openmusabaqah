@@ -503,6 +503,15 @@ Superadmin. Downloads a database backup with `Content-Disposition: attachment`. 
 
 If `pg_dump` is unavailable or fails — for example in a Vercel serverless runtime, which does not ship PostgreSQL client binaries — the route falls back to a JSON snapshot of platform data: organizations, users (including password hashes), competitions, groups, questions, participants, judge assignments, scores, newsletter subscribers, email logs, live states, and CMS content, with `X-Backup-Format: json`. Ephemeral password-reset and email-verification tokens are omitted from the JSON snapshot.
 
+### `POST /api/superadmin/backup/restore`
+
+Superadmin. `multipart/form-data` with `file` (JSON snapshot or pg_dump plain SQL, maximum 25 MB) and `confirm=RESTORE`. Replaces all platform data, so the confirmation field is mandatory and invalid backups are rejected before deletion.
+
+- **JSON snapshot:** validates format/version, table arrays, counts, and requires at least one `SUPERADMIN` account, then replaces all domain rows inside one Prisma transaction. Returns `{ ok, format: "json", fileName, restoredAt, counts }`.
+- **SQL backup:** validates the pg_dump header and pipes the file into `psql` (`PSQL_PATH` or `psql` on `PATH`) with `--single-transaction` and `ON_ERROR_STOP=on` against `DIRECT_URL` (or `DATABASE_URL`). Returns `503` when `psql` is unavailable or the restore fails. Returns `{ ok, format: "pg_dump", fileName, restoredAt }`.
+
+After restoring, the superadmin portal reloads and may require signing in again if the restored backup uses a different superadmin account.
+
 ### `GET /api/superadmin/organizations?q=...&active=...&page=...&pageSize=...`
 
 Superadmin. Paginated organizations with admins, user counts, and competition counts. `q` searches organization name/email and admin display name/username/email. `active=true|false` filters status. Response: `{ items, total, page, pageSize, totalPages }`.

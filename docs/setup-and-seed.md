@@ -21,6 +21,7 @@ cp .env.example .env
 | `NEXT_PUBLIC_APP_URL` | Recommended | Base URL used when the admin UI renders public links |
 | `AUTH_SECRET` | Yes in production | HMAC secret for session cookies, minimum 16 characters |
 | `PG_DUMP_PATH` | No | Path to a `pg_dump` binary; defaults to `pg_dump` on `PATH`. Used by the superadmin SQL backup when available. |
+| `PSQL_PATH` | No | Path to a `psql` binary; defaults to `psql` on `PATH`. Used to restore plain SQL backups when available. |
 
 Generate a secret:
 

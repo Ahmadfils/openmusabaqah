@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleRoute } from '@/lib/http';
 import { requireRole } from '@/lib/access';
-import { dumpDatabaseWithPgDump } from '@/lib/pg-dump';
+import { dumpDatabaseWithPgDump } from '@/lib/pg-tools';
 
 export const runtime = 'nodejs';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPgDumpInvocation, dumpDatabaseWithPgDump } from '../src/lib/pg-dump.ts';
+import { buildPgDumpInvocation, buildPsqlInvocation, dumpDatabaseWithPgDump } from '../src/lib/pg-tools.ts';
 
 test('pg_dump arguments keep credentials and target the public schema', () => {
     const invocation = buildPgDumpInvocation(
@@ -34,6 +34,19 @@ test('pg_dump honors PG_DUMP_PATH and rejects invalid URLs', () => {
     assert.equal(invocation.args[invocation.args.indexOf('--port') + 1], '5432');
     assert.equal(buildPgDumpInvocation('mysql://user:pass@localhost/app'), null);
     assert.equal(buildPgDumpInvocation('not a url'), null);
+});
+
+test('psql restore invocation is single-transaction and stops on errors', () => {
+    const invocation = buildPsqlInvocation('postgresql://postgres.abc:secret@db.example.com:5432/postgres?sslmode=require', {
+        PSQL_PATH: '/opt/postgres/bin/psql',
+    });
+    assert.ok(invocation);
+    assert.equal(invocation.command, '/opt/postgres/bin/psql');
+    assert.equal(invocation.env.PGPASSWORD, 'secret');
+    assert.ok(invocation.args.includes('--single-transaction'));
+    assert.ok(invocation.args.includes('ON_ERROR_STOP=on'));
+    assert.ok(invocation.args.includes('--no-password'));
+    assert.equal(invocation.args[invocation.args.indexOf('--dbname') + 1], 'postgres');
 });
 
 test('missing pg_dump returns null so the route can fall back', async () => {
