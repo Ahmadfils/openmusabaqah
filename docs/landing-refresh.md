@@ -26,7 +26,7 @@ Branch: `feat/landing-page`
 
 - Removed the Admin console and Platform console links from the footer.
 - Hero preview: the card under the images is gone; a single floating trophy icon sits on the image as a top-right tag, and the “Verified” caption is at the bottom-left.
-- Gallery now uses the eight `musabaqa-*.jpeg` photos (`musabaqa-1` through `musabaqa-7`, plus `musabaqa-9`); the placeholder `gallery-*.svg` files were deleted, and titles/captions no longer overlay the images.
+- Gallery now uses the nine `musabaqa-*.jpeg` photos (`musabaqa-1` through `musabaqa-7`, `musabaqa-9`, and `musabaqa-10`); the placeholder `gallery-*.svg` files were deleted, and titles/captions no longer overlay the images.
 - Timeline replaced with the real milestones (Platform MVP → First musabaqa at Bujumbura Q. Asiatique → live stages/public portals → Appropriation of Bujumbura Ngagara Q.10 at the end of March 2026 → multi-organization platform, October 2026).
 - Stats replaced with real database counts: 3 competitions, 52 participants, 128 questions recited, 2 organizations.
 - `/signup` now has a “Back to home” link and a Burundian phone placeholder (`+257 79 123 456`).

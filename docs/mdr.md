@@ -42,6 +42,8 @@ Client inputs enforce these limits with HTML `maxLength`/`minLength`; the server
   - The saved value must equal the canonical international format exactly (`formatInternational()`), including spaces and the international dial prefix.
   - Example (Burundi): `+257 69 35 23 15`.
   - As the user types, the input is formatted live using `AsYouType` for the selected country (national trunk prefixes such as a leading `0` are handled).
+  - The input caps national digits at the country's metadata maximum length, ignores extra digits, and clears pasted numbers whose calling code does not match the selected country.
+  - Extensions are rejected; the stored value must be a plain phone number in canonical international format.
 - Phone remains optional on registration/participant forms, but any non-empty phone must include a valid country; server APIs reject a phone without a country.
 - Territories without phone-number metadata (`AQ`, `BV`, `GS`, `HM`, `PN`, `TF`, `UM`) cannot store a phone number; the field is disabled for those selections.
 - Phone values are validated after `country` is parsed on the server and stored in the canonical international format.

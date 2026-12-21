@@ -162,7 +162,7 @@ export default function LoginPage() {
                     href="/"
                     className="mt-6 flex items-center justify-center gap-2 text-xs text-turquoise-400 hover:text-gold-300"
                 >
-                    <ArrowLeft size={14} /> Back to homepage
+                    <ArrowLeft size={14} /> Back to home
                 </Link>
 
                 <p className="text-center text-xs text-turquoise-700 mt-3">

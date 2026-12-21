@@ -125,6 +125,7 @@ const DEFAULT_GALLERY: CmsGalleryItem[] = [
     { id: 'default-gallery-6', title: 'Musabaqa 6', caption: null, imageUrl: '/gallery/musabaqa-6.jpeg', featured: false, order: 6 },
     { id: 'default-gallery-7', title: 'Musabaqa 7', caption: null, imageUrl: '/gallery/musabaqa-7.jpeg', featured: false, order: 7 },
     { id: 'default-gallery-8', title: 'Musabaqa 9', caption: null, imageUrl: '/gallery/musabaqa-9.jpeg', featured: false, order: 8 },
+    { id: 'default-gallery-9', title: 'Musabaqa 10', caption: null, imageUrl: '/gallery/musabaqa-10.jpeg', featured: false, order: 9 },
 ];
 
 const DEFAULT_PARTNERS: CmsPartnerItem[] = [

@@ -1,4 +1,10 @@
-import { AsYouType, getCountryCallingCode, isSupportedCountry, parsePhoneNumberFromString } from 'libphonenumber-js';
+import {
+    AsYouType,
+    Metadata,
+    getCountryCallingCode,
+    isSupportedCountry,
+    parsePhoneNumberFromString,
+} from 'libphonenumber-js';
 import type { CountryCode } from 'libphonenumber-js';
 
 export const MIN_USERNAME_LENGTH = 3;
@@ -18,10 +24,32 @@ export const MAX_TOKEN_LENGTH = 200;
 export const MAX_PHONE_LENGTH = 24;
 export const PHONE_COUNTRY_REQUIRED_MESSAGE = 'Select a country before entering a phone number';
 
+const phoneMetadata = new Metadata();
+const maxNationalDigitsCache = new Map<CountryCode, number>();
+
 function supportedCountry(countryCode: string | null | undefined): CountryCode | null {
     const code = String(countryCode ?? '').trim().toUpperCase();
     if (!code || !isSupportedCountry(code as CountryCode)) return null;
     return code as CountryCode;
+}
+
+export function maxNationalDigits(countryCode: string | null | undefined): number | null {
+    const code = supportedCountry(countryCode);
+    if (!code) return null;
+    const cached = maxNationalDigitsCache.get(code);
+    if (cached !== undefined) return cached;
+    try {
+        phoneMetadata.selectNumberingPlan(code);
+        const lengths = phoneMetadata.numberingPlan?.possibleLengths?.() ?? [];
+        const max = lengths.length ? Math.max(...lengths) : null;
+        if (max && Number.isFinite(max)) {
+            maxNationalDigitsCache.set(code, max);
+            return max;
+        }
+    } catch {
+        return null;
+    }
+    return null;
 }
 
 export function supportsPhoneCountry(countryCode: string | null | undefined): boolean {
@@ -48,22 +76,25 @@ export function formatPhoneInput(value: string, countryCode?: string | null): st
     if (!digits) return '';
 
     const callingCode = getCountryCallingCode(code);
-    let international: string;
+    const maxDigits = maxNationalDigits(code);
+    let national: string;
     if (raw.trim().startsWith('+')) {
-        international = `+${digits}`;
+        if (!digits.startsWith(callingCode)) return '';
+        national = digits.slice(callingCode.length);
     } else {
         const maybeInternational = digits.startsWith(callingCode)
             ? parsePhoneNumberFromString(`+${digits}`)
             : undefined;
         if (maybeInternational && maybeInternational.isValid() && maybeInternational.country === code) {
-            international = `+${digits}`;
+            national = digits.slice(callingCode.length);
         } else {
-            const national = digits.replace(/^0+/, '');
+            national = digits.replace(/^0+/, '');
             if (!national) return '';
-            international = `+${callingCode}${national}`;
         }
     }
-    return new AsYouType(code).input(international);
+    if (maxDigits !== null) national = national.slice(0, maxDigits);
+    if (!national) return `+${callingCode}`;
+    return new AsYouType(code).input(`+${callingCode}${national}`);
 }
 
 export function validatePhone(value: string, countryCode: string | null | undefined): string | null {
@@ -74,7 +105,7 @@ export function validatePhone(value: string, countryCode: string | null | undefi
     if (!code) return 'Phone numbers are not supported for the selected country';
 
     const parsed = parsePhoneNumberFromString(phone);
-    if (!parsed || !parsed.isValid()) {
+    if (!parsed || !parsed.isValid() || parsed.ext) {
         return `Enter a valid phone number for the selected country (format: ${phonePlaceholder(code)})`;
     }
     if (parsed.country !== code) {
