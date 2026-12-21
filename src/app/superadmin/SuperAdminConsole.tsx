@@ -7,6 +7,7 @@ import Link from 'next/link';
 import {
     Building2,
     KeyRound,
+    LayoutDashboard,
     LayoutTemplate,
     Loader2,
     LogOut,
@@ -20,6 +21,7 @@ import { errorMessage, post, put } from '@/lib/client-api';
 import PasswordInput from '@/components/PasswordInput';
 import PhoneInput from '@/components/PhoneInput';
 import CmsEditor from './CmsEditor';
+import DashboardTab from './DashboardTab';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListToolbar from '@/components/admin/ListToolbar';
 import Pagination from '@/components/admin/Pagination';
@@ -62,7 +64,7 @@ type Page<T> = { items: T[]; total: number; totalPages: number };
 
 export default function SuperAdminConsole({ user }: { user: { username: string; displayName: string | null } }) {
     const router = useRouter();
-    const [view, setView] = useState<'organizations' | 'users' | 'cms'>('organizations');
+    const [view, setView] = useState<'overview' | 'organizations' | 'users' | 'cms'>('overview');
 
     const [organizations, setOrganizations] = useState<any[]>([]);
     const [orgTotal, setOrgTotal] = useState(0);
@@ -158,8 +160,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
     }, [debouncedOrgSearch, orgActive]);
 
     useEffect(() => {
-        void loadOrganizations();
-    }, [loadOrganizations]);
+        if (view === 'organizations') void loadOrganizations();
+    }, [view, loadOrganizations]);
 
     useEffect(() => {
         setUserPage(1);
@@ -274,7 +276,7 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
         router.refresh();
     };
 
-    const title = view === 'cms' ? 'Landing page CMS' : view === 'users' ? 'Users' : 'Organizations';
+    const title = view === 'cms' ? 'Landing page CMS' : view === 'users' ? 'Users' : view === 'organizations' ? 'Organizations' : 'Dashboard';
 
     return (
         <main className="min-h-screen p-4 md:p-8">
@@ -301,6 +303,16 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
                 </header>
 
                 <nav className="flex gap-2 overflow-x-auto pb-1">
+                    <button
+                        onClick={() => setView('overview')}
+                        className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                            view === 'overview'
+                                ? 'border-gold-500/50 bg-gold-500/15 text-gold-200'
+                                : 'border-white/10 text-turquoise-400 hover:border-white/20 hover:text-white'
+                        }`}
+                    >
+                        <LayoutDashboard size={15} /> Dashboard
+                    </button>
                     <button
                         onClick={() => setView('organizations')}
                         className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
@@ -335,6 +347,8 @@ export default function SuperAdminConsole({ user }: { user: { username: string; 
 
                 {error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
                 {notice && <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{notice}</div>}
+
+                {view === 'overview' && <DashboardTab />}
 
                 {view === 'organizations' && (
                     <>
