@@ -128,6 +128,14 @@ const DEFAULT_GALLERY: CmsGalleryItem[] = [
     { id: 'default-gallery-9', title: 'Musabaqa 10', caption: null, imageUrl: '/gallery/musabaqa-10.jpeg', featured: false, order: 9 },
 ];
 
+function withGalleryFallback(items: CmsGalleryItem[]): CmsGalleryItem[] {
+    const knownUrls = new Set(items.map((item) => item.imageUrl));
+    const missing = DEFAULT_GALLERY.filter((item) => !knownUrls.has(item.imageUrl));
+    if (missing.length === 0) return items;
+    const maxOrder = items.reduce((max, item) => Math.max(max, item.order), 0);
+    return [...items, ...missing.map((item, index) => ({ ...item, order: maxOrder + index + 1 }))];
+}
+
 const DEFAULT_PARTNERS: CmsPartnerItem[] = [
     { id: 'default-partner-1', name: 'Niheza Work', logoUrl: '/gallery/Partner_gold_Niheza work.png', website: null, tier: 'gold', order: 1 },
     { id: 'default-partner-2', name: 'رابطة حفظة كتاب الله', logoUrl: '/gallery/Partner_Silver_رابطة حفظة كتاب الله.jpeg', website: null, tier: 'silver', order: 2 },
@@ -256,16 +264,16 @@ export async function getLandingContent(): Promise<LandingContent> {
                       order: item.order,
                   }))
                 : DEFAULT_TEAM,
-            gallery: gallery.length
-                ? gallery.map((item) => ({
-                      id: item.id,
-                      title: item.title,
-                      caption: item.caption,
-                      imageUrl: item.imageUrl,
-                      featured: item.featured,
-                      order: item.order,
-                  }))
-                : DEFAULT_GALLERY,
+            gallery: withGalleryFallback(
+                gallery.map((item) => ({
+                    id: item.id,
+                    title: item.title,
+                    caption: item.caption,
+                    imageUrl: item.imageUrl,
+                    featured: item.featured,
+                    order: item.order,
+                })),
+            ),
             partners: partners.length
                 ? partners.map((item) => ({
                       id: item.id,
