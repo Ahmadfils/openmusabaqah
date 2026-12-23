@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, Loader2, Upload, X } from 'lucide-react';
 import { errorMessage } from '@/lib/client-api';
 
@@ -85,9 +86,13 @@ export default function RestoreBackupButton({
                 <Upload size={14} /> Restore
             </button>
 
-            {open && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
-                    <form onSubmit={submit} className="glass-card w-full max-w-lg space-y-4 p-6">
+            {open &&
+                createPortal(
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 p-4" role="dialog" aria-modal="true">
+                        <form
+                            onSubmit={submit}
+                            className="my-auto w-full max-w-lg space-y-4 rounded-2xl border border-turquoise-600/50 bg-turquoise-950 p-6 shadow-2xl"
+                        >
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-black text-white">Restore database from backup</h2>
@@ -178,9 +183,10 @@ export default function RestoreBackupButton({
                                 {busy ? 'Restoring…' : 'Restore database'}
                             </button>
                         </div>
-                    </form>
-                </div>
-            )}
+                        </form>
+                    </div>,
+                    document.body,
+                )}
         </>
     );
 }
